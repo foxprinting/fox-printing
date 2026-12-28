@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-side="aesthetic" data-mode="aesthetic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP is also sent as a real header in production (.htaccess / nginx). The meta tag is a defence-in-depth fallback and cannot enforce frame-ancestors on its own. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="robots" content="index, follow">
+<meta name="description" content="My largest project to date. It uses 10 different colors and took over 3 weeks to print and assemble. - Fox Printing portfolio.">
+<title>Majora's Mask - Fox Printing - Aesthetic</title>
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon.png">
+<link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<!-- boot.js is synchronous and in <head>: data-side and data-mode on <html> lock this page to its side, with or without JavaScript. -->
+<script src="../js/boot.js"></script>
+<script src="../js/main.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html#top" aria-label="Fox Printing - back to top">
+      <img src="../assets/img/logo-100.png" alt="" width="44" height="44">
+      <span class="wordmark">Fox Printing</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a class="nav-cta" href="../index.html#aesthetic">All Aesthetic work</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article class="detail wrap">
+    <h1>Majora's Mask</h1>
+    <p class="section-desc">My largest project to date. It uses 10 different colors and took over 3 weeks to print and assemble.</p>
+    <figure class="detail-media detail-carousel" role="group" aria-roledescription="carousel" aria-label="Majora's Mask photos">
+      <div class="carousel-track" tabindex="0" role="region" aria-label="Photos - scroll or swipe sideways">
+        <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 of 2">
+          <img src="../assets/img/projects/aesthetic-01-slide-1.jpg" alt="3D-printed Majora's Mask with hand-drawn multicolour artwork, held up in a workshop" width="1600" height="900" data-full="../assets/img/projects/aesthetic-01-full-1.jpg">
+        </div>
+        <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="2 of 2">
+          <img src="../assets/img/projects/aesthetic-01-hero.jpg" alt="Majora's Mask lit from within, its eyes and seams glowing" width="1600" height="900" loading="lazy" data-full="../assets/img/projects/aesthetic-01-full-2.jpg">
+        </div>
+      </div>
+      <div class="carousel-ui">
+        <button class="carousel-btn carousel-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="carousel-dots">
+          <button class="carousel-dot" type="button" aria-label="Photo 1"></button>
+          <button class="carousel-dot" type="button" aria-label="Photo 2"></button>
+        </div>
+        <button class="carousel-btn carousel-next" type="button" aria-label="Next photo"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </figure>
+    <ul class="detail-meta" role="list">
+      <li><strong>Material:</strong> Matte PLA + Glow PLA</li>
+      <li><strong>Print time:</strong> 206 hours</li>
+      <li><strong>Weight:</strong> 8.15 kg (~18 lbs)</li>
+    </ul>
+    <p class="detail-back">
+      <a class="btn btn--ghost" href="../index.html#aesthetic">Back to Aesthetic work</a>
+    </p>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>&copy; <span id="year">2026</span> Fox Printing</p>
+    <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
+  </div>
+</footer>
+
+<div class="veil" aria-hidden="true"></div>
+
+<!-- Photo zoom: full-resolution originals, opened on click. main.js drives
+     open/zoom/pan/close; the hint and controls are static so they read even
+     before JS enhances. -->
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed photo" hidden>
+  <img class="lightbox-img" alt="">
+  <p class="lightbox-hint">Click to zoom &middot; drag to pan &middot; Esc to close</p>
+  <button class="lightbox-close" type="button" aria-label="Close zoomed photo"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+</body>
+</html>

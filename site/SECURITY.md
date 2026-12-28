@@ -1,0 +1,149 @@
+# Security checklist
+
+Every line of the `SECURITY:` section of `Website Specs.txt`, with its status.
+
+- **[x] In files** - already implemented in this repository.
+- **[ ] Hosting task** - cannot be done from static files; do it in the hosting control panel / CDN / registrar and tick it off.
+- **[N/A]** - not applicable to a static, no-login, no-database site; re-check if that ever changes.
+
+This site is deliberately a pure static portfolio: no CMS, no database, no user accounts, no form backend. That removes whole classes of risk (SQLi, auth bypass, plugin CVEs) instead of defending against them.
+
+---
+
+## Transport & Encryption
+
+- [x] **HTTPS everywhere** - [ ] hosting task: terminate TLS 1.2+ at the host/CDN; all asset URLs here are relative, so no mixed content is possible once the page itself is HTTPS.
+- [ ] **HTTP -> HTTPS 301 on all domain variants** - [ ] hosting task: template rules are commented in `.htaccess`; fill in the real domain(s).
+- [x] **HSTS** `max-age=63072000; includeSubDomains; preload` - sent by `.htaccess`; only submit to the preload list once HTTPS is live and stable.
+- [x] **No mixed content** - no absolute HTTP URLs anywhere in the source.
+- [ ] **Certificate auto-renewal + expiry monitoring** - [ ] hosting task: enable auto-renewal (Let's Encrypt/ACME) and an expiry alert (e.g. 30/14/7 days).
+- [ ] **Complete certificate chain** - [ ] hosting task: serve the full chain (leaf + intermediates); test with SSL Labs.
+
+## Security Headers
+
+All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http-equiv>` CSP in each HTML file is defence-in-depth only (it cannot enforce `frame-ancestors`).
+
+- [x] **CSP** - `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`. No inline scripts/styles are used, so nothing needs `'unsafe-inline'`. `upgrade-insecure-requests` upgrades any stray HTTP subresource request to HTTPS as belt-and-braces for the no-mixed-content rule.
+- [x] **X-Content-Type-Options: nosniff**
+- [x] **X-Frame-Options: DENY** (plus CSP `frame-ancestors 'none'` at the header level)
+- [x] **Referrer-Policy: strict-origin-when-cross-origin**
+- [x] **Permissions-Policy** - camera, microphone, geolocation, payment, USB, serial, display-capture, screen-wake-lock, FLoC all disabled; add more if a feature is ever used.
+- [x] **COOP `same-origin` + COEP `require-corp`** - note: if you ever embed a cross-origin iframe (e.g. a Turnstile widget or a video), that embed will need CORP/CSP `frame-src` exceptions; revisit this line when adding embeds.
+
+## Authentication & Access Control
+
+- [N/A] MFA/2FA, password policy, hashing, rate limiting on logins, lockouts, session timeouts, secure cookie flags, least privilege, default admin usernames, ex-contractor accounts, password manager - **no authentication exists on this site** (static files only). If a CMS or admin panel is ever added, apply this whole block there (FIDO2/WebAuthn preferred over SMS) and update this file.
+- [ ] **Hosting control panel / registrar / SSH accounts:** [ ] hosting task: unique strong passwords (15+ chars) in a password manager, MFA on hosting, SFTP/SSH keys only, and remove any shared or agency-held credentials.
+
+## Input Validation & Data Protection
+
+- [N/A] Server-side validation, parameterized queries, output encoding, DOMPurify, CSRF tokens, upload controls, encryption at rest - the site has **no forms, no database, no uploads, no dynamic output**. Static HTML is output-encoded by definition. If a contact form or CMS is added: server-side validation + parameterized queries or a sanitizing backend, CSRF tokens on every state-changing request, MIME/extension whitelist + size limit + random filenames + storage outside the web root + malware scan, and data minimisation (collect only name/email/message).
+- [x] **Data minimisation** - the site collects and stores nothing about visitors; no analytics, no cookies.
+
+## Software & Dependencies
+
+- [x] **Zero runtime dependencies** - no npm/composer packages, no plugins, no themes; nothing to audit, abandon, or leave unpatched. `js/main.js` is ~30 lines of vanilla JS.
+- [ ] **If dependencies are ever added:** [ ] hosting task - lock versions, run `npm audit` / Dependabot / Snyk in CI, keep the runtime (PHP/Node/Python) on a supported branch, avoid components with 12+ months without updates.
+
+## Network & Infrastructure
+
+- [ ] **WAF (managed ruleset via CDN, e.g. Cloudflare)** - [ ] hosting task: put the domain behind a CDN WAF; free tier ruleset covers the common OWASP top 10.
+- [ ] **Server firewall: close unused ports** - [ ] hosting task.
+- [ ] **Isolated hosting account** - [ ] hosting task: this site gets its own account, separate from any other site you run.
+- [x] **SFTP/SSH only, no plain FTP** - deploy over SFTP/SSH; nothing here uses FTP.
+- [x] **Directory listing disabled** - `Options -Indexes` in `.htaccess`.
+- [x] **Hide server version** - `ServerSignature Off` + `Header unset X-Powered-By` here; set `ServerTokens Prod` in the server config and mask the `Server` header at the CDN/nginx level.
+- [N/A] Block unused endpoints (XML-RPC etc.) - none exist; re-check if a CMS is added.
+
+## File & Directory Protection
+
+- [x] `.env`, dotfiles and dot-directories (except `.well-known`), `*.bak`, `*.sql`, `*.ini`, `*.log`, `composer.json`, `package.json` blocked via `FilesMatch`/`RewriteRule` in `.htaccess`. Server-side script extensions (`php`, `phar`, `phtml`, `cgi`, `pl`, `py`, `sh`) are denied too - this is a static site, so anything executable should 403/404 (this also covers `wp-config.php`-style files if one ever landed here by accident).
+- [x] **No debug files in production** - none exist; keep it that way.
+- [x] **No source maps** - none shipped; if a build step is added later, disable `.map` output in production.
+- [x] **Debug off** - no server-side code here; for any future backend set `APP_DEBUG=false` / `display_errors=Off`.
+
+## Backups & Recovery
+
+- [ ] **Daily automated backups** of the site folder - [ ] hosting task or scheduled job (the whole site is a folder; a zip/rsync per day is enough).
+- [ ] **3-2-1 rule** - [ ] hosting task: 3 copies, 2 storage types, 1 off-hosting-account (e.g. local + cloud storage bucket + off-site).
+- [ ] **30 days of history** - [ ] hosting task: keep at least 30 days of restore points.
+- [ ] **Tested restores every 6 months** - [ ] hosting task: calendar reminder; restore to a staging URL and check headers + pages.
+
+## Monitoring & Alerting
+
+- [ ] **Uptime monitoring with alerts** - [ ] hosting task: uptime checker on the domain + HTTP 200 check, alert to email/push.
+- [ ] **Security alerts: file changes, new accounts, login spikes** - [ ] hosting task: file-integrity monitoring on the served folder; hosting auth logs if any panel exists.
+- [ ] **Log retention 90+ days, off-server** - [ ] hosting task: ship access/auth/error logs off the web server, keep 90 days.
+- [ ] **Periodic log review** - [ ] hosting task: monthly look for 404 spikes, brute-force bursts, odd geo traffic.
+- [ ] **Google Search Console** - [ ] hosting task: verify the domain once live; enable malware/manual-action alerts.
+- [ ] **Malware / file-integrity scanning on a schedule** - [ ] hosting task.
+- [ ] **Dependency vulnerability alerts** - [N/A] no dependencies today; enable Dependabot/GitHub security alerts the moment one is added.
+
+## Domain & DNS
+
+- [ ] **Registrar transfer lock** - [ ] hosting task.
+- [ ] **Auto-renewal with a valid payment method** - [ ] hosting task.
+- [ ] **2FA on registrar and DNS provider accounts** - [ ] hosting task: FIDO2/WebAuthn keys preferred.
+- [ ] **SPF, DKIM, DMARC (at minimum monitoring)** - [ ] hosting task: publish SPF + DKIM (from the email provider) and a DMARC record at `p=none` first, move to `p=quarantine/reject` once reports look clean.
+- [ ] **CAA records matching the CAs used** - [ ] hosting task (e.g. `issue "letsencrypt.org"` if using LE).
+- [ ] **DNSSEC if supported** - [ ] hosting task: enable at the DNS provider.
+- [ ] **No dangling DNS records** - [ ] hosting task: audit at the provider; remove anything pointing at decommissioned services.
+- [ ] **Domain registered to you, not an agency/shared account** - [ ] hosting task.
+
+## Form & Spam Protection
+
+- [N/A] today - the site has **no form**; visitors are guided to the external commissions page. **If a contact/brief form is ever added**, all of this becomes mandatory: Cloudflare Turnstile (preferred) or reCAPTCHA plus a server-side honeypot field, rate limiting on the form endpoint, and upload restrictions (type/size/storage location) if the form accepts files.
+
+## Third-Party & Script Management
+
+- [x] **Inventory of third-party code: empty.** No analytics, no embeds, no web fonts, no widgets, no CDN requests. Fonts are the OS system stack.
+- [x] **SRI hashes** - N/A while the inventory stays empty; add `integrity="..." crossorigin="anonymous"` to any third-party script/style introduced later.
+- [x] **CSP restricts script/style/frame origins** - see Security Headers above.
+- [ ] **Quarterly review** - [ ] hosting task: calendar reminder to re-inventory third-party scripts and services.
+
+## Error Handling & Information Disclosure
+
+- [x] **Generic errors** - `404.html` / `500.html` are wired through `ErrorDocument`; they reveal no framework, server or path details.
+- [x] **Verbose output suppressed** - no server-side code; for any future backend set `display_errors=Off`, `APP_DEBUG=false`.
+- [x] **Custom 404/500** - in this repo.
+
+## Regular Auditing & Maintenance
+
+- [ ] **Monthly automated vulnerability scans** - [ ] hosting task: OWASP ZAP baseline scan against the live site, monthly.
+- [ ] **Quarterly review of plugins/dependencies/permissions** - [ ] hosting task: N/A until dependencies exist; review access then.
+- [ ] **Annual penetration test or manual audit** - [ ] hosting task: calendar it.
+- [ ] **Incident response plan** - [ ] hosting task: document who does what if compromised - take offline / snapshot for forensics, restore from clean backup, rotate all credentials, review logs, notify. Write the one-pager before you need it.
+- [ ] **Update cadence documented** - [ ] hosting task: name the person who applies OS/runtime/CDN updates and how often (suggest monthly).
+
+---
+
+## nginx equivalent (if not using Apache)
+
+```
+server {
+  listen 443 ssl http2;
+  server_name foxprinting.example;
+
+  add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), display-capture=(), screen-wake-lock=(), interest-cohort=()" always;
+  add_header Cross-Origin-Opener-Policy "same-origin" always;
+  add_header Cross-Origin-Embedder-Policy "require-corp" always;
+  server_tokens off;
+
+  location = /404.html { internal; }
+  error_page 404 /404.html;
+  error_page 500 502 503 504 /500.html;
+
+  location ~ /\. { deny all; }
+  location ~* \.(bak|sql|ini|log|map)$ { deny all; }
+}
+server {
+  listen 80;
+  server_name foxprinting.example www.foxprinting.example;
+  return 301 https://foxprinting.example$request_uri;
+}
+```

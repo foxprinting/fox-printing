@@ -1,0 +1,6 @@
+# Fox Printing - crawl policy
+User-agent: *
+Allow: /
+
+# TODO: once the production domain is known, add:
+# Sitemap: https://YOUR-DOMAIN/sitemap.xml

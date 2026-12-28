@@ -1,0 +1,1073 @@
+/* Fox Printing - portfolio stylesheet
+   Palette taken from Fox Printing Logo V3.png:
+   fox orange #FF8404, peach #FFD6AC, black background. */
+
+:root {
+  color-scheme: dark;
+  --bg: #000000;
+  --panel: #0d0d0f;
+  --panel-2: #141416;
+  --line: #26262a;
+  --text: #f4f1ea;
+  --muted: #a49e95;
+  --chrome-bg: rgba(0, 0, 0, .82);
+  --media-bg: #0a0a0c;
+  --dash-border: #3d3d44;
+  --chip-bg: rgba(255, 255, 255, .02);
+  --shadow-color: rgba(0, 0, 0, .55);
+  --stripe: rgba(255, 255, 255, .04);
+  /* Commissions band background, per side: one declaration consumes these */
+  --cta-bg: linear-gradient(180deg, rgba(255, 132, 4, .12), transparent 78%);
+  --cta-size: auto;
+  --orange: #ff8404;
+  --orange-bright: #ff9a33;
+  --peach: #ffd6ac;
+  /* Corner rounding is shared by both sides; Aesthetic's style is the shared one */
+  --radius: 22px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  /* Motion vocabulary: one set of curves and durations for the whole site, so
+     every hover, press, swap and entrance feels like the same hand moved it.
+     --ease-out settles things; --ease-spring overshoots once, on entrances. */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-1: .16s;   /* press / micro feedback */
+  --dur-2: .28s;   /* hover states */
+  --dur-3: .45s;   /* theme swaps, side swaps */
+  --dur-4: .9s;    /* page-to-page veil breathing room: click -> animation -> page */
+  /* Practical page-to-page show timeline. Every phase delay is derived from
+     these tokens, and js/main.js reads --pt-show-total for its navigation
+     delay, so the choreography and the click timer can never drift apart. */
+  --pt-fade: .3s;        /* page fades to gridlines; grid fades in coarse */
+  --pt-resize: .55s;     /* gridlines resize and lock into the 34px rhythm */
+  --pt-skel-step: .07s;  /* stagger between skeleton rectangles */
+  --pt-skel-out: .26s;   /* per rectangle: outline draws in */
+  --pt-skel-fill-dur: .34s; /* per rectangle: fill fades up after the outline */
+  --pt-breath: .25s;      /* beat before the page loads */
+  --skel-chip-h: 30px;    /* spec-chip height: real chips and cover rects share it */
+  /* The skeleton cascade lives on the ARRIVAL cover: boot.js measures the
+     landing page's real info pieces and drops one rectangle exactly over
+     each, staggered in behind a short lead-in. The exit show is gridlines
+     only, so its timer no longer counts the cascade. */
+  --skel-start: .1s;
+  /* exit show = gridlines lock, then the breath; main.js reads this for the
+     navigation delay so the timer and the choreography cannot drift apart */
+  --pt-show-total: calc(var(--pt-fade) + var(--pt-resize) + var(--pt-breath));
+}
+/* registering the total as a <time> makes the browser resolve the calc chain
+   at computed-value time, so main.js can parseFloat(getPropertyValue(...))
+   and the navigation timer can never drift from the choreography */
+@property --pt-show-total {
+  syntax: "<time>";
+  inherits: false;
+  initial-value: 0s;
+}
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  /* the page is designed to fit: no horizontal scrolling, ever.
+     clip fully removes the axis (no scroll container created, so the
+     sticky header and scroll restoration keep working); hidden is the
+     fallback for engines without clip */
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  /* room for the fixed mode dock at the bottom */
+  padding-bottom: 6.5rem;
+  transition:
+    background-color var(--dur-3) var(--ease-out),
+    color var(--dur-3) var(--ease-out),
+    opacity var(--dur-3) var(--ease-out);
+}
+
+/* Page-to-page transition: index tile -> project page (and back) fades on
+   opacity only, the same vocabulary as the side swap. main.js adds .page-exit
+   on a plain click of an internal .html link and navigates once it has faded;
+   boot.js reads the sessionStorage flag main.js leaves behind and marks the
+   landing page with .pt-boot so it fades back in instead of popping. Both
+   directions use the shared curves; reduced motion collapses it to a cut. */
+/* The fade lives on the page's content containers, never on <body> itself:
+   opacity on body would composite the whole subtree - including the .veil
+   child - so the one layer that must stay lit while the page dissolves
+   would vanish with it (that was the old bug: the veil could never be seen). */
+body.page-exit > :not(.veil) { opacity: 0; transition: opacity var(--dur-2) var(--ease-out); }
+html.pt-boot body > :not(.veil) { opacity: 0; }
+
+/* The veil: side-specific page-to-page theater, layered over the opacity
+   fade above. The cover is keyed to the LANDING page's side (main.js derives
+   it from the clicked link), so the exit cover and the landing reveal read as
+   one continuous move:
+   - Aesthetic: no show of its own yet - the plain fade above is all there
+     is for now, and this is where a new one would hook back in.
+   Both sides run the SAME show - the veil fades in, the gridlines resize
+   and lock, the skeleton cascade assembles, a breath, then navigate -
+   themed per mode:
+   - Aesthetic (light mode): warm cream canvas, soft ink gridlines, ink
+     outlines, warm-white fills.
+   - Practical (dark mode): blueprint grid on near-black, white outlines,
+     near-black fills.
+   Idle the veil is hidden and inert; reduced motion collapses all of it. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+/* each side's canvas, same grid rhythm (34px), themed per mode. The grid
+   lives on a pseudo-element so the lift can fade the gridlines away on its
+   own clock, before the page fades in underneath. */
+html.veil-practical .veil::before,
+html.veil-aesthetic .veil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: 34px 34px;
+}
+html.veil-practical .veil::before {
+  /* the blueprint grid: fades in coarse, resizes and locks into the 34px
+     rhythm, and stays as gridlines for the rest of the show */
+  background-color: rgba(0, 0, 0, .55);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .26) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .26) 1px, transparent 1px);
+}
+html.veil-aesthetic .veil::before {
+  /* the light-mode mirror: warm cream paper with a soft ink grid */
+  background-color: #f6efe6;
+  background-image:
+    linear-gradient(rgba(46, 26, 10, .13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 26, 10, .13) 1px, transparent 1px);
+}
+/* lift staging: the gridlines - the blueprint the page was built from -
+   dissolve first; the skeleton rectangles then hand themselves into the
+   arriving content, so the grid reads as fading into the page itself */
+html.pt-lift .veil::before { opacity: 0; transition: opacity .3s var(--ease-out); }
+html.pt-lift .pt-skel { opacity: 0; transition: opacity .5s var(--ease-out) .1s; }
+html.pt-lift body > :not(.veil) { transition: opacity var(--dur-3) var(--ease-out); }
+/* both sides keep OPAQUE rectangles - the fill lands solid and holds, so
+   the gridlines never show through */
+html.veil-practical {
+  --skel-fill: #121214;
+}
+html.veil-aesthetic {
+  --skel-line: rgba(46, 26, 10, .4);
+  --skel-fill: #fffdf9;
+}
+@keyframes fp-grid-fade { from { opacity: 0; } to { opacity: 1; } }
+/* backwards fill (animation "both") holds the coarse size during the fade
+   phase, so the resize reads as one deliberate move once the fade lands */
+@keyframes fp-grid-resize {
+  from { background-size: 170px 170px; background-position: 64px 64px; }
+  to { background-size: 34px 34px; background-position: 0 0; }
+}
+/* the container goes fully opaque the moment the exit paints; the visible
+   fade-in is the grid pseudo-element's own fp-grid-fade animation */
+html.veil-exit .veil { visibility: visible; opacity: 1; transition: none; }
+/* both sides share the grid's two-phase animation: fade in coarse, then
+   resize and lock - see the --pt-* tokens and the fp-grid-* keyframes */
+html.veil-practical.veil-exit .veil::before,
+html.veil-aesthetic.veil-exit .veil::before {
+  animation:
+    fp-grid-fade var(--pt-fade) linear both,
+    fp-grid-resize var(--pt-resize) cubic-bezier(.45, 0, .25, 1) var(--pt-fade) both;
+}
+/* arrival: boot.js holds the cover at first paint, measures the landing
+   page's info pieces, drops a rectangle over each (the cascade below plays
+   them in behind the content they stand for), then lifts - the reveal lands
+   on the very boxes the skeleton just filled, so nothing jumps. */
+html.veil-start .veil { visibility: visible; opacity: 1; }
+/* ============================================================
+   Page-to-page show (both sides, themed per mode above). js/main.js
+   injects the skeleton column into .veil on click: gridlines fade in
+   coarse, resize and lock into the 34px rhythm, then the skeleton
+   rectangles assemble where the landing page's content will sit (outline
+   first, then a fill that rises once and stays), and the page navigates
+   after a breath. Phases are pure CSS animation delays keyed to the
+   --pt-* tokens; main.js reads --pt-show-total for the timer.
+   ============================================================ */
+/* outline first, then the fill rises once and stays */
+@keyframes fp-skel-outline {
+  from { border-color: rgba(255, 255, 255, 0); transform: scale(.98); }
+  to { border-color: var(--skel-line, rgba(255, 255, 255, .42)); transform: scale(1); }
+}
+/* one-way fill: ends held and never runs backwards, so a filled rectangle
+   stays filled right up until the page loads */
+@keyframes fp-skel-fill {
+  from { background-color: rgba(255, 255, 255, 0); }
+  to   { background-color: var(--skel-fill, rgba(255, 255, 255, .12)); }
+}
+/* the arrival cover's skeleton: boot.js measures each info piece on the
+   landing page and drops one rectangle exactly over it (inline top/left/
+   width/height + a per-rect stagger), so the cover lifts into the content
+   with zero jump - the rects stand behind the pieces they predict. */
+.pt-skel { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.pt-skel-rect { position: absolute; }
+/* the rectangles' resting state: outline draws in, then the fill fades up
+   and STAYS - both animations end held and never run backwards, so a filled
+   rectangle stays filled right up until the page loads. */
+.pt-skel-block {
+  border: 1.5px solid rgba(255, 255, 255, 0);
+  border-radius: var(--radius);
+  background-color: rgba(255, 255, 255, 0);
+  animation:
+    fp-skel-outline var(--pt-skel-out) var(--ease-out) var(--pt-t-skel-i, 0s) both,
+    fp-skel-fill var(--pt-skel-fill-dur) var(--ease-out) calc(var(--pt-t-skel-i, 0s) + var(--pt-skel-out)) both;
+}
+/* reduced motion: no cascade - the rectangles (if any are on the page) sit
+   pre-filled, and boot.js lifts the cover immediately */
+@media (prefers-reduced-motion: reduce) {
+  .pt-skel-block {
+    animation: none;
+    border-color: var(--skel-line, rgba(255, 255, 255, .42));
+    background-color: var(--skel-fill, rgba(255, 255, 255, .12));
+  }
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+.wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
+
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--orange);
+  color: #140a00;
+  font-weight: 700;
+  padding: .6rem 1rem;
+  border-radius: 0 0 10px 0;
+  z-index: 100;
+}
+.skip-link:focus { left: 0; }
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--chrome-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  transition: background-color var(--dur-3) var(--ease-out), border-color var(--dur-3) var(--ease-out);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+  padding: .6rem 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  text-decoration: none;
+  color: var(--text);
+}
+.brand img {
+  width: 44px;
+  height: 44px;
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.brand:hover img { transform: scale(1.08) rotate(-4deg); }
+.brand:active img { transform: scale(.94); transition-duration: 70ms; }
+.wordmark { font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; }
+
+.site-nav { display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; }
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
+  padding: .45rem .85rem;
+  border-radius: 999px;
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.site-nav a:hover { color: var(--text); background: var(--panel-2); }
+.site-nav a:active { transform: scale(.96); }
+.site-nav .nav-cta {
+  background: var(--orange);
+  color: #140a00;
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.site-nav .nav-cta:hover {
+  background: var(--orange-bright);
+  color: #140a00;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(255, 132, 4, .35);
+}
+.site-nav .nav-cta:active { transform: scale(.96); box-shadow: none; }
+
+/* Hero */
+.hero {
+  padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2.5rem, 6vw, 4rem);
+  /* the glow-burst pseudo-element scales past the viewport during the
+     entrance; clipping here keeps that decorative transform from ever
+     contributing horizontal scrollable overflow */
+  overflow: hidden;
+  overflow: clip;
+}
+.hero-inner { text-align: center; }
+.hero-logo {
+  width: clamp(150px, 26vw, 250px);
+  margin-inline: auto;
+}
+.hero h1 {
+  margin: 1.25rem 0 0;
+  font-size: clamp(2.1rem, 6vw, 3.4rem);
+  letter-spacing: -.02em;
+  /* normal, not a tight leading: on the Aesthetic side the headline is
+     gradient-filled via background-clip:text, and glyph ink outside the
+     line box has no gradient to paint - a tight line-height clipped the
+     descender of the "g". normal keeps the full content area in the box. */
+  line-height: normal;
+}
+.lede {
+  color: var(--muted);
+  max-width: 58ch;
+  margin: 1rem auto 0;
+  font-size: 1.08rem;
+}
+.lede practical { color: var(--text); }
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-top: 1.9rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: .7rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.97); transition-duration: 70ms; }
+.btn--primary { background: var(--orange); color: #140a00; }
+.btn--primary:hover { background: var(--orange-bright); box-shadow: 0 8px 24px rgba(255, 132, 4, .35); }
+.btn--primary:active { box-shadow: 0 2px 10px rgba(255, 132, 4, .25); }
+.btn--ghost { border-color: var(--line); color: var(--text); background: var(--panel); }
+.btn--ghost:hover { border-color: var(--orange); color: var(--orange-bright); background: var(--panel-2); box-shadow: 0 8px 24px rgba(255, 132, 4, .18); }
+.btn--large { font-size: 1.1rem; padding: .85rem 1.8rem; }
+
+/* Showcase sections */
+.showcase { padding: clamp(2.75rem, 7vw, 4.5rem) 0; border-top: 1px solid var(--line); }
+
+.showcase--aesthetic {
+  background:
+    radial-gradient(58rem 26rem at 88% -12%, rgba(255, 132, 4, .10), transparent 62%),
+    radial-gradient(40rem 22rem at -8% 112%, rgba(255, 214, 172, .06), transparent 60%);
+}
+
+.showcase--practical {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.section-head { margin-bottom: 2rem; }
+.section-head h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+  letter-spacing: -.01em;
+}
+.section-head h2::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 4px;
+  border-radius: 2px;
+  margin-top: .65rem;
+  background: var(--orange);
+}
+/* Practical's rule is a hard 3px line; set section-scoped on the base rule so
+   it holds even with no data-mode attribute (JavaScript off). */
+.showcase--practical .section-head h2::after { background: var(--peach); width: 48px; height: 3px; }
+
+.section-desc { color: var(--muted); max-width: 62ch; margin: .8rem 0 0; }
+
+/* Project grid: one single row of five tiles. Wide screens get five equal
+   columns that always fit; below the carousel breakpoint the same row becomes
+   a swipeable carousel (media block under .grid.dragging rules + main.js).
+   grid-auto-flow column is what keeps it a single row at any width. */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 1.25rem;
+}
+
+/* The loop clone set (main.js) only exists to make the carousel wrap seamless;
+   the wide single row shows the five real tiles. */
+.grid .card.is-clone { display: none; }
+
+/* Carousel mode: narrow screens turn the single row into a swipeable carousel
+   that loops back around. Fixed-width tiles always overflow, so the row can be
+   swiped; the edge fade hints there is more to scroll; the scrollbar is hidden
+   because the swipe + loop is the affordance. main.js appends the clone set
+   this mode reveals and adds the wrap-around jump + mouse drag-scroll. */
+@media (max-width: 1099.98px) {
+  .grid {
+    grid-auto-columns: 240px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    cursor: grab;
+    mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  }
+  .grid::-webkit-scrollbar { display: none; }
+  .grid .card.is-clone { display: flex; }
+  .grid.dragging { cursor: grabbing; user-select: none; }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  scroll-snap-align: start;
+  /* opacity first so the scroll-reveal stagger (transition-delay lists below)
+     always lands on the right properties, whichever rule wins the cascade */
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    transform var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.card-media {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--media-bg);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-3) var(--ease-out);
+}
+/* photos breathe in a little when their card is hovered */
+.card:hover .card-media img { transform: scale(1.04); }
+
+.placeholder-box {
+  background:
+    repeating-linear-gradient(45deg, var(--stripe), var(--stripe) 12px, transparent 12px, transparent 24px),
+    var(--media-bg);
+}
+
+.card-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .45rem; }
+/* Title size is shared by both sides; Practical's size is the shared one */
+.card-body h3 { margin: 0; font-size: .92rem; }
+.card-body p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+/* Every tile leads to its own detail page: the title link is stretched over
+   the whole card so the entire tile is the click target, and the keyboard
+   focus ring wraps the card instead of just the title text. */
+.card-link { color: inherit; text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; }
+.card:hover .card-link { text-decoration: underline; }
+.card:focus-within { outline: 2px solid var(--orange); outline-offset: 3px; }
+.card:focus-within .card-link:focus-visible { outline: none; }
+
+/* Placeholders (content the owner still needs to supply) */
+.placeholder {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--muted);
+  border: 1px dashed var(--dash-border);
+  border-radius: 8px;
+  padding: .3rem .55rem;
+  background: var(--chip-bg);
+}
+
+/* Commissions CTA */
+.cta {
+  padding: clamp(3rem, 8vw, 5rem) 0;
+  border-top: 1px solid var(--line);
+  background: var(--cta-bg);
+  background-size: var(--cta-size);
+}
+.cta-inner { text-align: center; }
+.cta-inner h2 { margin: 0; font-size: clamp(1.7rem, 4.5vw, 2.5rem); }
+.cta-inner .section-desc { margin-inline: auto; }
+.cta-actions { margin: 1.75rem 0 1.25rem; }
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 1.75rem 0 2.25rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  flex-wrap: wrap;
+}
+.footer-inner p { margin: 0; }
+.footer-note { color: var(--muted); }
+
+/* Mode switch dock: fixed at the bottom, thumb slides between the two sides.
+   Only rendered when JS is available (html.js); without JS both sides show stacked. */
+.mode-dock {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 6px;
+  background: var(--chrome-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 8px 28px var(--shadow-color);
+  transition: background-color var(--dur-3) var(--ease-out), border-color var(--dur-3) var(--ease-out);
+}
+html.js .mode-dock {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.ms-thumb {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc(50% - 6px);
+  border-radius: 999px;
+  background: var(--orange);
+  transition: transform .38s var(--ease-spring), background-color .38s ease;
+}
+html[data-mode="practical"] .ms-thumb {
+  transform: translateX(100%);
+  background: var(--peach);
+}
+
+.ms-opt {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--muted);
+  padding: .5rem 1.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.ms-opt[aria-pressed="true"] { color: #140a00; }
+.ms-opt:not([aria-pressed="true"]):hover { color: var(--text); background: var(--panel-2); }
+.ms-opt:active { transform: scale(.96); transition-duration: 70ms; }
+
+/* Which side is "live": only one showcase at a time, like two separate sites.
+   Every content page ships its side's data-mode on <html> (index defaults to
+   Aesthetic), so even with JavaScript off the page opens in the right theme;
+   boot.js upgrades it to the visitor's remembered side before first paint, so
+   returning visitors never flash the wrong theme. The hiding rules are gated
+   on html.js - a class boot.js adds in <head>, before any paint - so with
+   JavaScript off nothing is hidden and both sides stack instead. */
+html.js[data-mode="aesthetic"] .showcase--practical { display: none; }
+html.js[data-mode="practical"] .showcase--aesthetic { display: none; }
+html.js[data-mode="aesthetic"] .site-nav a[data-mode="practical"],
+html.js[data-mode="practical"] .site-nav a[data-mode="aesthetic"] { display: none; }
+
+/* The side that just became live fades in. Opacity only, one uniform
+   cross-fade: a tab-to-tab swap should read as a single clean fade,
+   with no upward motion and no piece-by-piece stagger on the tiles. */
+@keyframes side-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+html[data-mode="aesthetic"] .showcase--aesthetic,
+html[data-mode="practical"] .showcase--practical { animation: side-in var(--dur-3) var(--ease-out); }
+
+/* Scroll reveal (only applied by JS, so the page is fully visible without JS).
+   The transition lives on .reveal, not .reveal.in, and lists opacity and
+   transform first so it always lines up with the .card transition list above -
+   whichever rule wins the cascade, the reveal staggers correctly. */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
+}
+.reveal.in { opacity: 1; transform: none; }
+/* under the arrival cover the entrance offset is neutralised: boot.js
+   measures card boxes for the skeleton rects, and getBoundingClientRect
+   would otherwise hand it the mid-entrance (translated) position */
+html.veil-start .reveal { transform: none; }
+/* Grid cards cascade in instead of popping in together. main.js drops the
+   .reveal/.in classes once an entrance has played, so these delays never
+   linger on hover states afterwards. */
+.grid > .card.reveal.in:nth-child(2) { transition-delay: .07s; }
+.grid > .card.reveal.in:nth-child(3) { transition-delay: .14s; }
+.grid > .card.reveal.in:nth-child(4) { transition-delay: .21s; }
+/* During a tab-to-tab swap the incoming tiles must fade in place, not rise:
+   main.js tags <body> with .switch-fade for ~1s around a visitor-initiated
+   swap, which flattens the reveal's translateY while it is set. Scrolling
+   reveals keep their gentle rise everywhere else. */
+body.switch-fade .reveal { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
+  .reveal.in { transition: none; }
+  * { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 560px) {
+  .footer-inner { justify-content: center; text-align: center; }
+}
+
+/* ============================================================
+   Side aesthetics - the two sides get distinct visual languages,
+   per the DESIGN section of Website Specs.txt:
+   Aesthetic = "more aesthetic projects" -> soft, rounded, warm.
+   Practical   = "more practical projects" -> precise, angular, blueprint.
+   All of it hangs off the data-mode attribute on <html>, which every content
+   page ships statically (its own locked side; index defaults to Aesthetic) and
+   boot.js upgrades to the remembered side before first paint. The 404/500 error
+   pages carry no attribute and keep the plain dark base palette.
+   ============================================================ */
+
+/* --- hero / page background per side --- */
+html[data-mode="aesthetic"] .hero {
+  background:
+    radial-gradient(46rem 22rem at 8% -10%, rgba(255, 132, 4, .16), transparent 60%),
+    radial-gradient(46rem 22rem at 92% -6%, rgba(124, 58, 237, .14), transparent 60%),
+    linear-gradient(100deg, rgba(255, 45, 120, .08), rgba(6, 182, 212, .08) 50%, rgba(16, 185, 129, .08));
+}
+html[data-mode="practical"] .hero {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+/* --- hero logo glow per side (type is shared by both sides) --- */
+html[data-mode="aesthetic"] .hero-logo {
+  filter: drop-shadow(0 8px 34px rgba(255, 132, 4, .35));
+}
+
+/* --- button/nav shape is shared (pill on both sides); hover colour differs.
+       Focus rings stay brand orange on both sides: the spec's brand-palette
+       bullet names focus rings as a constant-orange accent. --- */
+html[data-mode="practical"] .btn--ghost:hover { border-color: var(--peach); color: var(--peach); box-shadow: 0 8px 24px rgba(255, 214, 172, .12); }
+
+/* --- cards: hover language per side; the transition itself lives on the
+       base .card rule so both sides share one motion vocabulary --- */
+html[data-mode="aesthetic"] .card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 132, 4, .55);
+  box-shadow: 0 12px 32px rgba(255, 132, 4, .14);
+}
+html[data-mode="practical"] .card { border-color: #2b2f36; }
+html[data-mode="practical"] .card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 214, 172, .6);
+  background: #101215;
+  box-shadow: 0 10px 26px rgba(255, 214, 172, .10);
+}
+/* --- placeholder media textures: warm diagonal on Aesthetic,
+       engineering grid on Practical --- */
+html[data-mode="aesthetic"] .placeholder-box {
+  background:
+    repeating-linear-gradient(45deg,
+      rgba(255, 132, 4, .07) 0 14px,
+      rgba(255, 45, 120, .07) 14px 28px,
+      rgba(124, 58, 237, .07) 28px 42px,
+      rgba(6, 182, 212, .07) 42px 56px),
+    var(--media-bg);
+}
+html[data-mode="practical"] .placeholder-box {
+  background:
+    linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px),
+    #0b0d10;
+  background-size: 24px 24px, 24px 24px, auto;
+}
+
+/* --- section-head underline: Aesthetic wears the rainbow gradient here,
+       section-scoped so it also shows in the no-JS stacked fallback.
+       Practical's hard 3px peach rule lives on its section-scoped base rule
+       above, which covers the no-JS fallback too. --- */
+.showcase--aesthetic .section-head h2::after {
+  background: linear-gradient(90deg, #ff8404, #facc15, #22c55e, #06b6d4, #7c3aed, #ff2d78);
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Aesthetic side = light mode + rainbow gradients, per owner direction.
+   The whole theme swaps through custom properties; Practical keeps the
+   dark blueprint language. Brand orange/peach stay as the constant
+   accent on both sides.
+   ============================================================ */
+
+html[data-mode="aesthetic"] {
+  color-scheme: light;
+  --cta-bg: linear-gradient(90deg,
+    rgba(255, 132, 4, .10),
+    rgba(255, 45, 120, .10) 33%,
+    rgba(124, 58, 237, .10) 66%,
+    rgba(6, 182, 212, .10));
+  --bg: #fffbf7;
+  --panel: #ffffff;
+  --panel-2: #f5eef9;
+  --line: #ebe3f0;
+  --text: #241d2b;
+  --muted: #6e6577;
+  --chrome-bg: rgba(255, 251, 247, .85);
+  --media-bg: #f7f3fb;
+  --dash-border: #d9cfe4;
+  --chip-bg: #fcfafe;
+  --shadow-color: rgba(124, 58, 237, .16);
+  --stripe: rgba(124, 58, 237, .06);
+}
+
+/* Practical keeps the dark surface language; only the commissions band
+   background differs per side, so it lives in the theme blocks. */
+html[data-mode="practical"] {
+  --cta-bg:
+    linear-gradient(180deg, rgba(255, 214, 172, .10), transparent 78%),
+    linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px);
+  --cta-size: auto, 34px 34px, 34px 34px;
+}
+
+/* Rainbow headline, with a solid-colour fallback where background-clip:text is unsupported */
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  html[data-mode="aesthetic"] .hero h1,
+  html[data-mode="aesthetic"] .detail h1 {
+    background: linear-gradient(90deg, #ff8404, #ff2d78, #7c3aed, #06b6d4, #10b981);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* --- project detail pages (projects/*.html): one page per tile, locked to
+       its side via data-side on <html> (boot.js reads it; main.js then leaves
+       the title and the theme alone) --- */
+.detail { padding: clamp(2rem, 6vw, 3.5rem) 0 clamp(2.5rem, 6vw, 4rem); }
+.detail h1 {
+  margin: .9rem 0 0;
+  font-size: clamp(2rem, 5.5vw, 3rem);
+  letter-spacing: -.02em;
+  /* normal, for the same reason as .hero h1: gradient-filled headlines on the
+     Aesthetic side would clip glyph descenders with a tight line-height */
+  line-height: normal;
+}
+/* the lede spans the full column - same text-box width as the media below it
+   - instead of the 62ch reading measure the index section descs use */
+.detail .section-desc { max-width: none; }
+.detail-media {
+  margin: 1.6rem 0 0;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background: var(--media-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.detail-media img { width: 100%; height: 100%; object-fit: cover; }
+.detail-meta { list-style: none; margin: 1.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+/* spec chips: real pills at the same height as the cover rectangles they
+   align with, clarifier labels bolded so the values read as the content */
+.detail-meta li {
+  display: inline-flex;
+  align-items: center;
+  height: var(--skel-chip-h);
+  padding: 0 .95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: .92rem;
+  white-space: nowrap;
+}
+/* flex strips the whitespace run between label and value, so the gap is a
+   margin, not a space character */
+.detail-meta strong { font-weight: 700; margin-right: .35em; }
+
+/* Photo carousel on project pages: native scroll-snap strip (touch momentum
+   and trackpad included), arrows + dots for pointer users. The UI only shows
+   when main.js finds more than one slide (.carousel-live). */
+.detail-carousel { position: relative; }
+.detail-media.detail-carousel { display: block; }
+.carousel-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: inherit;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:focus-visible { outline-offset: -3px; }
+.carousel-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.carousel-slide img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.carousel-ui { display: none; }
+.detail-carousel.carousel-live .carousel-ui { display: block; }
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(18, 18, 20, .55);
+  color: #fffdf9;
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), scale var(--dur-1) var(--ease-out);
+}
+.carousel-btn:hover { background: rgba(18, 18, 20, .78); }
+.carousel-btn:active { scale: .92; }
+.carousel-btn:disabled { opacity: .35; cursor: default; }
+.carousel-btn:disabled:hover { background: rgba(18, 18, 20, .55); }
+.carousel-prev { left: .7rem; }
+.carousel-next { right: .7rem; }
+.carousel-dots {
+  position: absolute;
+  bottom: .7rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: .45rem;
+}
+.carousel-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .45);
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out), scale var(--dur-2) var(--ease-out);
+}
+.carousel-dot[aria-current="true"] { background: #fffdf9; scale: 1.3; }
+
+/* Photo zoom: full-resolution original in a modal, click-to-zoom and drag
+   to pan. Sits above the veil (z 120) so it works mid-transition-free. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 10, 12, .9);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.lightbox.open { opacity: 1; }
+.lightbox[hidden] { display: none; }
+/* the page behind an open lightbox must not scroll under it */
+body.lb-open { overflow: hidden; }
+.lightbox-img {
+  max-width: 92vw;
+  max-height: 88vh;
+  object-fit: contain;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.lightbox-img.zoomed { cursor: grab; transform: scale(2.4); }
+.lightbox-img.zoomed.panning { cursor: grabbing; transition: none; }
+.lightbox-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  color: #fffdf9;
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out);
+}
+.lightbox-close:hover { background: rgba(255, 255, 255, .24); }
+.lightbox-hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  color: rgba(255, 255, 255, .72);
+  font-size: .85rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox, .lightbox-img { transition: none; }
+}
+.detail-back { margin: 2rem 0 0; }
+
+/* Soft rainbow wash over the Aesthetic shelf, and over the commissions band */
+html[data-mode="aesthetic"] .showcase--aesthetic {
+  background: linear-gradient(180deg, rgba(255, 45, 120, .05), rgba(124, 58, 237, .05));
+}
+/* The switch thumb wears a rainbow ring on the Aesthetic side;
+   the white pill inside keeps the label dark-on-light and readable */
+html[data-mode="aesthetic"] .ms-thumb {
+  background:
+    linear-gradient(0deg, var(--panel), var(--panel)) padding-box,
+    linear-gradient(90deg, #ff8404, #ff2d78, #7c3aed, #06b6d4) border-box;
+  border: 2px solid transparent;
+}
+
+/* Rainbow card focus + hover glow read well on light cards too */
+html[data-mode="aesthetic"] .card:hover {
+  box-shadow: 0 12px 32px rgba(255, 45, 120, .16);
+}
+
+/* ============================================================
+   Load choreography - the page assembles itself on arrival.
+   Order: header drops in, logo springs up through a one-shot glow
+   burst, headline resolves out of a blur, lede follows, the hero
+   CTA pops in, and the dock rises last. Every piece uses the
+   shared motion tokens; the global prefers-reduced-
+   motion override above switches all of it off (entrances use
+   "backwards" fill only, so the resting state is always the plain,
+   fully-visible one), and with JavaScript off the page simply
+   appears complete.
+   ============================================================ */
+
+.hero { position: relative; }
+.hero-inner { position: relative; z-index: 1; }
+
+/* One-shot glow burst behind the logo, keyed to the side: orange on
+   Aesthetic, peach on Practical. The base opacity:0 keeps it invisible for
+   reduced-motion visitors, whose global override drops the animation.
+   The gradient is sized "ellipse closest-side" so its final (transparent)
+   stop always lands inside this box on every viewport - fixed rem sizes
+   let the box's own rectangular edge clip the gradient mid-fade, which
+   showed up as a hard-edged orange rectangle during the burst. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse closest-side at 50% 22%, rgba(255, 132, 4, .26), transparent 100%);
+  animation: hero-burst 1.6s var(--ease-out) both;
+}
+html[data-mode="practical"] .hero::before {
+  background: radial-gradient(ellipse closest-side at 50% 22%, rgba(255, 214, 172, .18), transparent 100%);
+}
+@keyframes hero-burst {
+  0% { opacity: 0; transform: scale(.8); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+
+@keyframes fade-drop { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes logo-pop { from { opacity: 0; transform: scale(.5) translateY(44px); } }
+@keyframes hero-focus { from { opacity: 0; transform: translateY(26px); filter: blur(10px); } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes btn-pop { from { opacity: 0; transform: translateY(16px) scale(.92); } }
+@keyframes dock-rise { from { opacity: 0; transform: translate(-50%, 140%); } }
+
+.site-header { animation: fade-drop .55s var(--ease-out) .05s backwards; }
+.hero-logo { animation: logo-pop .9s var(--ease-spring) .18s backwards; }
+.hero h1 { animation: hero-focus .7s var(--ease-out) .45s backwards; }
+.lede { animation: hero-rise .6s var(--ease-out) .62s backwards; }
+.hero-actions .btn { animation: btn-pop .5s var(--ease-spring) .78s backwards; }
+.mode-dock { animation: dock-rise .6s var(--ease-out) 1.1s backwards; }
+
+
+/* Screen-reader-only live region that announces mode switches */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Print: hand out the whole portfolio, chrome and motion stripped.
+   Both sides print even when the on-screen switch hides one. */
+@media print {
+  .site-header, .mode-dock, .skip-link { display: none !important; }
+  html[data-mode] .showcase { display: block !important; }
+  body { padding-bottom: 0; background: #fff; color: #000; }
+  .card { break-inside: avoid; }
+  .veil { display: none !important; }
+  /* the carousel row prints as a plain stacked list, clones dropped */
+  .grid { display: block; overflow: visible; }
+  .grid .card { margin-bottom: 1rem; }
+  .grid .card.is-clone { display: none !important; }
+  .placeholder { border-style: solid; color: #444; }
+  .hero::before { display: none; }
+}

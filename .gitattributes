@@ -1,0 +1,12 @@
+# Normalize line endings: store LF in the repo and check out LF, so files like
+# _headers (which Cloudflare parses) never pick up CRLF on Windows.
+* text=auto eol=lf
+
+# Binaries: never touch.
+*.png binary
+*.jpg binary
+*.JPG binary
+*.jpeg binary
+*.ico binary
+*.webp binary
+*.gif binary

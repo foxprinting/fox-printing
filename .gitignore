@@ -1,0 +1,22 @@
+# --- Tooling / scratch junk (not part of the site project) ---
+.unsloth-packages/
+pwtest/
+sandbox_probe/
+node_modules/
+__pycache__/
+*.pyc
+
+# --- Test artifacts: scripts under tests/ are tracked, screenshots/outputs are not ---
+tests/shots/
+tests/audit_shots/
+tests/audit_shots_2026/
+tests/audit_output.txt
+
+# --- Build output: Cloudflare builds dist/ itself (see build command in Pages
+#     settings); tools/build_dist.py regenerates it locally on demand ---
+dist/
+
+# --- OS / editor junk ---
+Thumbs.db
+desktop.ini
+.DS_Store

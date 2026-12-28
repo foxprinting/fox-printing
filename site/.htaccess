@@ -1,0 +1,77 @@
+# Fox Printing - Apache hardening.
+# Works out of the box on Apache 2.4 with mod_headers / mod_expires / mod_rewrite.
+# Items that depend on DNS, TLS certificates or the hosting control panel are
+# listed in SECURITY.md with checkboxes.
+
+Options -Indexes
+ServerSignature Off
+
+# --- Security headers -------------------------------------------------
+# NOTE: Strict-Transport-Security is only honoured by browsers over HTTPS.
+# Keep it in place; it becomes effective the moment TLS is live and is required
+# before submitting the domain to the HSTS preload list.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), display-capture=(), screen-wake-lock=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Embedder-Policy "require-corp"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+  Header always unset X-Powered-By
+</IfModule>
+
+# Hiding/masking the Server header itself is a server-config job:
+#   ServerTokens Prod  and  ServerLimit ... in apache2.conf / httpd.conf
+
+# --- Caching -----------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# --- Custom error pages (generic, no framework/server details leaked) ------
+ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+
+# --- Block dotfiles, backups, SQL dumps and dependency manifests ------------
+<FilesMatch "^\.(env|git)">
+  Require all denied
+</FilesMatch>
+# Server-side script extensions and DB dumps have no business being reachable
+# on a static site (spec: block wp-config.php, .sql/.bak, composer/package.json).
+<FilesMatch "\.(bak|sql|ini|log|map|php|phar|phtml|cgi|pl|py|sh)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(composer\.(json|lock)|package(-lock)?\.json)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Deny any dot-segment path except .well-known (ACME / email verification).
+  # NOTE: in per-directory (.htaccess) context the RewriteRule pattern is matched
+  # against the path relative to this directory, WITHOUT a leading slash, so an
+  # "(^/)\." anchor can never match - dot-directories such as /.git/config were
+  # not actually blocked. Anchor on ^\. instead.
+  RewriteRule ^\.(?!well-known/) - [F]
+
+  # --- HTTP -> HTTPS 301 redirect (enable once DNS points at this host) ----
+  # Uncomment and test on staging before going live. The spec asks for every
+  # domain variant (www, non-www, subdomains) to redirect to one canonical host.
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  #
+  # Canonical-host examples (replace foxprinting.example with the real domain):
+  # RewriteCond %{HTTP_HOST} ^www\.foxprinting\.example$ [NC]
+  # RewriteRule ^(.*)$ https://foxprinting.example/$1 [R=301,L]
+</IfModule>
+
+# --- Disable source maps / debug leftovers in production -------------------
+# The site ships no .map files and no debug endpoints; keep it that way.

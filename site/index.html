@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="aesthetic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP is also sent as a real header in production (.htaccess / nginx). The meta tag is a defence-in-depth fallback and cannot enforce frame-ancestors on its own. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="description" content="Fox Printing - a 3D printing portfolio. Aesthetic work and practical work, with commissions handled on a dedicated page.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fox Printing - 3D Printing Portfolio">
+<meta property="og:description" content="A 3D printing portfolio. Aesthetic work and practical work, with commissions handled on a dedicated page.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Fox Printing - 3D Printing Portfolio">
+<meta name="twitter:description" content="A 3D printing portfolio. Aesthetic work and practical work, with commissions handled on a dedicated page.">
+<!-- PLACEHOLDER: once the production domain is known, add (absolute URLs only, see README.md):
+     <link rel="canonical" href="https://YOUR-DOMAIN/">
+     <meta property="og:url" content="https://YOUR-DOMAIN/">
+     <meta property="og:image" content="https://YOUR-DOMAIN/assets/img/logo-500.png">
+     and publish sitemap.xml + the Sitemap line in robots.txt. -->
+<title>Fox Printing - 3D Printing Portfolio</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
+<link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<!-- boot.js is synchronous and in <head>: it puts the remembered side on <html>
+     before first paint, so returning visitors never flash the wrong theme. The
+     static data-mode above is the no-JS default (the Aesthetic side). -->
+<script src="js/boot.js"></script>
+<link rel="preload" as="image" href="assets/img/logo-500.png">
+<script src="js/main.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Fox Printing - back to top">
+      <img src="assets/img/logo-100.png" alt="" width="44" height="44">
+      <span class="wordmark">Fox Printing</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#aesthetic" data-mode="aesthetic">Aesthetic</a>
+      <a href="#practical" data-mode="practical">Practical</a>
+      <a class="nav-cta" href="#commissions">Commissions</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="wrap hero-inner">
+      <img class="hero-logo" src="assets/img/logo-500.png" alt="Fox Printing logo" width="500" height="500" fetchpriority="high">
+      <h1>Fox Printing</h1>
+      <p class="lede">A 3D printing portfolio. Two kinds of work live here: <strong>Aesthetic</strong> for the projects where the look is the point, and <strong>Practical</strong> for the ones that have to hold up in use. Individual pieces and small-business custom solutions start the same way: find the section you need, then send the details through the commissions page.</p>
+      <div class="hero-actions">
+        <!-- PLACEHOLDER: replace href with the external commissions page URL (see README.md) -->
+        <a class="btn btn--primary" href="#commissions">Start a commission</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- AESTHETIC -->
+  <section class="showcase showcase--aesthetic" id="aesthetic" aria-labelledby="aesthetic-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 id="aesthetic-title">Aesthetic</h2>
+        <p class="section-desc">Aesthetic work - cosplay pieces, multicolor prints, and projects where the look is the point.</p>
+      </header>
+      <ul class="grid" role="list">
+        <!--
+          PROJECT CARD TEMPLATE - duplicate this <li> for each project, then replace the
+          placeholder blocks with the real photo, name, description and detail page.
+          Keep one card per project; the title link is stretched over the whole tile
+          (see .card-link in style.css), so the entire card is the click target.
+        <li class="card">
+          <figure class="card-media"><img src="../assets/img/projects/your-project.jpg" alt="Describe what the photo shows" loading="lazy" width="800" height="600"></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/your-project.html">Project name</a></h3>
+            <p>One or two sentences: what it is and what it was for.</p>
+          </div>
+        </li>
+        -->
+        <li class="card">
+          <figure class="card-media"><img src="assets/img/projects/aesthetic-01-card.jpg" alt="3D-printed Majora's Mask with hand-drawn multicolour artwork, held up in a workshop" loading="lazy" width="800" height="600"></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/aesthetic-01.html">Majora's Mask</a></h3>
+            <p>My largest project to date. It uses 10 different colors and took over 3 weeks to print and assemble.</p>
+          </div>
+        </li>
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/aesthetic-02.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/aesthetic-03.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/aesthetic-04.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/aesthetic-05.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PRACTICAL -->
+  <section class="showcase showcase--practical" id="practical" aria-labelledby="practical-title">
+    <div class="wrap">
+      <header class="section-head">
+        <h2 id="practical-title">Practical</h2>
+        <p class="section-desc">Practical work - custom car parts, drone frames, and projects where the part has to hold up in use.</p>
+      </header>
+      <ul class="grid" role="list">
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/practical-01.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/practical-02.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/practical-03.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/practical-04.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+        <li class="card">
+          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <div class="card-body">
+            <h3><a class="card-link" href="projects/practical-05.html">[ADD: project name]</a></h3>
+            <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- COMMISSIONS -->
+  <section class="cta" id="commissions" aria-labelledby="commissions-title">
+    <div class="wrap cta-inner">
+      <h2 id="commissions-title">Commissions</h2>
+      <p class="section-desc">Commissions are handled on a dedicated page outside this site, where project details and quotes are taken care of. You're in good hands - tell us what you need and we'll take it from there.</p>
+      <!-- PLACEHOLDER: replace href with the external commissions page URL (see README.md) -->
+      <p class="cta-actions">
+        <a class="btn btn--primary btn--large" href="#commissions">Open the commissions page</a>
+      </p>
+      <p class="placeholder">[PLACEHOLDER: the external commissions page URL is not known yet - set it on the two "Start a commission" / "Open the commissions page" links]</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>&copy; <span id="year">2026</span> Fox Printing</p>
+    <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
+    <p class="placeholder">[PLACEHOLDER: contact email]</p>
+    <p class="placeholder">[PLACEHOLDER: social links]</p>
+  </div>
+</footer>
+
+<!-- Mode switch: fixed at the bottom of the page; the thumb slides between the two
+     sides of the portfolio the way a switch moves between on and off. Hidden entirely
+     without JS, in which case both sides show stacked (graceful degradation). -->
+<p class="visually-hidden" id="mode-status" role="status" aria-live="polite"></p>
+<div class="mode-dock" role="group" aria-label="Choose which side of the portfolio to view">
+  <span class="ms-thumb" aria-hidden="true"></span>
+  <button type="button" class="ms-opt" data-mode="aesthetic" aria-pressed="true">Aesthetic</button>
+  <button type="button" class="ms-opt" data-mode="practical" aria-pressed="false">Practical</button>
+</div>
+
+<div class="veil" aria-hidden="true"></div>
+</body>
+</html>

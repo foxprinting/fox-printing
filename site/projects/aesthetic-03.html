@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-side="aesthetic" data-mode="aesthetic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP is also sent as a real header in production (.htaccess / nginx). The meta tag is a defence-in-depth fallback and cannot enforce frame-ancestors on its own. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="robots" content="index, follow">
+<meta name="description" content="[ADD: one or two sentences about this project] - Fox Printing portfolio.">
+<title>[ADD: project name] - Fox Printing - Aesthetic</title>
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon.png">
+<link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<!-- boot.js is synchronous and in <head>: data-side and data-mode on <html> lock this page to its side, with or without JavaScript. -->
+<script src="../js/boot.js"></script>
+<script src="../js/main.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html#top" aria-label="Fox Printing - back to top">
+      <img src="../assets/img/logo-100.png" alt="" width="44" height="44">
+      <span class="wordmark">Fox Printing</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a class="nav-cta" href="../index.html#aesthetic">All Aesthetic work</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article class="detail wrap">
+    <h1>[ADD: project name]</h1>
+    <p class="section-desc">[ADD: one or two sentences - what this project is and what it was for]</p>
+    <figure class="detail-media placeholder-box">
+      <span class="placeholder">[ADD: project photo]</span>
+    </figure>
+    <ul class="detail-meta" role="list">
+      <li><span class="placeholder">[ADD: material]</span></li>
+      <li><span class="placeholder">[ADD: print time]</span></li>
+      <li><span class="placeholder">[ADD: weight]</span></li>
+    </ul>
+    <p class="detail-back">
+      <a class="btn btn--ghost" href="../index.html#aesthetic">Back to Aesthetic work</a>
+    </p>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>&copy; <span id="year">2026</span> Fox Printing</p>
+    <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
+  </div>
+</footer>
+
+<div class="veil" aria-hidden="true"></div>
+</body>
+</html>
