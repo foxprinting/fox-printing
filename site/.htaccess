@@ -62,15 +62,13 @@ ErrorDocument 500 /500.html
   # not actually blocked. Anchor on ^\. instead.
   RewriteRule ^\.(?!well-known/) - [F]
 
-  # --- HTTP -> HTTPS 301 redirect (enable once DNS points at this host) ----
-  # Uncomment and test on staging before going live. The spec asks for every
-  # domain variant (www, non-www, subdomains) to redirect to one canonical host.
-  # RewriteCond %{HTTPS} !=on
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
-  #
-  # Canonical-host examples (replace foxprinting.example with the real domain):
-  # RewriteCond %{HTTP_HOST} ^www\.foxprinting\.example$ [NC]
-  # RewriteRule ^(.*)$ https://foxprinting.example/$1 [R=301,L]
+  # --- HTTP -> HTTPS + canonical host 301 (canonical: https://foxprinting.xyz) ---
+  # Spec: every domain variant (www, non-www, subdomains, plain HTTP) is
+  # 301-redirected to the single canonical host. Inert on GitHub Pages (which
+  # enforces HTTPS itself); this fires only on Apache hosts.
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^foxprinting\.xyz$ [NC]
+  RewriteRule ^ https://foxprinting.xyz%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 # --- Disable source maps / debug leftovers in production -------------------
