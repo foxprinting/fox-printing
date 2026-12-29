@@ -32,3 +32,15 @@
 /js/*
   ! Cache-Control
   Cache-Control: public, max-age=2592000
+
+# --- Keep staging/preview URLs out of search engines -----------------------
+# The canonical home is https://foxprinting.xyz (see canonical tags, sitemap).
+# While the site lives on pages.dev (polish phase, branch previews), tell
+# crawlers not to index those URLs. Custom-domain responses are unaffected.
+# If the site is ever published on pages.dev AS the canonical home, remove
+# these two rules.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

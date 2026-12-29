@@ -4,8 +4,9 @@ A static portfolio site for Fox Printing (3D printing services). Plain
 HTML/CSS/JS — no framework, no build step, no third-party scripts, fonts,
 or embeds. Works fully with JavaScript disabled.
 
-**Live site:** deployed via GitHub Pages —
-<https://foxprinting.github.io/fox-printing/>
+**Live site:** Cloudflare Pages — <https://fox-printing.pages.dev>
+(project name chosen at one-time setup; custom domain `foxprinting.xyz`
+connects at publish time — see [PUBLISHING.md](PUBLISHING.md))
 
 ## The site in one paragraph
 
@@ -23,13 +24,14 @@ site/                          the website source — this is what gets publishe
   index.html                   single-page portfolio (hero, Aesthetic, Practical, Commissions)
   projects/                    one detail page per project tile
   css/  js/  assets/           styling, interactivity, images (all EXIF-stripped)
-  404.html  500.html            custom error pages (GitHub Pages serves 404.html natively)
-  _headers  .htaccess           header hardening for Cloudflare Pages / Apache hosts (not published)
+  404.html  500.html            custom error pages (Cloudflare Pages serves 404.html natively)
+  _headers                      edge security headers + cache rules (PUBLISHED - Cloudflare reads it)
+  .htaccess                     Apache-only hardening (not published; inert on Cloudflare)
 tools/build_dist.py            stages the clean public output into dist/ (excludes internal files)
 tests/smoke_test.py            quick suite: console errors, horizontal overflow, tile navigation
 tests/audit_full.py            deep suite: 38 checks (links, a11y, motion, performance, touch)
 tests/capture_transition.py    frame-by-frame transition contact sheets (dev tool)
-.github/workflows/deploy.yml   publishes to GitHub Pages on every push to main
+PUBLISHING.md                   Cloudflare Pages publish runbook (setup, previews, rollback, domain)
 ```
 
 Originals (raw photos, specs, internal notes) are kept in a separate
@@ -59,13 +61,18 @@ python tests/audit_full.py
 
 ## Deployment
 
-Push to `main` → the Actions workflow stages `dist/` with
-`tools/build_dist.py` and publishes it to GitHub Pages. One-time setup:
-**Settings → Pages → Build and deployment → Source: GitHub Actions**.
+The site publishes from this repo to **Cloudflare Pages** (Git integration):
+every push to `main` builds and deploys production; pushes to other branches
+get throwaway preview URLs. Cloudflare runs `python3 tools/build_dist.py`
+(Python 3.13 build image) and serves the staged `dist/` output.
 
-The workflow publishes only the staged output: internal files
-(`README.md`, `SECURITY.md`, `.htaccess`, `_headers`) never reach the live
-site.
+One-time project setup, the day-to-day flow, rollback, and the custom-domain
+(`foxprinting.xyz`) runbook live in **[PUBLISHING.md](PUBLISHING.md)**.
+
+Only the staged output is published: internal files (`README.md`,
+`SECURITY.md`, `.htaccess`) never reach the live site. `_headers` **is**
+published — Cloudflare Pages reads it to apply edge security headers and
+cache rules.
 
 ## Security posture
 
@@ -75,10 +82,10 @@ site.
 - All published images are EXIF/GPS-stripped (verified).
 - No forms, no database, no dynamic output — a static site removes whole
   classes of vulnerability.
-- `site/SECURITY.md` carries the full hardening checklist. Note: GitHub
-  Pages serves fixed response headers, so server-level items (HSTS,
-  `X-Frame-Options`, custom caching) are host-dependent — the meta CSP is
-  what is actually enforced on this host.
+- `site/SECURITY.md` carries the full hardening checklist. Cloudflare Pages
+  applies `site/_headers` at the edge, so the server-level items (HSTS,
+  `X-Frame-Options`, caching, CSP) are actually enforced on this host; the
+  per-page meta CSP remains as defense in depth.
 
 ## License
 

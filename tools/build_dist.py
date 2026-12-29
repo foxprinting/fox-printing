@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Stage the clean public deploy folder: site/ -> dist/.
 
-Used by the GitHub Pages workflow (.github/workflows/deploy.yml) on every
-push to main, and runnable locally the same way.
+Used by the Cloudflare Pages build (build command: python3 tools/build_dist.py,
+output directory: dist) on every push to main, and runnable locally the same way.
+
+Includes _headers: Cloudflare Pages reads it to apply security headers and
+caching rules at the edge (GitHub Pages ignored it, which is why it used to be
+excluded - that exclusion is gone now that Cloudflare is the host).
 
 Excludes files that must not be published:
-  .htaccess   Apache-only hardening (kept in the repo for Apache hosts)
-  _headers    Cloudflare Pages headers (kept in the repo for Cloudflare;
-              GitHub Pages ignores it - if you ever deploy dist/ to
-              Cloudflare, copy site/_headers back into dist/ first)
+  .htaccess   Apache-only hardening (kept in the repo for Apache hosts;
+              inert on Cloudflare Pages)
   README.md   internal project notes
   SECURITY.md internal security checklist
 
@@ -21,7 +23,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "site"
 OUT = ROOT / "dist"
-EXCLUDE = {".htaccess", "_headers", "README.md", "SECURITY.md"}
+EXCLUDE = {".htaccess", "README.md", "SECURITY.md"}
 
 
 def main() -> int:
