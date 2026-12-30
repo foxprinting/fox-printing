@@ -133,7 +133,7 @@ Drop photos in `assets/img/projects/`. Conventions: grid card `-card.jpg` at 800
 - The site is built to be served from the **domain root** (`/`). `404.html` / `500.html` reference their assets with root-absolute URLs (`/css/style.css`, `/assets/img/logo.png`, ...) because Apache serves them via `ErrorDocument` at whatever request path triggered the error (e.g. `/foo/bar`); relative URLs would resolve against `/foo/` and render unstyled. If the site ever moves into a sub-path, switch those back to relative.
 - `.htaccess` blocks dot-segments with `RewriteRule ^\.(?!well-known/) - [F]`. In per-directory (.htaccess) context the pattern is matched against the path relative to the directory *without* a leading slash - an anchor of `(^/)` would never match.
 - Copy follows the spec's tone brief (friendly, matter-of-fact, "you're in good hands"). Nothing factual was invented: no claims about pricing, turnaround, materials or quality - add those only from your own knowledge.
-- Open Graph / Twitter text cards are live; absolute-URL tags (`canonical`, `og:url`, `og:image`) and `sitemap.xml` intentionally wait for the production domain - the exact tags to add are commented at the top of `index.html` and listed in the placeholder table.
+- Open Graph / Twitter cards and the absolute-URL tags (`canonical`, `og:url`, `og:image`, `sitemap.xml`) are live against `https://foxprinting.xyz`.
 - `@media print` prints the whole portfolio (both sides, no chrome, no motion); on-screen switching is unaffected.
 
 ## Security

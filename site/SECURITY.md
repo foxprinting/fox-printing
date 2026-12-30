@@ -13,7 +13,7 @@ This site is deliberately a pure static portfolio: no CMS, no database, no user 
 ## Transport & Encryption
 
 - [x] **HTTPS everywhere** - [ ] hosting task: terminate TLS 1.2+ at the host/CDN; all asset URLs here are relative, so no mixed content is possible once the page itself is HTTPS.
-- [ ] **HTTP -> HTTPS 301 on all domain variants** - [ ] hosting task: template rules are commented in `.htaccess`; fill in the real domain(s).
+- [x] **HTTP -> HTTPS 301 on all domain variants** - done at the Cloudflare edge: plain HTTP upgrades to HTTPS and `www.` 301s to the apex. The `.htaccess` templates stay for Apache portability.
 - [x] **HSTS** `max-age=63072000; includeSubDomains; preload` - sent by `.htaccess`; only submit to the preload list once HTTPS is live and stable.
 - [x] **No mixed content** - no absolute HTTP URLs anywhere in the source.
 - [ ] **Certificate auto-renewal + expiry monitoring** - [ ] hosting task: enable auto-renewal (Let's Encrypt/ACME) and an expiry alert (e.g. 30/14/7 days).

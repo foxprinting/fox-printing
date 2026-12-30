@@ -24,14 +24,15 @@ site/                          the website source — this is what gets publishe
   index.html                   single-page portfolio (hero, Aesthetic, Practical, Commissions)
   projects/                    one detail page per project tile
   css/  js/  assets/           styling, interactivity, images (all EXIF-stripped)
-  404.html  500.html            custom error pages (Cloudflare Pages serves 404.html natively)
+  404.html  500.html            custom error pages (Workers serves 404.html via wrangler.jsonc)
   _headers                      edge security headers + cache rules (PUBLISHED - Cloudflare reads it)
   .htaccess                     Apache-only hardening (not published; inert on Cloudflare)
 tools/build_dist.py            stages the clean public output into dist/ (excludes internal files)
 tests/smoke_test.py            quick suite: console errors, horizontal overflow, tile navigation
-tests/audit_full.py            deep suite: 38 checks (links, a11y, motion, performance, touch)
+tests/audit_full.py            deep suite: 50 checks (links, a11y, motion, performance, touch)
 tests/capture_transition.py    frame-by-frame transition contact sheets (dev tool)
-PUBLISHING.md                   Cloudflare Pages publish runbook (setup, previews, rollback, domain)
+PUBLISHING.md                   Cloudflare Workers publish runbook (setup, previews, rollback, domain)
+CHANGELOG.md                    version history in the owner's X.Y.Z nomenclature
 ```
 
 Originals (raw photos, specs, internal notes) are kept in a separate
@@ -61,18 +62,19 @@ python tests/audit_full.py
 
 ## Deployment
 
-The site publishes from this repo to **Cloudflare Pages** (Git integration):
-every push to `main` builds and deploys production; pushes to other branches
-get throwaway preview URLs. Cloudflare runs `python3 tools/build_dist.py`
-(Python 3.13 build image) and serves the staged `dist/` output.
+The site publishes from this repo to **Cloudflare Workers static assets**
+(Workers Builds): every push to `main` runs `python3 tools/build_dist.py`
+(Python 3.13 build image) and deploys the staged `dist/` as production;
+pushes to other branches get throwaway previews behind Zero Trust. The
+Worker's runtime config (name, assets directory, 404 handling) lives in
+`wrangler.jsonc`.
 
 One-time project setup, the day-to-day flow, rollback, and the custom-domain
 (`foxprinting.xyz`) runbook live in **[PUBLISHING.md](PUBLISHING.md)**.
 
 Only the staged output is published: internal files (`README.md`,
 `SECURITY.md`, `.htaccess`) never reach the live site. `_headers` **is**
-published — Cloudflare Pages reads it to apply edge security headers and
-cache rules.
+published — the host reads it to apply edge security headers and cache rules.
 
 ## Security posture
 
@@ -82,12 +84,13 @@ cache rules.
 - All published images are EXIF/GPS-stripped (verified).
 - No forms, no database, no dynamic output — a static site removes whole
   classes of vulnerability.
-- `site/SECURITY.md` carries the full hardening checklist. Cloudflare Pages
-  applies `site/_headers` at the edge, so the server-level items (HSTS,
-  `X-Frame-Options`, caching, CSP) are actually enforced on this host; the
-  per-page meta CSP remains as defense in depth.
+- `site/SECURITY.md` carries the full hardening checklist. The host applies
+  `site/_headers` at the edge, so the server-level items (HSTS,
+  `X-Frame-Options`, caching, CSP) are actually enforced; the per-page meta
+  CSP remains as defense in depth.
 
 ## License
 
-No license has been selected yet — by default, all rights are reserved.
-Contact the repository owner about reuse terms.
+The site carries no copyright stamp — per the owner, its content is not
+claimed as copyrighted work. Repository code has no selected license yet;
+contact the owner about reuse terms.

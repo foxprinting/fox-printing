@@ -16,35 +16,28 @@ tests/audit_output.txt
 #     settings); tools/build_dist.py regenerates it locally on demand ---
 dist/
 
-# --- Local-only scratch and private material (never committed, never published) ---
-# Private originals (camera photos with EXIF/GPS, internal specs, logo source)
-# live in a separate private repo; _private_backup/ is that repo's checkout.
+# --- Private originals (never committed, never published) ---
+# Camera photos (EXIF/GPS), internal specs and the logo source live in a
+# separate private repo; _private_backup/ is that repo's checkout.
 /Projects/
-/Website Specs.txt
-/Fox Printing Logo V3.png
 /_private_backup/
 /backups/
-# Ad-hoc domain/deploy diagnostics - the flow is documented in PUBLISHING.md,
-# the scratch stays local.
+/Website Specs.txt
+/Fox Printing Logo V3.png
+
+# --- Local-only scratch (never committed, never published) ---
+# Ad-hoc diagnostics/watches (the flow they monitored lives in PUBLISHING.md)
+# and debug repros (mirrored in _private_backup/). Patterns, not file lists:
+# scratch reappearing stays ignored without editing this file again.
+*.log
 /domain_probe.py
 /domain_watch.py
-/domain_watch.log
-/domain_support_draft.md
 /ns_watch.py
-/ns_watch.log
+/ghurl_watch.py
 /probe.py
 /probe2.py
 /sweep.py
-/ghurl_watch.py
-/ghurl_watch.log
-/ghurl_stdout.log
-/watch_stdout.log
-# Debug repro artifacts (mirrored in _private_backup/)
-/tests/repro.html
-/tests/repro2.html
-/tests/repro3.html
-/tests/repro_loop.py
-/tests/repro_reverse.py
+/tests/repro*
 /tests/noise_test.html
 
 # --- OS / editor junk ---
