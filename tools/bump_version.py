@@ -32,6 +32,12 @@ ASSET_RE = re.compile(
 ALL_HTML = sorted((ROOT / "site").rglob("*.html"))
 ENTRY_RE = re.compile(
     r"^## (v\d+\.\d+\.\d+) - (.+?) \[([^\]]+)\]\n(.*?)(?=^## |\Z)", re.S | re.M)
+# the site copy keeps the same version headers but may drop the [tag]; the
+# bump tool propagates this file's bullets (plain language) and never renders
+# tags. SYNC: its version list must equal CHANGELOG.md's, checked below.
+ENTRY_SITE_RE = re.compile(
+    r"^## (v\d+\.\d+\.\d+) - (.+?)(?: \[([^\]]+)\])?\n(.*?)(?=^## |\Z)", re.S | re.M)
+SITE_SOURCE = ROOT / "CHANGELOG-SITE.md"
 START = "<!-- changelog-pop:start -->"
 END = "<!-- changelog-pop:end -->"
 
@@ -54,28 +60,65 @@ def latest_entry():
     return ver, date, tag, [" ".join(i) for i in items]
 
 
-def fragment(ver, date, tag, items):
-    lis = "\n".join(
-        "        <li>%s</li>" % html.escape(it, quote=False) for it in items)
+def site_entries():
+    """All plain-language entries, newest first, from the site copy."""
+    if not SITE_SOURCE.exists():
+        sys.exit("bump_version: %s missing - the site's changelog copy" % SITE_SOURCE.name)
+    text = SITE_SOURCE.read_text(encoding="utf-8")
+    entries = []
+    for m in ENTRY_SITE_RE.finditer(text):
+        body = m.group(4)
+        items, cur = [], None
+        for line in body.splitlines():
+            if line.startswith("- "):
+                cur = [line[2:].strip()]
+                items.append(cur)
+            elif line.strip() and cur is not None:
+                cur.append(line.strip())
+            elif not line.strip():
+                cur = None
+        entries.append((m.group(1), m.group(2).strip(), [" ".join(i) for i in items]))
+    if not entries:
+        sys.exit("bump_version: no '## vX.Y.Z - date' entries in %s" % SITE_SOURCE.name)
+    # the visitor-facing copy may differ in tone but never in versions
+    dev = [m.group(1) for m in ENTRY_RE.finditer((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))]
+    site = [e[0] for e in entries]
+    if dev != site:
+        sys.exit("bump_version: version lists differ between CHANGELOG.md (%s...) and %s (%s...); "
+                 "reconcile before propagating" % (dev[:2], SITE_SOURCE.name, site[:2]))
+    return entries
+
+
+def fragment(entries):
     # the glass frame and the scrolling pane are separate elements: the sheen
-    # and border live on the frame (never scrolls), the scrollbar on the pane
+    # and border live on the frame (never scrolls), the scrollbar on the pane.
+    # One dated section per version, newest first - the window carries the
+    # whole history in plain language, not just the newest entry.
+    secs = []
+    for ver, date, items in entries:
+        lis = "\n".join("        <li>%s</li>" % html.escape(it, quote=False) for it in items)
+        secs.append("\n".join([
+            '    <section class="changelog-entry">',
+            '      <h3 class="changelog-ver">%s <span class="changelog-date">%s</span></h3>'
+            % (html.escape(ver), html.escape(date)),
+            '      <ul class="changelog-pop-list">',
+            lis,
+            '      </ul>',
+            '    </section>',
+        ]))
     return "\n".join([
         START,
         '<div class="changelog-pop" id="changelog-pop" role="dialog"'
         ' aria-labelledby="changelog-pop-title" hidden>',
         '  <div class="changelog-pop-scroll">',
         '    <div class="changelog-pop-head">',
-        '      <h2 id="changelog-pop-title">%s</h2>' % html.escape(ver),
-        '      <span class="changelog-pop-tag">%s</span>' % html.escape(tag),
+        '      <h2 id="changelog-pop-title">Changelog</h2>',
         '      <button type="button" class="changelog-pop-close" aria-label="Close changelog">'
         '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">'
         '<path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor"'
         ' stroke-width="2" stroke-linecap="round"/></svg></button>',
         '    </div>',
-        '    <p class="changelog-pop-date">%s</p>' % html.escape(date),
-        '    <ul class="changelog-pop-list">',
-        lis,
-        '    </ul>',
+        *secs,
         '  </div>',
         '</div>',
         END,
@@ -90,7 +133,7 @@ def stamp(ver):
 
 def main():
     ver, date, tag, items = latest_entry()
-    frag = fragment(ver, date, tag, items)
+    frag = fragment(site_entries())
     new_stamp = stamp(ver)
     # 1. version the css/js URLs on every page, footered or not: the asset
     #    pairing must hold on 404/500 too, and those carry no stamp to gate on

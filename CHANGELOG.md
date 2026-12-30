@@ -9,6 +9,20 @@ like 0.4.2 -> 0.5.3). Entries newest first; work predating the first commit
 (2026-12-27) is dated at week level. The footer stamp on every page always
 matches the newest entry.
 
+## v0.8.0 - 2026-12-30 [aesthetic]
+
+- The popover now carries the full changelog instead of only the newest
+  entry, worded for lay readers via a parallel source of truth
+  (`CHANGELOG-SITE.md`: same version headers, plain-language bullets);
+  `bump_version.py` propagates the whole window and refuses to run when the
+  two files' version lists drift, so the visitor-facing copy can differ in
+  tone but never in versions
+- Window restructured: a "Changelog" head, one dated section per version,
+  dashed side-ink separators between entries, the newest version wearing the
+  side's accent; the dead `.changelog-pop-tag` / `.changelog-pop-date` rules
+  went with the single-entry fragment
+- Audit: +1 check that the window lists every version in the source file
+
 ## v0.7.7 - 2026-12-30 [backend]
 
 - Stylesheet and scripts are now requested with a version query

@@ -745,23 +745,31 @@ html[data-mode="practical"] .changelog-pop-scroll::-webkit-scrollbar-thumb:hover
 }
 .changelog-pop-head { display: flex; align-items: center; gap: .6rem; }
 .changelog-pop-head h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.01em; }
-.changelog-pop-tag {
+/* full-history window: one dated section per version, newest first. The
+   dashed side-ink rule between entries separates them the way the site
+   separates sheets of paper; the newest version wears the side's accent,
+   matching the list markers. */
+.changelog-entry + .changelog-entry {
+  margin-top: .8rem;
+  padding-top: .8rem;
+  border-top: 1px dashed var(--dash-border);
+}
+.changelog-entry:first-of-type { margin-top: .7rem; }
+.changelog-ver {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+  margin: 0 0 .35rem;
+  font-size: .95rem;
+}
+.changelog-date {
   font-family: var(--mono);
   font-size: .72rem;
-  padding: .15rem .55rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
+  font-weight: 400;
   color: var(--muted);
 }
-html[data-mode="aesthetic"] .changelog-pop-tag {
-  background: linear-gradient(90deg, rgba(255, 132, 4, .12), rgba(124, 58, 237, .12));
-  border-color: rgba(255, 132, 4, .35);
-}
-html[data-mode="practical"] .changelog-pop-tag {
-  background: rgba(255, 214, 172, .10);
-  border-color: rgba(255, 214, 172, .40);
-  color: var(--peach);
-}
+.changelog-entry:first-of-type .changelog-ver { color: var(--orange); }
+html[data-mode="practical"] .changelog-entry:first-of-type .changelog-ver { color: var(--peach); }
 .changelog-pop-close {
   margin-left: auto;
   width: 32px;
@@ -777,14 +785,8 @@ html[data-mode="practical"] .changelog-pop-tag {
 }
 .changelog-pop-close:hover { background: var(--panel-2); border-color: var(--dash-border); }
 .changelog-pop-close:active { transform: scale(.94); }
-.changelog-pop-date {
-  margin: .35rem 0 0;
-  color: var(--muted);
-  font-size: .8rem;
-  font-family: var(--mono);
-}
 .changelog-pop-list {
-  margin: .85rem 0 0;
+  margin: 0;
   padding: 0 0 0 1.15rem;
   display: flex;
   flex-direction: column;

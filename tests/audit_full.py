@@ -168,6 +168,12 @@ def mode_switch(browser):
           page.evaluate("() => !document.getElementById('changelog-pop').hidden"
                         " && document.querySelector('.version-toggle')"
                         ".getAttribute('aria-expanded') === 'true'"))
+    # the window carries the whole history, worded in CHANGELOG-SITE.md -
+    # one section per version, so the count must match the source file
+    n_src = len(re.findall(r"^## v\d", open(os.path.join(ROOT, "CHANGELOG-SITE.md"),
+                                             encoding="utf-8").read(), re.M))
+    n_pop = page.evaluate("() => document.querySelectorAll('#changelog-pop .changelog-entry').length")
+    check("C", "popover lists every version in the source changelog", n_pop == n_src, f"{n_pop} vs {n_src}")
     page.click(".footer-note")
     check("C", "popover hides on outside tap", wait_pop_hidden(page))
     page.click(".version-toggle"); page.wait_for_timeout(300)
