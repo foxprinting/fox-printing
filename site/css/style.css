@@ -762,12 +762,6 @@ html[data-mode="practical"] .changelog-pop-scroll::-webkit-scrollbar-thumb:hover
   margin: 0 0 .35rem;
   font-size: .95rem;
 }
-.changelog-date {
-  font-family: var(--mono);
-  font-size: .72rem;
-  font-weight: 400;
-  color: var(--muted);
-}
 .changelog-entry:first-of-type .changelog-ver { color: var(--orange); }
 html[data-mode="practical"] .changelog-entry:first-of-type .changelog-ver { color: var(--peach); }
 .changelog-pop-close {

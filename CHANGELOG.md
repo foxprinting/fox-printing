@@ -9,6 +9,14 @@ like 0.4.2 -> 0.5.3). Entries newest first; work predating the first commit
 (2026-12-27) is dated at week level. The footer stamp on every page always
 matches the newest entry.
 
+## v0.8.1 - 2026-12-30 [aesthetic]
+
+- The site's changelog window no longer renders dates: the site copy's
+  version headers drop their date suffix - and with it the "pre-repo"
+  qualifiers - the fragment builder emits a bare version heading, and the
+  dead `.changelog-date` rule is removed. CHANGELOG.md keeps its dates as
+  the technical record
+
 ## v0.8.0 - 2026-12-30 [aesthetic]
 
 - The popover now carries the full changelog instead of only the newest

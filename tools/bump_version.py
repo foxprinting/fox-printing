@@ -35,8 +35,10 @@ ENTRY_RE = re.compile(
 # the site copy keeps the same version headers but may drop the [tag]; the
 # bump tool propagates this file's bullets (plain language) and never renders
 # tags. SYNC: its version list must equal CHANGELOG.md's, checked below.
+# the site copy's headers carry no date (the window renders bare version
+# headings); a date or tag suffix is tolerated but never used
 ENTRY_SITE_RE = re.compile(
-    r"^## (v\d+\.\d+\.\d+) - (.+?)(?: \[([^\]]+)\])?\n(.*?)(?=^## |\Z)", re.S | re.M)
+    r"^## (v\d+\.\d+\.\d+)(?: - (.+?))?(?: \[([^\]]+)\])?\n(.*?)(?=^## |\Z)", re.S | re.M)
 SITE_SOURCE = ROOT / "CHANGELOG-SITE.md"
 START = "<!-- changelog-pop:start -->"
 END = "<!-- changelog-pop:end -->"
@@ -77,7 +79,7 @@ def site_entries():
                 cur.append(line.strip())
             elif not line.strip():
                 cur = None
-        entries.append((m.group(1), m.group(2).strip(), [" ".join(i) for i in items]))
+        entries.append((m.group(1), [" ".join(i) for i in items]))
     if not entries:
         sys.exit("bump_version: no '## vX.Y.Z - date' entries in %s" % SITE_SOURCE.name)
     # the visitor-facing copy may differ in tone but never in versions
@@ -92,15 +94,15 @@ def site_entries():
 def fragment(entries):
     # the glass frame and the scrolling pane are separate elements: the sheen
     # and border live on the frame (never scrolls), the scrollbar on the pane.
-    # One dated section per version, newest first - the window carries the
-    # whole history in plain language, not just the newest entry.
+    # One section per version, newest first - the window carries the whole
+    # history in plain language, not just the newest entry. No dates: the
+    # visitor-facing copy renders bare version headings.
     secs = []
-    for ver, date, items in entries:
+    for ver, items in entries:
         lis = "\n".join("        <li>%s</li>" % html.escape(it, quote=False) for it in items)
         secs.append("\n".join([
             '    <section class="changelog-entry">',
-            '      <h3 class="changelog-ver">%s <span class="changelog-date">%s</span></h3>'
-            % (html.escape(ver), html.escape(date)),
+            '      <h3 class="changelog-ver">%s</h3>' % html.escape(ver),
             '      <ul class="changelog-pop-list">',
             lis,
             '      </ul>',
