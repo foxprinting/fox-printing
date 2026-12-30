@@ -9,6 +9,16 @@ like 0.4.2 -> 0.5.3). Entries newest first; work predating the first commit
 (2026-12-27) is dated at week level. The footer stamp on every page always
 matches the newest entry.
 
+## 0.6.4 - 2026-12-30 [backend]
+
+- Repo hygiene: ad-hoc diagnostics/watches/logs and regenerable artifacts
+  (stale `dist/`, test screenshots) cleared; `.gitignore` consolidated to
+  grouped patterns; stale doc refs fixed (host naming, check counts, the
+  done HTTP->HTTPS redirect item); one dead CSS selector removed
+- Zoom originals recompressed to 2400px wide (same frames, EXIF still
+  stripped): lightbox zoom is unchanged in practice and the idle prefetch
+  that warms them dropped from ~20 MB to ~2 MB
+
 ## 0.6.3 - 2026-12-30 [aesthetic]
 
 - Aesthetic 02 populated: **The Not-Green Boat** - index card and detail page

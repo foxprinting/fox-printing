@@ -105,16 +105,16 @@ records are all live; see `PUBLISHING.md`). The footer's old copyright line was
 replaced at the owner's direction by a version stamp in the owner's nomenclature
 `X.Y.Z` - `X` major overhauls, `Y` aesthetic polishes, `Z` backend/stability
 updates. The site is not in its finalized state, so `X` is still 0 and `1.0.0`
-is reserved for the finished form. The current stamp `0.6.3` counts:
+is reserved for the finished form. The current stamp `0.6.4` counts:
 
 - `Y=6` aesthetic-polish milestones: the original build (the foundation
   counts as the first); interactive polish + hero entrance; frosted texture +
   pastel palette; transition-choreography rework; mobile & foldable scaling +
   top-bar trim + footer identity; Aesthetic 02/03 content + header/footer
   consistency. The full history lives in `CHANGELOG.md` at the repo root.
-- `Z=3` backend/stability batches: Cloudflare Workers migration; custom-domain
+- `Z=4` backend/stability batches: Cloudflare Workers migration; custom-domain
   wiring + staging retirement + runbook; analytics-off + CSP verification +
-  audit hardening.
+  audit hardening; repo hygiene + zoom-original recompression.
 
 Bump `Y` on aesthetic/content batches, `Z` on backend batches, `X` only for a
 major overhaul.
