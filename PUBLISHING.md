@@ -65,6 +65,10 @@ the standard library, so no package installs are needed.
 - Internal files are not served: `/README.md`, `/SECURITY.md`,
   `/.htaccess`, `/tools/build_dist.py`, `/site/index.html`, `/_headers`
   all return 404.
+- Scripted clients must send a browser User-Agent: Cloudflare answers the
+  default `Python-urllib` signature with HTTP 403 (error 1010, browser-
+  signature ban). `check_live.py` does this for you; real browsers and
+  verified search crawlers are unaffected.
 
 ## What gets published — and what never does
 
