@@ -9,7 +9,29 @@ like 0.4.2 -> 0.5.3). Entries newest first; work predating the first commit
 (2026-12-27) is dated at week level. The footer stamp on every page always
 matches the newest entry.
 
-## 0.6.4 - 2026-12-30 [backend]
+## v0.7.5 - 2026-12-30 [aesthetic + backend]
+
+- Version stamp gains the `v` prefix and becomes a button: it opens a
+  liquid-glass changelog window (frosted, saturated, one-shot sheen) showing
+  the newest entry's changes; warm rainbow glass on Aesthetic, dark blueprint
+  glass on Practical; its scrollbar wears the side's ink - hairline-thin on a
+  transparent track - instead of the stock one that broke the glass illusion
+- The window hides on outside tap, user-initiated page scroll, Escape or its
+  close button, and returns focus to the stamp; it stays open (re-anchored)
+  across Aesthetic/Practical switches; without JS the stamp degrades to plain
+  text
+- Open and close animate on the site's shared motion curve at ~0.2s / 0.15s -
+  the page-transition vocabulary, quicker because it is a minor detail; the
+  sheen sweeps on a non-scrolling glass frame with a parked rest position, so
+  nothing snaps when the sweep ends and nothing drifts over the text when the
+  pane scrolls
+- `tools/bump_version.py` propagates stamp + popover fragment to every
+  footered page from CHANGELOG.md's newest entry - no hand-syncing eleven
+  copies again
+- Audit suite: version regex follows the `v` prefix; five new popover-behavior
+  checks (55 total)
+
+## v0.6.4 - 2026-12-30 [backend]
 
 - Repo hygiene: ad-hoc diagnostics/watches/logs and regenerable artifacts
   (stale `dist/`, test screenshots) cleared; `.gitignore` consolidated to
@@ -19,7 +41,7 @@ matches the newest entry.
   stripped): lightbox zoom is unchanged in practice and the idle prefetch
   that warms them dropped from ~20 MB to ~2 MB
 
-## 0.6.3 - 2026-12-30 [aesthetic]
+## v0.6.3 - 2026-12-30 [aesthetic]
 
 - Aesthetic 02 populated: **The Not-Green Boat** - index card and detail page
   carry name, owner summary and real spec chips (Translucent PLA, 4 hours,
@@ -35,7 +57,7 @@ matches the newest entry.
 - Version stamp moved onto this nomenclature; audit suite's version check
   updated to match `X.Y.Z`
 
-## 0.5.3 - 2026-12-30 [aesthetic + backend]
+## v0.5.3 - 2026-12-30 [aesthetic + backend]
 
 - Mobile & foldable scaling: one-row sticky header on phones (brand falls back
   to the logo mark below 340px), compact hero on short viewports so the CTA
@@ -51,34 +73,34 @@ matches the newest entry.
   (it injected a CSP-blocked beacon into every HTML response - the source of
   two browser-audit errors), edge cache purged, audit suite hardened
 
-## 0.4.2 - 2026-12-28..30 [backend]
+## v0.4.2 - 2026-12-28..30 [backend]
 
 - Custom domain `foxprinting.xyz` wired end to end (canonical/og tags,
   `sitemap.xml`, www redirect), unauthenticated workers.dev staging retired,
   publishing runbook aligned with verified Workers reality
 
-## 0.4.1 - 2026-12-29 [backend]
+## v0.4.1 - 2026-12-29 [backend]
 
 - Publishing migrated from GitHub Pages to Cloudflare Workers static assets;
   `wrangler.jsonc` in the repo root is the runtime config source of truth
 
-## 0.4.0 - Dec 2026, pre-repo [aesthetic]
+## v0.4.0 - Dec 2026, pre-repo [aesthetic]
 
 - Page-transition choreography rework: the return trip mirrors the outbound
   show, arrival skeletons match the landing page's content exactly, and the
   gridlines fade into the page instead of cutting
 
-## 0.3.0 - Dec 2026, pre-repo [aesthetic]
+## v0.3.0 - Dec 2026, pre-repo [aesthetic]
 
 - Frosted-glass texture on the chrome surfaces; rainbow palette softened to
   pastels (aesthetic-only pass)
 
-## 0.2.0 - Dec 2026, pre-repo [aesthetic]
+## v0.2.0 - Dec 2026, pre-repo [aesthetic]
 
 - Interactive polish pass: every button reactive, one cohesive motion
   vocabulary (shared curves/durations), dramatic hero load-in
 
-## 0.1.0 - 2026-12-27 [aesthetic/foundation]
+## v0.1.0 - 2026-12-27 [aesthetic/foundation]
 
 - Inception: spec-driven portfolio - Aesthetic/Practical sides with a
   persistent mode switch, project tiles with per-project detail pages and

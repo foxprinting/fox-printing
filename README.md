@@ -29,8 +29,9 @@ site/                          the website source — this is what gets publishe
   .htaccess                     Apache-only hardening (not published; inert on Cloudflare)
 tools/build_dist.py            stages the clean public output into dist/ (excludes internal files)
 tests/smoke_test.py            quick suite: console errors, horizontal overflow, tile navigation
-tests/audit_full.py            deep suite: 50 checks (links, a11y, motion, performance, touch)
+tests/audit_full.py            deep suite: 55 checks (links, a11y, motion, performance, touch)
 tests/capture_transition.py    frame-by-frame transition contact sheets (dev tool)
+tools/bump_version.py          syncs footer stamp + changelog popover from CHANGELOG.md
 PUBLISHING.md                   Cloudflare Workers publish runbook (setup, previews, rollback, domain)
 CHANGELOG.md                    version history in the owner's X.Y.Z nomenclature
 ```

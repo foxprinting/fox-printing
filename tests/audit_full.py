@@ -143,10 +143,38 @@ def mode_switch(browser):
               ? document.querySelector('.footer-contact a').getAttribute('href') : '',
         ig: document.querySelectorAll('.footer-social a[href*="instagram.com"]').length,
         note: (document.querySelector('.footer-note') || {}).textContent || ''})""")
-    check("C", "footer version stamp", bool(re.match(r"^\d+\.\d+\.\d+$", foot["ver"].strip())), foot["ver"])
+    check("C", "footer version stamp", bool(re.match(r"^v\d+\.\d+\.\d+$", foot["ver"].strip())), foot["ver"])
     check("C", "footer contact email", foot["mail"] == "mailto:business.foxprinting@gmail.com", foot["mail"])
     check("C", "footer instagram link", foot["ig"] == 1)
     check("C", "no-tracker claim present", "no trackers" in foot["note"], foot["note"])
+    # changelog popover: opens from the stamp; hides on outside tap, page
+    # scroll and Escape (the three dismissals the spec names)
+    page.evaluate("document.querySelector('.site-footer').scrollIntoView()")
+    page.wait_for_timeout(300)
+    page.click(".version-toggle"); page.wait_for_timeout(300)
+    check("C", "changelog popover opens from stamp",
+          page.evaluate("() => !document.getElementById('changelog-pop').hidden"
+                        " && document.querySelector('.version-toggle')"
+                        ".getAttribute('aria-expanded') === 'true'"))
+    page.click(".footer-note"); page.wait_for_timeout(250)
+    check("C", "popover hides on outside tap",
+          page.evaluate("() => document.getElementById('changelog-pop').hidden"))
+    page.click(".version-toggle"); page.wait_for_timeout(300)
+    page.mouse.wheel(0, -240); page.wait_for_timeout(250)
+    check("C", "popover hides on page scroll",
+          page.evaluate("() => document.getElementById('changelog-pop').hidden"))
+    page.click(".version-toggle"); page.wait_for_timeout(300)
+    page.keyboard.press("Escape"); page.wait_for_timeout(250)
+    check("C", "popover hides on Escape",
+          page.evaluate("() => document.getElementById('changelog-pop').hidden"))
+    # a mode switch is not an outside tap: the window stays open (and re-themes)
+    page.click(".version-toggle"); page.wait_for_timeout(300)
+    page.click('.ms-opt[data-mode="practical"]'); page.wait_for_timeout(500)
+    check("C", "popover survives a mode switch",
+          page.evaluate("() => !document.getElementById('changelog-pop').hidden"
+                        " && document.querySelector('.version-toggle')"
+                        ".getAttribute('aria-expanded') === 'true'"))
+    page.keyboard.press("Escape"); page.wait_for_timeout(250)
     ctx.close()
 
 # ---------- D: carousel ----------

@@ -610,6 +610,184 @@ html[data-mode="practical"] .footer-social a:hover { color: var(--peach); }
 .footer-social a:hover { background: var(--panel-2); }
 .footer-social svg { display: block; }
 
+/* Footer version stamp: quiet text at rest, a real button with JS. It opens
+   the changelog popover below; without JS it degrades to plain text (no
+   affordance, nothing to open) so the no-JS promise still holds. */
+.version-toggle {
+  appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0 0 .1rem;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  cursor: default;
+  border-bottom: 1px dashed transparent;
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+html.js .version-toggle { cursor: pointer; border-bottom-color: var(--dash-border); }
+html.js .version-toggle:hover { color: var(--orange); border-bottom-color: var(--orange); }
+html.js[data-mode="practical"] .version-toggle:hover { color: var(--peach); border-bottom-color: var(--peach); }
+
+/* Liquid-glass changelog window. Frosted + saturated backdrop, a hairline
+   border, an inset top highlight and a one-shot sheen sweep on open - the
+   glass language of the header/dock taken to its glossiest extreme. The two
+   sides wear it differently: Aesthetic gets a warm rainbow-tinted pane,
+   Practical the dark blueprint grid. Position is set by main.js from the
+   stamp's rect (fixed, clamped to the viewport); hidden until opened. */
+/* Two layers on purpose: .changelog-pop is the glass FRAME (border, shadow,
+   sheen) and never scrolls, while .changelog-pop-scroll is the pane that
+   holds the scrollbar. Keeping the sheen on the non-scrolling frame stops it
+   drifting over the text when the pane scrolls, and gives it a real rest
+   state so nothing snaps when the sweep ends. */
+.changelog-pop {
+  position: fixed;
+  z-index: 150;
+  width: min(430px, calc(100vw - 2rem));
+  border-radius: 20px;
+  overflow: hidden;
+  color: var(--text);
+  /* open/close ride the same shared curves as the page transitions, just
+     quicker - this is a minor detail, not a scene change */
+  animation: pop-in .2s var(--ease-out);
+}
+.changelog-pop-scroll {
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.05rem 1.2rem 1.2rem;
+  /* the pane scrolls when an entry runs long; the stock scrollbar broke the
+     glass illusion, so it wears the side's ink instead: hairline-thin on a
+     transparent track, rounded thumb that warms on hover */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(110, 101, 119, .45) transparent;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(.97); }
+}
+/* the exit half: main.js adds .closing, then hides the window once the
+   animationend lands (with a timeout backstop); reduced motion skips it */
+.changelog-pop.closing { animation: pop-out .15s var(--ease-out) forwards; }
+@keyframes pop-out {
+  to { opacity: 0; transform: translateY(6px) scale(.98); }
+}
+/* the sheen: one light band sweeping across the glass when it opens. The
+   base position parks the band off-pane and the fill mode holds the swept
+   end-state, so at rest there is no band and nothing snaps when the sweep
+   finishes. */
+.changelog-pop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .34) 46%, transparent 60%);
+  background-size: 250% 100%;
+  background-position: -70% 0;
+  animation: pop-sheen .7s var(--ease-out) .05s both;
+}
+@keyframes pop-sheen {
+  from { background-position: 130% 0; }
+  to { background-position: -70% 0; }
+}
+html[data-mode="aesthetic"] .changelog-pop {
+  background:
+    linear-gradient(135deg, rgba(255, 132, 4, .10), rgba(255, 45, 120, .08) 35%,
+      rgba(124, 58, 237, .10) 70%, rgba(6, 182, 212, .08)),
+    rgba(255, 251, 247, .68);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 20px 55px rgba(124, 58, 237, .20), 0 4px 14px rgba(0, 0, 0, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+html[data-mode="practical"] .changelog-pop {
+  background:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px),
+    rgba(10, 10, 12, .74);
+  background-size: 22px 22px, 22px 22px, auto;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+html[data-mode="practical"] .changelog-pop::after {
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 214, 172, .16) 46%, transparent 60%);
+  background-size: 250% 100%;
+}
+html[data-mode="practical"] .changelog-pop-scroll {
+  scrollbar-color: rgba(255, 214, 172, .40) transparent;
+}
+.changelog-pop-scroll::-webkit-scrollbar { width: 7px; }
+.changelog-pop-scroll::-webkit-scrollbar-track { background: transparent; }
+.changelog-pop-scroll::-webkit-scrollbar-thumb {
+  background: rgba(110, 101, 119, .45);
+  border-radius: 999px;
+}
+.changelog-pop-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 101, 119, .65);
+}
+html[data-mode="practical"] .changelog-pop-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 214, 172, .40);
+}
+html[data-mode="practical"] .changelog-pop-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 214, 172, .60);
+}
+.changelog-pop-head { display: flex; align-items: center; gap: .6rem; }
+.changelog-pop-head h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.01em; }
+.changelog-pop-tag {
+  font-family: var(--mono);
+  font-size: .72rem;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+html[data-mode="aesthetic"] .changelog-pop-tag {
+  background: linear-gradient(90deg, rgba(255, 132, 4, .12), rgba(124, 58, 237, .12));
+  border-color: rgba(255, 132, 4, .35);
+}
+html[data-mode="practical"] .changelog-pop-tag {
+  background: rgba(255, 214, 172, .10);
+  border-color: rgba(255, 214, 172, .40);
+  color: var(--peach);
+}
+.changelog-pop-close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.changelog-pop-close:hover { background: var(--panel-2); border-color: var(--dash-border); }
+.changelog-pop-close:active { transform: scale(.94); }
+.changelog-pop-date {
+  margin: .35rem 0 0;
+  color: var(--muted);
+  font-size: .8rem;
+  font-family: var(--mono);
+}
+.changelog-pop-list {
+  margin: .85rem 0 0;
+  padding: 0 0 0 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+}
+.changelog-pop-list li { font-size: .92rem; }
+.changelog-pop-list li::marker { color: var(--orange); }
+html[data-mode="practical"] .changelog-pop-list li::marker { color: var(--peach); }
+/* no JS: the window never opens, so it must never show */
+html:not(.js) .changelog-pop { display: none !important; }
+
 /* Mode switch dock: fixed at the bottom, thumb slides between the two sides.
    Only rendered when JS is available (html.js); without JS both sides show stacked. */
 .mode-dock {

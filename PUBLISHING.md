@@ -126,6 +126,10 @@ claim - it would no longer be truthful as written.
 ## Day-to-day flow
 
 ```bash
+# 0. On a versioned batch: add the CHANGELOG.md entry first, then sync the
+#    footer stamp + changelog popover on every footered page from it
+python tools/bump_version.py
+
 # 1. Stage + leak-check the deploy output locally
 python tools/build_dist.py
 

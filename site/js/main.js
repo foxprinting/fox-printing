@@ -309,6 +309,107 @@
 
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---- footer changelog popover ----
+     The version stamp opens a liquid-glass window carrying the newest
+     CHANGELOG entry (markup and copy are propagated by tools/bump_version.py,
+     so this file never duplicates content). Dismissal: tap/click outside,
+     any page scroll, Escape, the close button, or the stamp again. Focus
+     moves to the close button on open and back to the stamp on dismiss. */
+  var popToggle = document.querySelector(".version-toggle");
+  var pop = document.getElementById("changelog-pop");
+  if (popToggle && pop) {
+    var popIsOpen = function () { return !pop.hidden; };
+    var placePop = function () {
+      var r = popToggle.getBoundingClientRect();
+      var pw = pop.offsetWidth, ph = pop.offsetHeight;
+      /* centred above the stamp, clamped into the viewport; flips below the
+         stamp when there is no room above (the stamp sits low on short pages) */
+      var left = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2),
+                          window.innerWidth - pw - 8);
+      var top = r.top - ph - 12;
+      if (top < 8) {
+        top = Math.min(r.bottom + 12, window.innerHeight - ph - 8);
+      }
+      pop.style.left = Math.round(left) + "px";
+      pop.style.top = Math.round(top) + "px";
+    };
+    var openPop = function () {
+      popClosing = false;
+      pop.classList.remove("closing");
+      pop.hidden = false;
+      placePop();
+      popToggle.setAttribute("aria-expanded", "true");
+      var closeBtn = pop.querySelector(".changelog-pop-close");
+      if (closeBtn) { closeBtn.focus(); }
+    };
+    var popClosing = false;
+    var finishClose = function (returnFocus) {
+      popClosing = false;
+      pop.classList.remove("closing");
+      pop.hidden = true;
+      popToggle.setAttribute("aria-expanded", "false");
+      if (returnFocus) { popToggle.focus(); }
+    };
+    var closePop = function (returnFocus) {
+      if (pop.hidden || popClosing) { return; }
+      if (reduced) { finishClose(returnFocus); return; }
+      popClosing = true;
+      pop.classList.add("closing");
+      pop.addEventListener("animationend", function () {
+        finishClose(returnFocus);
+      }, { once: true });
+      /* backstop: if the animationend never lands (tab hidden mid-close),
+         the window still hides on time */
+      window.setTimeout(function () {
+        if (popClosing) { finishClose(returnFocus); }
+      }, 260);
+    };
+    popToggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (popIsOpen()) { closePop(true); } else { openPop(); }
+    });
+    pop.querySelector(".changelog-pop-close").addEventListener("click", function () {
+      closePop(true);
+    });
+    document.addEventListener("click", function (e) {
+      if (!popIsOpen()) { return; }
+      if (pop.contains(e.target) || popToggle.contains(e.target)) { return; }
+      /* the mode dock is not an "outside tap": switching sides must leave
+         the window open (it re-themes and re-anchors in place) */
+      if (e.target.closest && e.target.closest(".mode-dock")) { return; }
+      closePop(false);
+    });
+    /* scrolling the page away hides the window; scrolling inside it (its own
+       scroll container, overscroll contained) leaves it open to read.
+       Only USER-initiated scrolls count (wheel / touch / scroll keys within
+       the last 1.5s - momentum included): a settling smooth-scroll or an
+       anchor jump must not slam the window shut the instant it opens. */
+    var lastScrollInput = 0;
+    ["wheel", "touchmove"].forEach(function (ev) {
+      window.addEventListener(ev, function () { lastScrollInput = Date.now(); },
+                            { passive: true });
+    });
+    window.addEventListener("keydown", function (e) {
+      if (/^(Arrow|Page|Home|End| )/.test(e.key)) { lastScrollInput = Date.now(); }
+    });
+    window.addEventListener("scroll", function () {
+      if (popIsOpen() && Date.now() - lastScrollInput < 1500) { closePop(false); }
+    }, { passive: true });
+    window.addEventListener("resize", function () {
+      if (popIsOpen()) { placePop(); }
+    });
+    /* re-anchor on a side switch: hiding one showcase and showing the other
+       changes page height, so the stamp - the window's anchor - moves */
+    var modeObs = new MutationObserver(function () {
+      if (popIsOpen()) { window.requestAnimationFrame(placePop); }
+    });
+    modeObs.observe(document.documentElement,
+                    { attributes: true, attributeFilter: ["data-mode"] });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && popIsOpen()) { closePop(true); }
+    });
+  }
+
   /* ---- project photo carousel: native scroll-snap strip with arrows, dots
      and arrow-key support. The UI only appears (.carousel-live) when the
      page actually carries more than one slide. ---- */
