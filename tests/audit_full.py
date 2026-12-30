@@ -143,7 +143,7 @@ def mode_switch(browser):
               ? document.querySelector('.footer-contact a').getAttribute('href') : '',
         ig: document.querySelectorAll('.footer-social a[href*="instagram.com"]').length,
         note: (document.querySelector('.footer-note') || {}).textContent || ''})""")
-    check("C", "footer version stamp", bool(re.match(r"^v\d+\.\d+$", foot["ver"].strip())), foot["ver"])
+    check("C", "footer version stamp", bool(re.match(r"^\d+\.\d+\.\d+$", foot["ver"].strip())), foot["ver"])
     check("C", "footer contact email", foot["mail"] == "mailto:business.foxprinting@gmail.com", foot["mail"])
     check("C", "footer instagram link", foot["ig"] == 1)
     check("C", "no-tracker claim present", "no trackers" in foot["note"], foot["note"])
