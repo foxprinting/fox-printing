@@ -4,9 +4,9 @@ A static portfolio site for Fox Printing (3D printing services). Plain
 HTML/CSS/JS — no framework, no build step, no third-party scripts, fonts,
 or embeds. Works fully with JavaScript disabled.
 
-**Live site:** Cloudflare Pages — <https://fox-printing.pages.dev>
-(project name chosen at one-time setup; custom domain `foxprinting.xyz`
-connects at publish time — see [PUBLISHING.md](PUBLISHING.md))
+**Live site:** <https://foxprinting.xyz> — served by Cloudflare Workers
+static assets; publishing, previews and rollback live in
+[PUBLISHING.md](PUBLISHING.md)
 
 ## The site in one paragraph
 

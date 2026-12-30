@@ -1,12 +1,14 @@
-# Fox Printing - Cloudflare Pages / Workers Static Assets headers.
+# Fox Printing - Cloudflare Workers Static Assets headers.
 # Mirrors site/.htaccess (Apache) for static hosting on Cloudflare.
 # - .htaccess only works on Apache; this file is what Cloudflare actually reads.
 # - Rules apply in file order; each narrower Cache-Control rule detaches the
 #   broader one first (! Cache-Control) so values replace instead of joining.
-# - HSTS: safe on *.pages.dev (includeSubDomains only reaches this project's
-#   own subdomains). The `preload` directive only matters once a custom domain
-#   is connected - submit THAT domain to hstspreload.org when HTTPS is stable
-#   (see SECURITY.md). HTTP->HTTPS and TLS are handled by Cloudflare itself.
+#   Path rules only: _headers can never match a hostname, so host-scoped
+#   policies (staging noindex and the like) cannot be expressed here.
+# - HSTS: includeSubDomains reaches only this zone's subdomains (www, which
+#   301s to the apex). The `preload` directive stays inert until the domain is
+#   submitted at hstspreload.org - deliberately not submitted yet (one-way
+#   door, see PUBLISHING.md). HTTP->HTTPS and TLS are handled by Cloudflare.
 # - Internal docs (.htaccess, README.md, SECURITY.md) are excluded from the
 #   deploy output by tools/build_dist.py, so they are never served.
 
@@ -33,14 +35,10 @@
   ! Cache-Control
   Cache-Control: public, max-age=2592000
 
-# --- Keep staging/preview URLs out of search engines -----------------------
-# The canonical home is https://foxprinting.xyz (see canonical tags, sitemap).
-# While the site lives on pages.dev (polish phase, branch previews), tell
-# crawlers not to index those URLs. Custom-domain responses are unaffected.
-# If the site is ever published on pages.dev AS the canonical home, remove
-# these two rules.
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-
-https://:version.:project.pages.dev/*
-  X-Robots-Tag: noindex
+# --- Staging hostnames: host-scoped rules are impossible here --------------
+# _headers matches paths only, never hostnames, so the old pages.dev
+# X-Robots-Tag noindex rules never matched on this host and were removed as
+# dead code. The unauthenticated workers.dev duplicate is retired instead via
+# workers_dev = false in wrangler.jsonc; branch preview URLs sit behind Zero
+# Trust Access; canonical tags on every page point at the apex. Do not re-add
+# host-scoped rules here - they would be inert again.

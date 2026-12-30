@@ -5,7 +5,8 @@ anyone (human or model) can publish, verify, and roll back without guesswork.
 
 **Host:** Cloudflare Workers (static assets, Workers Builds) · **Repo:**
 `github.com/foxprinting/fox-printing` · **Production branch:** `main` ·
-**Staging URL:** `https://fox-printing.business-foxprinting.workers.dev` ·
+**Staging:** branch preview URLs (the workers.dev subdomain is retired —
+`workers_dev: false` in wrangler.jsonc) ·
 **Preview URLs:** `*-fox-printing.business-foxprinting.workers.dev` (behind
 Zero Trust Access) · **Canonical domain:** `https://foxprinting.xyz`
 (connected at publish time — see "Custom domain" below).
@@ -45,10 +46,11 @@ entire job is serving static assets from `dist/`.
   - Preview command: default (`npx wrangler preview`)
   - Root directory: `/`
 - **`wrangler.jsonc` in the repo root** is the source of truth for the
-  Worker's *runtime* config: `name` (`fox-printing` — never change it, it is
-  the workers.dev subdomain prefix), `assets.directory = ./dist`,
+  Worker's *runtime* config: `name` (`fox-printing` — never change it; it
+  identifies the Worker), `assets.directory = ./dist`,
   `assets.not_found_handling = "404-page"` (Workers does not auto-detect the
-  custom 404 the way Pages did), `html_handling`, `workers_dev = true`.
+  custom 404 the way Pages did), `html_handling`, `workers_dev = false`
+  (workers.dev retired; branch preview URLs still work).
   Changing deploy behavior = editing this file and pushing. Never add
   `--assets`/`--name` flags to the deploy command: CLI flags override the
   config file field-by-field and would silently fork the two sources.
@@ -57,7 +59,7 @@ The build image includes Python 3.13 and `tools/build_dist.py` uses only
 the standard library, so no package installs are needed.
 
 **Verify any deploy:**
-- The workers.dev URL serves the site.
+- The apex URL (`https://foxprinting.xyz`) serves the site.
 - Response headers include `Content-Security-Policy` and `X-Frame-Options`
   (proof that `_headers` is being applied — check via browser DevTools →
   Network → any response → Response Headers).
@@ -84,15 +86,15 @@ edge. The `_headers` file itself is never served as a downloadable asset.
 `.htaccess` is Apache-only hardening. It stays in the repo for portability,
 is excluded from the deploy, and is inert on Cloudflare.
 
-**Staging noindex — known gap.** The `_headers` rules that scoped
-`X-Robots-Tag: noindex` to `:project.pages.dev` are dead on this host: the
-`_headers` format matches paths only, never hostnames. The public workers.dev
-URL therefore carries no noindex header. Mitigations while polishing:
-canonical tags on every page point at `foxprinting.xyz`, and preview URLs are
-behind Zero Trust. Once the custom domain is live, workers.dev is staging
-only; if it must never be indexed, either set `workers_dev = false` (preview
-URLs still work) or rely on canonical-tag deindexing. Do not pretend
-`_headers` solves host-scoped noindex.
+**Staging noindex — closed (Dec 2026).** The `_headers` rules that scoped
+`X-Robots-Tag: noindex` to `:project.pages.dev` never matched on this host
+(the `_headers` format matches paths only, never hostnames) and were removed
+as dead code. The unauthenticated workers.dev duplicate is gone instead:
+`wrangler.jsonc` sets `workers_dev = false`, so no staging hostname is left
+free to be indexed. Branch preview URLs (Zero Trust Access) remain the review
+channel, and canonical tags on every page point at `foxprinting.xyz`. Do not
+re-enable `workers_dev` without solving host-scoped noindex some other way —
+`_headers` cannot do it.
 
 ## Day-to-day flow
 
@@ -110,7 +112,7 @@ git add -A && git commit -m "..." && git push
 # 4. Watch the deploy: Workers & Pages → project → Deployments
 
 # 5. Verify the live site (ad-hoc checker; takes the base URL as an arg)
-python check_live.py https://fox-printing.business-foxprinting.workers.dev
+python check_live.py https://foxprinting.xyz
 ```
 
 To preview before production: push a branch instead of `main`, open the

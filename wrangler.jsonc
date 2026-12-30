@@ -4,14 +4,15 @@
 	// Builds (dashboard Settings > Build) runs `npx wrangler deploy`,
 	// which reads this file.
 	//
-	// name must stay "fox-printing" — it is the workers.dev subdomain
-	// prefix (fox-printing.business-foxprinting.workers.dev). A different
+	// name identifies the Worker — it must stay "fox-printing"; a different
 	// name would create a SECOND Worker instead of updating this one.
 	"name": "fox-printing",
 	"compatibility_date": "2026-12-30",
-	// Keep the workers.dev subdomain serving (staging until the custom
-	// domain foxprinting.xyz is attached; see PUBLISHING.md).
-	"workers_dev": true,
+	// workers.dev subdomain retired (Dec 2026): with the custom domain
+	// attached it was a public, unauthenticated duplicate of the site that
+	// _headers could not noindex (path-only rules). Branch preview URLs keep
+	// working for review; verify production at https://foxprinting.xyz.
+	"workers_dev": false,
 	"assets": {
 		// tools/build_dist.py stages site/ -> dist/ with the internal
 		// files (.htaccess, README.md, SECURITY.md) excluded.
