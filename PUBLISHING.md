@@ -117,15 +117,19 @@ To preview before production: push a branch instead of `main`, open the
 preview URL Cloudflare assigns (shown on the branch's PR / in Deployments),
 review, then merge to `main`.
 
-## Custom domain — `foxprinting.xyz` (do this at publish time)
+## Custom domain — `foxprinting.xyz` (completed Dec 30, 2026 — kept for reference)
 
-**Current state (Dec 2026):** the domain's nameservers point at **Porkbun**
-and Porkbun's own DNS still holds the GitHub-era records (four A records
-`@` → `185.199.108–111.154`, `www` → GitHub Pages IPs), which is why
-`foxprinting.xyz` currently serves a Fastly error. The Cloudflare account
-contains a `foxprinting.xyz` zone, dormant, holding the same stale GitHub-era
-records (`@` A records, `www` CNAME → `foxprinting.github.io`, a
-`_github-pages-challenge` TXT).
+**State (Dec 30, 2026): domain fully attached and verified.** Nameservers
+are Cloudflare's (`keenan`/`nataly.ns.cloudflare.com`). The zone holds a
+single `@` record created by the Worker custom-domain flow. Both
+`foxprinting.xyz` and `www.foxprinting.xyz` are attached as Worker custom
+domains (certificates via Cloudflare's Universal SSL), **Always Use HTTPS**
+is on, and redirect rule `www-to-apex-canonical` 301s `www` → apex
+preserving path and query string. All GitHub-era records are deleted (four
+A records, `www` CNAME → github.io, `_github-pages-challenge` TXT) plus a
+stray manually-created `www` CNAME → workers.dev that served error 522 and
+blocked the managed custom-domain flow. The numbered steps below are kept
+as the reference procedure for any future zone work.
 
 Worker custom domains require the zone to be **active on Cloudflare
 nameservers**, so the first step is moving the NS delegation to Cloudflare.
