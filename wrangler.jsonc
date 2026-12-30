@@ -1,0 +1,27 @@
+{
+	// Fox Printing — Cloudflare Workers (static assets) deploy config.
+	// Source of truth for the Worker's runtime configuration: Workers
+	// Builds (dashboard Settings > Build) runs `npx wrangler deploy`,
+	// which reads this file.
+	//
+	// name must stay "fox-printing" — it is the workers.dev subdomain
+	// prefix (fox-printing.business-foxprinting.workers.dev). A different
+	// name would create a SECOND Worker instead of updating this one.
+	"name": "fox-printing",
+	"compatibility_date": "2026-12-30",
+	// Keep the workers.dev subdomain serving (staging until the custom
+	// domain foxprinting.xyz is attached; see PUBLISHING.md).
+	"workers_dev": true,
+	"assets": {
+		// tools/build_dist.py stages site/ -> dist/ with the internal
+		// files (.htaccess, README.md, SECURITY.md) excluded.
+		"directory": "./dist",
+		// Serve 404.html (with HTTP 404) for unmatched paths. Workers
+		// does not auto-detect this the way Pages did; without it,
+		// unknown paths get an empty-bodied 404.
+		"not_found_handling": "404-page",
+		// Default behavior, stated explicitly: foo.html served without a
+		// trailing slash; directory index files served with one.
+		"html_handling": "auto-trailing-slash"
+	}
+}
