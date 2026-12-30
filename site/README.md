@@ -95,11 +95,15 @@ Nothing was invented for this site. Every unknown is marked on the page with a d
 | # | Placeholder | Where |
 |---|-------------|-------|
 | 1 | External commissions page URL | `index.html`: the two links marked `PLACEHOLDER` (hero "Start a commission" + Commissions section) |
-| 2 | Aesthetic project entries (name, description, photo; entry 01 fully populated - card + hero in `assets/img/projects/`, entries 02-05 pending) | `index.html`, `#aesthetic` grid - see the commented card template - plus `projects/aesthetic-0*.html` |
+| 2 | Aesthetic project entries (name, description; entry 01 fully populated - card + hero in `assets/img/projects/`; entry 02 has its photo populated - card, slide and zoom original - but name/description/spec chips still wait on the owner's details, which arrived empty; entries 03-05 pending) | `index.html`, `#aesthetic` grid - see the commented card template - plus `projects/aesthetic-0*.html` |
 | 3 | Practical project entries (photo, name, description) | `index.html`, `#practical` grid - plus `projects/practical-0*.html` |
-| 4 | Contact email | footer |
-| 5 | Social links | footer |
-| 6 | Production domain | `robots.txt` sitemap line, `.htaccess` redirect rules, DNS records, and the canonical/`og:url`/`og:image` + `sitemap.xml` templates commented in `index.html` (see `SECURITY.md`) |
+
+Filled since this table was first written: contact email (`business.foxprinting@gmail.com`),
+the social link (Instagram, `fox_printing.3mf`), and the production domain
+(`foxprinting.xyz` - canonical/`og:url`/`og:image`, `sitemap.xml` and the DNS
+records are all live; see `PUBLISHING.md`). The footer's old copyright line was
+replaced at the owner's direction by a version stamp (`v1.7`, bumped with each
+change batch since the site's first commit).
 
 ### Adding a project
 

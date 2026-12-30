@@ -29,6 +29,12 @@
       mode = "aesthetic";
     }
     document.documentElement.setAttribute("data-mode", mode);
+    /* keep the browser UI bar (URL/status chrome on mobile) in step with the
+       side: warm paper-white on Aesthetic, near-black on Practical */
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", mode === "practical" ? "#000000" : "#fffbf7");
+    }
     options.forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(btn.getAttribute("data-mode") === mode));
     });

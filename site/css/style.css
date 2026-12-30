@@ -82,8 +82,9 @@ body {
   font-family: var(--font);
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
-  /* room for the fixed mode dock at the bottom */
-  padding-bottom: 6.5rem;
+  /* room for the fixed mode dock at the bottom, plus the home-indicator /
+     gesture-bar inset on phones and foldables (viewport-fit=cover pages) */
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
   transition:
     background-color var(--dur-3) var(--ease-out),
     color var(--dur-3) var(--ease-out),
@@ -278,7 +279,9 @@ img { max-width: 100%; height: auto; display: block; }
   justify-content: space-between;
   gap: .75rem;
   flex-wrap: wrap;
-  padding: .6rem 0;
+  /* the top inset keeps the bar clear of status bars / cutouts on pages
+     opened edge-to-edge (viewport-fit=cover); 0 inside a normal browser */
+  padding: calc(.6rem + env(safe-area-inset-top, 0px)) 0 .6rem;
 }
 
 .brand {
@@ -321,6 +324,20 @@ img { max-width: 100%; height: auto; display: block; }
   box-shadow: 0 6px 18px rgba(255, 132, 4, .35);
 }
 .site-nav .nav-cta:active { transform: scale(.96); box-shadow: none; }
+/* The top bar is only the brand and the commission CTA (owner direction),
+   so on the narrowest phones the two still share one line: tighten the
+   wordmark and the CTA instead of letting the bar wrap to two rows. */
+@media (max-width: 400px) {
+  .header-inner { gap: .5rem; }
+  .wordmark { font-size: .95rem; }
+  .site-nav .nav-cta { font-size: .85rem; padding: .45rem .8rem; }
+}
+/* Below that the wordmark text and the CTA cannot share one line even
+   tightened: the brand falls back to its logo mark (the aria-label and the
+   hero's wordmark keep the name readable) so the bar never wraps. */
+@media (max-width: 340px) {
+  .wordmark { display: none; }
+}
 
 /* Hero */
 .hero {
@@ -563,6 +580,36 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .footer-inner p { margin: 0; }
 .footer-note { color: var(--muted); }
+/* Version stamp (replaces the old copyright line - the site is not claimed
+   as copyrighted work). Mono, quiet, left of the note. */
+.footer-version {
+  font-family: var(--mono);
+  font-size: .82rem;
+  letter-spacing: .03em;
+}
+/* Contact email + social: quiet at rest, brand accent on hover */
+.footer-contact a,
+.footer-social a {
+  color: var(--muted);
+  transition: color var(--dur-2) var(--ease-out);
+}
+.footer-contact a:hover,
+.footer-social a:hover { color: var(--orange); }
+html[data-mode="practical"] .footer-contact a:hover,
+html[data-mode="practical"] .footer-social a:hover { color: var(--peach); }
+.footer-social a {
+  /* 40px square hit area around the 20px glyph: a thumb-sized tap target
+     even though the icon itself stays small */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: -.65rem 0;
+  border-radius: 999px;
+}
+.footer-social a:hover { background: var(--panel-2); }
+.footer-social svg { display: block; }
 
 /* Mode switch dock: fixed at the bottom, thumb slides between the two sides.
    Only rendered when JS is available (html.js); without JS both sides show stacked. */
@@ -570,7 +617,7 @@ img { max-width: 100%; height: auto; display: block; }
   display: none;
   position: fixed;
   left: 50%;
-  bottom: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 60;
   padding: 6px;
@@ -631,8 +678,6 @@ html[data-mode="practical"] .ms-thumb {
    JavaScript off nothing is hidden and both sides stack instead. */
 html.js[data-mode="aesthetic"] .showcase--practical { display: none; }
 html.js[data-mode="practical"] .showcase--aesthetic { display: none; }
-html.js[data-mode="aesthetic"] .site-nav a[data-mode="practical"],
-html.js[data-mode="practical"] .site-nav a[data-mode="aesthetic"] { display: none; }
 
 /* The side that just became live fades in. Opacity only, one uniform
    cross-fade: a tab-to-tab swap should read as a single clean fade,
@@ -679,6 +724,67 @@ body.switch-fade .reveal { transform: none; }
 
 @media (max-width: 560px) {
   .footer-inner { justify-content: center; text-align: center; }
+  /* the social hit area re-centres once the row stacks */
+  .footer-social a { margin: 0; }
+}
+
+/* ============================================================
+   Small screens, foldables, and everything in between.
+   The desktop layout already fits (the grid turns into a swipeable
+   carousel below 1100px); these blocks fix what only shows up on
+   phones and on foldable displays:
+   - short viewports (landscape phones, foldable inner screens held
+     landscape, small windows): a compact hero so the CTA clears the
+     fixed dock instead of sitting under it at rest;
+   - foldable inner screens (near-square, 640-1099px): two tiles per
+     swipe instead of phone-sized 240px ones - the same carousel,
+     just scaled to the bigger glass;
+   - coarse pointers: 44px minimum hit areas on the dock and the
+     carousel arrows (the WCAG / platform guideline);
+   - the narrowest phones: a touch more content width and a calmer
+     lede so a 320px cover screen still reads as designed.
+   Foldable postures are matched by width/height bands, not device
+   names: a cover screen is narrow-and-tall (handled by the phone
+   rules), an unfolded inner screen is near-square or landscape-short
+   (handled here and by the max-height block below).
+   ============================================================ */
+
+/* Short viewports: compact hero, CTA above the dock at rest */
+@media (max-height: 780px) {
+  .hero {
+    padding: clamp(1.25rem, 3.5vh, 2.5rem) 0 clamp(1.75rem, 4.5vh, 3rem);
+  }
+  .hero-logo { width: min(clamp(120px, 26vw, 250px), 20vh); }
+  .hero h1 { margin-top: .8rem; font-size: clamp(1.8rem, 4.6vw, 2.5rem); }
+  .lede { margin-top: .7rem; font-size: 1rem; }
+  .hero-actions { margin-top: 1.2rem; }
+}
+
+/* Foldable inner screens and small tablets: the carousel row shows two
+   tiles per swipe instead of one phone-sized 240px tile. Loop maths in
+   main.js is clone-based, so wrap-around is unaffected by the width. */
+@media (min-width: 640px) and (max-width: 1099.98px) {
+  .grid { grid-auto-columns: calc((100% - 1.25rem) / 2); }
+}
+
+/* Touch devices: thumb-sized hit areas */
+@media (pointer: coarse) {
+  .ms-opt {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .carousel-btn { width: 44px; height: 44px; }
+  .site-nav .nav-cta { min-height: 40px; display: inline-flex; align-items: center; }
+}
+
+/* Narrowest phones (foldable cover screens, small Androids) */
+@media (max-width: 400px) {
+  .wrap { width: min(1080px, 100% - 2rem); }
+  .lede { font-size: .98rem; }
+  .card-body p { font-size: .9rem; }
+  .section-desc { font-size: .95rem; }
 }
 
 /* ============================================================
@@ -940,8 +1046,8 @@ body.lb-open { overflow: hidden; }
 .lightbox-img.zoomed.panning { cursor: grabbing; transition: none; }
 .lightbox-close {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  right: calc(1rem + env(safe-area-inset-right, 0px));
   width: 40px;
   height: 40px;
   display: grid;
@@ -956,7 +1062,7 @@ body.lb-open { overflow: hidden; }
 .lightbox-close:hover { background: rgba(255, 255, 255, .24); }
 .lightbox-hint {
   position: absolute;
-  bottom: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   left: 50%;
   translate: -50% 0;
   margin: 0;

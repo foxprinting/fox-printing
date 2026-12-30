@@ -2,7 +2,8 @@
 <html lang="en" data-mode="aesthetic">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffbf7">
 <!-- CSP is also sent as a real header in production (.htaccess / nginx). The meta tag is a defence-in-depth fallback and cannot enforce frame-ancestors on its own. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="description" content="Fox Printing - a 3D printing portfolio. Aesthetic work and practical work, with commissions handled on a dedicated page.">
@@ -37,10 +38,10 @@
       <img src="assets/img/logo-100.png" alt="" width="44" height="44">
       <span class="wordmark">Fox Printing</span>
     </a>
+    <!-- The top bar carries only the brand and the commission CTA (owner
+         direction); side switching lives entirely in the bottom dock. -->
     <nav class="site-nav" aria-label="Primary">
-      <a href="#aesthetic" data-mode="aesthetic">Aesthetic</a>
-      <a href="#practical" data-mode="practical">Practical</a>
-      <a class="nav-cta" href="#commissions">Commissions</a>
+      <a class="nav-cta" href="#commissions">Start a commission</a>
     </nav>
   </div>
 </header>
@@ -89,7 +90,7 @@
           </div>
         </li>
         <li class="card">
-          <figure class="card-media placeholder-box"><span class="placeholder">[ADD: project photo]</span></figure>
+          <figure class="card-media"><img src="assets/img/projects/aesthetic-02-card.jpg" alt="A small green 3D-printed tugboat held between two fingers in a workshop" loading="lazy" width="800" height="600"></figure>
           <div class="card-body">
             <h3><a class="card-link" href="projects/aesthetic-02.html">[ADD: project name]</a></h3>
             <p><span class="placeholder">[ADD: one or two sentences about this project]</span></p>
@@ -184,10 +185,14 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>&copy; <span id="year">2026</span> Fox Printing</p>
+    <p class="footer-version">v1.7</p>
     <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
-    <p class="placeholder">[PLACEHOLDER: contact email]</p>
-    <p class="placeholder">[PLACEHOLDER: social links]</p>
+    <p class="footer-contact"><a href="mailto:business.foxprinting@gmail.com">business.foxprinting@gmail.com</a></p>
+    <p class="footer-social">
+      <a href="https://www.instagram.com/fox_printing.3mf/" target="_blank" rel="noopener noreferrer" aria-label="Fox Printing on Instagram">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+      </a>
+    </p>
   </div>
 </footer>
 

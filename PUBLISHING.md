@@ -96,6 +96,33 @@ channel, and canonical tags on every page point at `foxprinting.xyz`. Do not
 re-enable `workers_dev` without solving host-scoped noindex some other way —
 `_headers` cannot do it.
 
+## Analytics — deliberately OFF (decision Dec 30, 2026 — do not re-enable casually)
+
+The zone's **RUM / Web Analytics** auto-injection was ON by default (the site was
+registered Dec 28 when the domain went live; `site_tag 37d21d55cb064c8898827d248acce382`).
+Cloudflare then injects `static.cloudflareinsights.com/beacon.min.js` into every HTML
+response at the edge - a third-party script the origin never asked for, which our CSP
+(`script-src 'self'`) correctly blocks: browser audits saw it as a console error and an
+Issues-panel CSP violation.
+
+It was switched off at the source on Dec 30:
+
+```sh
+curl -X PATCH "https://api.cloudflare.com/client/v4/zones/8a11e29077910a232af05127eef16ac7/settings/rum" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"value":"off"}'
+# then purge the edge cache - the injected HTML was cached (CF-Cache-Status: HIT)
+```
+
+Why off: the footer's standing claim is *"Static site - no trackers, no third-party
+scripts"*, and that claim is only true while the injection stays off. Edge analytics
+(the zone's Analytics tab) keep working either way - they never touch the page.
+
+If analytics are ever wanted back: PATCH the same endpoint to `"on"`, purge the cache,
+then (a) add `https://static.cloudflareinsights.com` to `script-src` and `'self'` to
+`connect-src` in `site/_headers` (and the matching meta CSP), and (b) rewrite the footer
+claim - it would no longer be truthful as written.
+
 ## Day-to-day flow
 
 ```bash

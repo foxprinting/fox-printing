@@ -137,7 +137,16 @@ def mode_switch(browser):
         title: document.title, hasDock: !!document.querySelector('.ms-opt')})""")
     check("C", "project page locks its side, no dock", t["side"] == "practical" and t["mode"] == "practical" and not t["hasDock"], json.dumps(t))
     page.goto(f"{BASE}/index.html", wait_until="load")
-    check("C", "footer year is current", page.text_content("#year").strip() == str(time.gmtime().tm_year))
+    foot = page.evaluate("""() => ({
+        ver: (document.querySelector('.footer-version') || {}).textContent || '',
+        mail: (document.querySelector('.footer-contact a') || {}).getAttribute
+              ? document.querySelector('.footer-contact a').getAttribute('href') : '',
+        ig: document.querySelectorAll('.footer-social a[href*="instagram.com"]').length,
+        note: (document.querySelector('.footer-note') || {}).textContent || ''})""")
+    check("C", "footer version stamp", bool(re.match(r"^v\d+\.\d+$", foot["ver"].strip())), foot["ver"])
+    check("C", "footer contact email", foot["mail"] == "mailto:business.foxprinting@gmail.com", foot["mail"])
+    check("C", "footer instagram link", foot["ig"] == 1)
+    check("C", "no-tracker claim present", "no trackers" in foot["note"], foot["note"])
     ctx.close()
 
 # ---------- D: carousel ----------
