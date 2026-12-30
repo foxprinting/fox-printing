@@ -21,6 +21,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = [ROOT / "site" / "index.html"] + sorted((ROOT / "site" / "projects").glob("*.html"))
 
 STAMP_RE = re.compile(r'<p class="footer-version">.*?</p>', re.S)
+# css/js are requested with a version query (?v=X.Y.Z) rewritten here on every
+# release: HTML revalidates on every visit while the cache policy (_headers)
+# keeps css/js for up to 30 days, so an unversioned URL can pair new markup
+# with stale assets. The optional group swallows a previous ?v=, keeping the
+# tool idempotent. Covers all three reference forms used in the pages
+# (css/style.css, /css/style.css, ../css/style.css and the js equivalents).
+ASSET_RE = re.compile(
+    r'(href="(?:\.\./|/)?css/style\.css|src="(?:\.\./)?js/(?:boot|main)\.js)(?:\?v=[^"]*)?"')
+ALL_HTML = sorted((ROOT / "site").rglob("*.html"))
 ENTRY_RE = re.compile(
     r"^## (v\d+\.\d+\.\d+) - (.+?) \[([^\]]+)\]\n(.*?)(?=^## |\Z)", re.S | re.M)
 START = "<!-- changelog-pop:start -->"
@@ -83,6 +92,16 @@ def main():
     ver, date, tag, items = latest_entry()
     frag = fragment(ver, date, tag, items)
     new_stamp = stamp(ver)
+    # 1. version the css/js URLs on every page, footered or not: the asset
+    #    pairing must hold on 404/500 too, and those carry no stamp to gate on
+    asset_touched = 0
+    for p in ALL_HTML:
+        t = p.read_text(encoding="utf-8")
+        t2 = ASSET_RE.sub(lambda m: m.group(1) + "?v=" + ver.lstrip("v") + '"', t)
+        if t2 != t:
+            p.write_text(t2, encoding="utf-8")
+            asset_touched += 1
+    # 2. stamp + popover fragment on the footered pages
     touched = 0
     for p in PAGES:
         t = p.read_text(encoding="utf-8")
@@ -101,7 +120,8 @@ def main():
         if t != orig:
             p.write_text(t, encoding="utf-8")
             touched += 1
-    print("bump_version: %s propagated to %d pages" % (ver, touched))
+    print("bump_version: %s - stamp+popover on %d pages, asset ?v= on %d pages"
+          % (ver, touched, asset_touched))
 
 
 if __name__ == "__main__":

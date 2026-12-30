@@ -319,22 +319,62 @@
   var pop = document.getElementById("changelog-pop");
   if (popToggle && pop) {
     var popIsOpen = function () { return !pop.hidden; };
+    /* the device's safe-area insets (notch, home indicator): the site renders
+       edge to edge (viewport-fit=cover), so the clamps below must clear these
+       or the window can slide under a notch in landscape. JS cannot read
+       env() directly - a hidden probe does, because computed padding resolves
+       env() to pixels. Appended once, invisible, no layout side effects. */
+    var safeProbe = document.createElement("div");
+    safeProbe.setAttribute("aria-hidden", "true");
+    safeProbe.style.cssText =
+      "position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;" +
+      "padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) " +
+      "env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+    document.body.appendChild(safeProbe);
+    var safeInsets = function () {
+      var cs = getComputedStyle(safeProbe);
+      return { t: parseFloat(cs.paddingTop) || 0,
+               r: parseFloat(cs.paddingRight) || 0,
+               b: parseFloat(cs.paddingBottom) || 0,
+               l: parseFloat(cs.paddingLeft) || 0 };
+    };
     var placePop = function () {
       var r = popToggle.getBoundingClientRect();
       var pw = pop.offsetWidth, ph = pop.offsetHeight;
+      var ins = safeInsets();
       /* centred above the stamp, clamped into the viewport; flips below the
-         stamp when there is no room above (the stamp sits low on short pages) */
-      var left = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2),
-                          window.innerWidth - pw - 8);
+         stamp when there is no room above (the stamp sits low on short pages).
+         Margins clear the safe-area insets, and the Math.max guards pin the
+         window to its margin instead of inverting off-screen when a device is
+         too small for it. */
+      var mL = 8 + ins.l, mR = 8 + ins.r, mT = 8 + ins.t, mB = 8 + ins.b;
+      var left = Math.min(Math.max(mL, r.left + r.width / 2 - pw / 2),
+                          Math.max(mL, window.innerWidth - pw - mR));
       var top = r.top - ph - 12;
-      if (top < 8) {
-        top = Math.min(r.bottom + 12, window.innerHeight - ph - 8);
+      if (top < mT) {
+        top = Math.min(r.bottom + 12, Math.max(mT, window.innerHeight - ph - mB));
+      } else {
+        /* a reshape can push the anchor itself off-screen (the page reflows
+           taller than the new viewport); the window still stays fully
+           visible rather than following its stamp out of sight */
+        top = Math.min(top, Math.max(mT, window.innerHeight - ph - mB));
       }
       pop.style.left = Math.round(left) + "px";
       pop.style.top = Math.round(top) + "px";
     };
     var openPop = function () {
       popClosing = false;
+      /* disarm any close still in flight: removing .closing cancels the exit
+         animation, and its animationend listener must go with it - the
+         reopening pop-in would otherwise fire it and slam the window shut */
+      if (popCloseHandler) {
+        pop.removeEventListener("animationend", popCloseHandler);
+        popCloseHandler = null;
+      }
+      /* a wheel timestamp from before this open must not count: settling
+         momentum, a scroll-into-view or a layout-induced scroll (a mode
+         switch reflow, say) would otherwise slam the fresh open shut */
+      lastScrollInput = 0;
       pop.classList.remove("closing");
       pop.hidden = false;
       placePop();
@@ -343,8 +383,13 @@
       if (closeBtn) { closeBtn.focus(); }
     };
     var popClosing = false;
+    var popCloseHandler = null;
     var finishClose = function (returnFocus) {
       popClosing = false;
+      if (popCloseHandler) {
+        pop.removeEventListener("animationend", popCloseHandler);
+        popCloseHandler = null;
+      }
       pop.classList.remove("closing");
       pop.hidden = true;
       popToggle.setAttribute("aria-expanded", "false");
@@ -355,9 +400,8 @@
       if (reduced) { finishClose(returnFocus); return; }
       popClosing = true;
       pop.classList.add("closing");
-      pop.addEventListener("animationend", function () {
-        finishClose(returnFocus);
-      }, { once: true });
+      popCloseHandler = function () { finishClose(returnFocus); };
+      pop.addEventListener("animationend", popCloseHandler);
       /* backstop: if the animationend never lands (tab hidden mid-close),
          the window still hides on time */
       window.setTimeout(function () {
@@ -366,7 +410,10 @@
     };
     popToggle.addEventListener("click", function (e) {
       e.stopPropagation();
-      if (popIsOpen()) { closePop(true); } else { openPop(); }
+      /* mid-close the window still counts as open (hidden flips only at the
+         end); a stamp click then means "actually, show it" - cancel the exit
+         and reopen instead of letting the guard swallow the click */
+      if (popIsOpen() && !popClosing) { closePop(true); } else { openPop(); }
     });
     pop.querySelector(".changelog-pop-close").addEventListener("click", function () {
       closePop(true);
@@ -395,9 +442,21 @@
     window.addEventListener("scroll", function () {
       if (popIsOpen() && Date.now() - lastScrollInput < 1500) { closePop(false); }
     }, { passive: true });
+    /* the device reshapes around an open window - rotation, a phone URL bar
+       collapsing, split-screen, pinch - so it re-anchors on every viewport
+       signal, not just the first resize (orientationchange covers browsers
+       that rotate without firing it; visualViewport catches toolbar motion) */
     window.addEventListener("resize", function () {
       if (popIsOpen()) { placePop(); }
     });
+    window.addEventListener("orientationchange", function () {
+      if (popIsOpen()) { window.requestAnimationFrame(placePop); }
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", function () {
+        if (popIsOpen()) { window.requestAnimationFrame(placePop); }
+      });
+    }
     /* re-anchor on a side switch: hiding one showcase and showing the other
        changes page height, so the stamp - the window's anchor - moves */
     var modeObs = new MutationObserver(function () {

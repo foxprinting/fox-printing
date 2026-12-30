@@ -644,7 +644,10 @@ html.js[data-mode="practical"] .version-toggle:hover { color: var(--peach); bord
 .changelog-pop {
   position: fixed;
   z-index: 150;
-  width: min(430px, calc(100vw - 2rem));
+  /* never wider than the device offers: the cap shrinks on narrow screens and
+     clears the side safe-area insets (notch in landscape) so the glass - and
+     the close button in its top corner - never hide under hardware */
+  width: min(430px, calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   border-radius: 20px;
   overflow: hidden;
   color: var(--text);
@@ -653,7 +656,12 @@ html.js[data-mode="practical"] .version-toggle:hover { color: var(--peach); bord
   animation: pop-in .2s var(--ease-out);
 }
 .changelog-pop-scroll {
+  /* device-adaptive height: dvh tracks the viewport that is visible right
+     now - a phone's URL bar, a rotation, split-screen - so the window never
+     outgrows the space a device actually offers; the vh line is the fallback
+     for browsers that predate dvh */
   max-height: min(72vh, 520px);
+  max-height: min(72dvh, 520px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1.05rem 1.2rem 1.2rem;

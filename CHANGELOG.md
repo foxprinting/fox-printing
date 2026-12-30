@@ -9,6 +9,28 @@ like 0.4.2 -> 0.5.3). Entries newest first; work predating the first commit
 (2026-12-27) is dated at week level. The footer stamp on every page always
 matches the newest entry.
 
+## v0.7.7 - 2026-12-30 [backend]
+
+- Stylesheet and scripts are now requested with a version query
+  (`css/style.css?v=X.Y.Z`), rewritten on every release by `bump_version.py`
+  across all thirteen pages: HTML revalidates on every visit while the cache
+  policy keeps css/js for up to 30 days, so an unversioned URL could pair new
+  markup with stale CSS/JS - the fingerprint being a version stamp rendered
+  as a plain boxed button with a dead popover (reproduced against a
+  pre-v0.7.5 cache). Versioned URLs make the mismatch impossible, and
+  browsers holding stale assets self-heal on their next visit
+
+## v0.7.6 - 2026-12-30 [backend]
+
+- The changelog window now adapts to the device it opens on: its height
+  tracks the viewport that is visible right now (`dvh`, `vh` kept as a
+  fallback), so a phone's URL bar, a rotation or a folded screen can never
+  leave it overflowing the space actually on offer
+- Its width and viewport clamps respect the safe-area insets (notch, home
+  indicator) and can no longer invert off-screen on very small viewports
+- It re-anchors live while open: rotation, URL-bar collapse, split-screen
+  and pinch re-place the window instead of letting it drift out of view
+
 ## v0.7.5 - 2026-12-30 [aesthetic + backend]
 
 - Version stamp gains the `v` prefix and becomes a button: it opens a

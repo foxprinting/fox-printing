@@ -21,13 +21,13 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=0.7.7">
 <!-- boot.js is synchronous and in <head>: it puts the remembered side on <html>
      before first paint, so returning visitors never flash the wrong theme. The
      static data-mode above is the no-JS default (the Aesthetic side). -->
-<script src="js/boot.js"></script>
+<script src="js/boot.js?v=0.7.7"></script>
 <link rel="preload" as="image" href="assets/img/logo-500.png">
-<script src="js/main.js" defer></script>
+<script src="js/main.js?v=0.7.7" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -185,7 +185,7 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.7.5</button></p>
+    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.7.7</button></p>
     <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
     <p class="footer-contact"><a href="mailto:business.foxprinting@gmail.com">business.foxprinting@gmail.com</a></p>
     <p class="footer-social">
@@ -210,17 +210,13 @@
 <div class="changelog-pop" id="changelog-pop" role="dialog" aria-labelledby="changelog-pop-title" hidden>
   <div class="changelog-pop-scroll">
     <div class="changelog-pop-head">
-      <h2 id="changelog-pop-title">v0.7.5</h2>
-      <span class="changelog-pop-tag">aesthetic + backend</span>
+      <h2 id="changelog-pop-title">v0.7.7</h2>
+      <span class="changelog-pop-tag">backend</span>
       <button type="button" class="changelog-pop-close" aria-label="Close changelog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
     <p class="changelog-pop-date">2026-12-30</p>
     <ul class="changelog-pop-list">
-        <li>Version stamp gains the `v` prefix and becomes a button: it opens a liquid-glass changelog window (frosted, saturated, one-shot sheen) showing the newest entry's changes; warm rainbow glass on Aesthetic, dark blueprint glass on Practical; its scrollbar wears the side's ink - hairline-thin on a transparent track - instead of the stock one that broke the glass illusion</li>
-        <li>The window hides on outside tap, user-initiated page scroll, Escape or its close button, and returns focus to the stamp; it stays open (re-anchored) across Aesthetic/Practical switches; without JS the stamp degrades to plain text</li>
-        <li>Open and close animate on the site's shared motion curve at ~0.2s / 0.15s - the page-transition vocabulary, quicker because it is a minor detail; the sheen sweeps on a non-scrolling glass frame with a parked rest position, so nothing snaps when the sweep ends and nothing drifts over the text when the pane scrolls</li>
-        <li>`tools/bump_version.py` propagates stamp + popover fragment to every footered page from CHANGELOG.md's newest entry - no hand-syncing eleven copies again</li>
-        <li>Audit suite: version regex follows the `v` prefix; five new popover-behavior checks (55 total)</li>
+        <li>Stylesheet and scripts are now requested with a version query (`css/style.css?v=X.Y.Z`), rewritten on every release by `bump_version.py` across all thirteen pages: HTML revalidates on every visit while the cache policy keeps css/js for up to 30 days, so an unversioned URL could pair new markup with stale CSS/JS - the fingerprint being a version stamp rendered as a plain boxed button with a dead popover (reproduced against a pre-v0.7.5 cache). Versioned URLs make the mismatch impossible, and browsers holding stale assets self-heal on their next visit</li>
     </ul>
   </div>
 </div>

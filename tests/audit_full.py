@@ -23,6 +23,17 @@ def check(section, name, ok, detail=""):
     mark = "PASS" if ok else "FAIL"
     print(f"[{mark}] {section} :: {name}" + (f"  ({detail})" if detail and not ok else ""))
 
+def wait_pop_hidden(page, timeout=2000):
+    """Popover dismissals ride a .15s exit animation plus a 260ms backstop;
+    poll for the hidden state instead of a fixed wait a busy main thread can
+    outlast (that race produced false failures under audit load)."""
+    try:
+        page.wait_for_function("() => document.getElementById('changelog-pop').hidden",
+                               timeout=timeout)
+        return True
+    except Exception:
+        return False
+
 def start_server():
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -59,6 +70,7 @@ def static_audit():
         for h in hrefs:
             if h.startswith(("http:", "https:", "mailto:", "data:")) or h == "": continue
             path, _, frag = h.partition("#")
+            path = path.partition("?")[0]  # cache-busting query (?v=) is not part of the file path
             if path.startswith("/"):  # root-relative (404/500 error pages): resolve at site root
                 target = os.path.normpath(path.strip("/"))
             else:
@@ -156,17 +168,14 @@ def mode_switch(browser):
           page.evaluate("() => !document.getElementById('changelog-pop').hidden"
                         " && document.querySelector('.version-toggle')"
                         ".getAttribute('aria-expanded') === 'true'"))
-    page.click(".footer-note"); page.wait_for_timeout(250)
-    check("C", "popover hides on outside tap",
-          page.evaluate("() => document.getElementById('changelog-pop').hidden"))
+    page.click(".footer-note")
+    check("C", "popover hides on outside tap", wait_pop_hidden(page))
     page.click(".version-toggle"); page.wait_for_timeout(300)
-    page.mouse.wheel(0, -240); page.wait_for_timeout(250)
-    check("C", "popover hides on page scroll",
-          page.evaluate("() => document.getElementById('changelog-pop').hidden"))
+    page.mouse.wheel(0, -240)
+    check("C", "popover hides on page scroll", wait_pop_hidden(page))
     page.click(".version-toggle"); page.wait_for_timeout(300)
-    page.keyboard.press("Escape"); page.wait_for_timeout(250)
-    check("C", "popover hides on Escape",
-          page.evaluate("() => document.getElementById('changelog-pop').hidden"))
+    page.keyboard.press("Escape")
+    check("C", "popover hides on Escape", wait_pop_hidden(page))
     # a mode switch is not an outside tap: the window stays open (and re-themes)
     page.click(".version-toggle"); page.wait_for_timeout(300)
     page.click('.ms-opt[data-mode="practical"]'); page.wait_for_timeout(500)
@@ -174,6 +183,15 @@ def mode_switch(browser):
           page.evaluate("() => !document.getElementById('changelog-pop').hidden"
                         " && document.querySelector('.version-toggle')"
                         ".getAttribute('aria-expanded') === 'true'"))
+    # a device reshaping around an open window (rotation / URL bar /
+    # split-screen) re-anchors it; it must stay fully inside the viewport
+    page.set_viewport_size({"width": 340, "height": 620}); page.wait_for_timeout(400)
+    check("C", "popover re-anchors inside a resized viewport",
+          page.evaluate("""() => { const p = document.getElementById('changelog-pop');
+              if (p.hidden) return false; const r = p.getBoundingClientRect();
+              return r.left >= 0 && r.top >= 0
+                  && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }"""))
+    page.set_viewport_size({"width": 1440, "height": 900}); page.wait_for_timeout(300)
     page.keyboard.press("Escape"); page.wait_for_timeout(250)
     ctx.close()
 
