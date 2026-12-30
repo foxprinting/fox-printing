@@ -3,54 +3,68 @@
 How the Fox Printing site gets from this repo to the internet. Written so
 anyone (human or model) can publish, verify, and roll back without guesswork.
 
-**Host:** Cloudflare Pages (Git integration) · **Repo:**
+**Host:** Cloudflare Workers (static assets, Workers Builds) · **Repo:**
 `github.com/foxprinting/fox-printing` · **Production branch:** `main` ·
-**Staging URL:** `https://fox-printing.pages.dev` (project name set at
-one-time setup) · **Canonical domain:** `https://foxprinting.xyz` (connected
-at publish time — see "Custom domain" below).
+**Staging URL:** `https://fox-printing.business-foxprinting.workers.dev` ·
+**Preview URLs:** `*-fox-printing.business-foxprinting.workers.dev` (behind
+Zero Trust Access) · **Canonical domain:** `https://foxprinting.xyz`
+(connected at publish time — see "Custom domain" below).
 
-GitHub Pages was the previous host and is retired: the Actions workflow was
-removed and the site was unpublished (Dec 2026). Nothing in this repo
-publishes to GitHub anymore except this document's subject.
+GitHub Pages was the previous host and is retired (Actions workflow removed,
+site unpublished, Dec 2026). Cloudflare Pages was the first Cloudflare plan;
+the account was instead set up on **Workers static assets**, which is
+Cloudflare's current recommended path for static sites (they publish a
+Pages→Workers migration guide). Nothing in this repo publishes to GitHub
+anymore except this document's subject.
 
 ---
 
 ## How publishing works
 
-- Push to `main` → Cloudflare builds and deploys **production** automatically.
-- Push to any other branch (or open a PR) → Cloudflare creates a **preview
-  deployment** with its own URL. Use these to review changes before merging.
-- Every deployment is kept. **Rollback** is one click: project →
-  **Deployments** → ⋯ next to a known-good deployment → **Rollback**.
-  It is instant and does not rewrite git history — follow up by reverting
-  the bad commit in git so the next deploy doesn't reintroduce it.
-- No secrets or tokens live in this repo; the connection is Cloudflare's
-  GitHub App acting on the repo.
+- Push to `main` → Workers Builds runs the build command, then
+  `npx wrangler deploy`, and the **production** Worker updates automatically.
+- Push to any other branch → a **preview build** runs instead
+  (`npx wrangler preview`) with its own URL of the form
+  `*-fox-printing.business-foxprinting.workers.dev`, protected by Zero Trust
+  Access. Use these to review changes before merging.
+- Every Worker version is kept. **Rollback** is one click: Worker →
+  **Deployments** →  next to a known-good version → **Rollback to this
+  version**. It is instant and does not rewrite git history — follow up by
+  reverting the bad commit in git so the next deploy doesn't reintroduce it.
+- No secrets or tokens live in this repo; Workers Builds authenticates with
+  a Cloudflare-managed build token.
 
-## One-time setup (Cloudflare dashboard)
+## How the deploy is wired (configured Dec 2026 — do not re-create)
 
-1. **Workers & Pages → Create → Pages → Connect to Git** → authorize GitHub
-   → select `foxprinting/fox-printing`.
-2. Project name: `fox-printing` (→ `https://fox-printing.pages.dev`).
-3. Build configuration:
-   - Framework preset: **None**
-   - Build command: **`python3 tools/build_dist.py`**
-   - Build output directory: **`dist`**
-   - Root directory: repo root (default)
-4. Production branch: **`main`**. Save and deploy.
+The Worker lives in **Workers & Pages → `fox-printing`**: a Worker whose
+entire job is serving static assets from `dist/`.
 
-The first build takes about a minute. Cloudflare's build image includes
-Python 3.13 and `tools/build_dist.py` uses only the standard library, so no
-package installs are needed.
+- **Settings → Build** (the Workers Builds CI config):
+  - Build command: `python3 tools/build_dist.py`
+  - Deploy command: `npx wrangler deploy` (the default — keep it flag-free)
+  - Preview command: default (`npx wrangler preview`)
+  - Root directory: `/`
+- **`wrangler.jsonc` in the repo root** is the source of truth for the
+  Worker's *runtime* config: `name` (`fox-printing` — never change it, it is
+  the workers.dev subdomain prefix), `assets.directory = ./dist`,
+  `assets.not_found_handling = "404-page"` (Workers does not auto-detect the
+  custom 404 the way Pages did), `html_handling`, `workers_dev = true`.
+  Changing deploy behavior = editing this file and pushing. Never add
+  `--assets`/`--name` flags to the deploy command: CLI flags override the
+  config file field-by-field and would silently fork the two sources.
 
-**Verify the first deploy:**
-- The `pages.dev` URL serves the site.
+The build image includes Python 3.13 and `tools/build_dist.py` uses only
+the standard library, so no package installs are needed.
+
+**Verify any deploy:**
+- The workers.dev URL serves the site.
 - Response headers include `Content-Security-Policy` and `X-Frame-Options`
   (proof that `_headers` is being applied — check via browser DevTools →
   Network → any response → Response Headers).
-- A bogus URL (e.g. `/nope`) serves the custom 404 page.
-- `X-Robots-Tag: noindex` is present on `pages.dev` responses (staging
-  protection rule in `_headers`).
+- A bogus URL (e.g. `/nope`) serves the custom 404 page **with HTTP 404**.
+- Internal files are not served: `/README.md`, `/SECURITY.md`,
+  `/.htaccess`, `/tools/build_dist.py`, `/site/index.html`, `/_headers`
+  all return 404.
 
 ## What gets published — and what never does
 
@@ -64,7 +78,17 @@ the output directory and applies security headers + caching rules at the
 edge. The `_headers` file itself is never served as a downloadable asset.
 
 `.htaccess` is Apache-only hardening. It stays in the repo for portability,
-is excluded from the deploy, and is inert on Cloudflare Pages.
+is excluded from the deploy, and is inert on Cloudflare.
+
+**Staging noindex — known gap.** The `_headers` rules that scoped
+`X-Robots-Tag: noindex` to `:project.pages.dev` are dead on this host: the
+`_headers` format matches paths only, never hostnames. The public workers.dev
+URL therefore carries no noindex header. Mitigations while polishing:
+canonical tags on every page point at `foxprinting.xyz`, and preview URLs are
+behind Zero Trust. Once the custom domain is live, workers.dev is staging
+only; if it must never be indexed, either set `workers_dev = false` (preview
+URLs still work) or rely on canonical-tag deindexing. Do not pretend
+`_headers` solves host-scoped noindex.
 
 ## Day-to-day flow
 
@@ -82,7 +106,7 @@ git add -A && git commit -m "..." && git push
 # 4. Watch the deploy: Workers & Pages → project → Deployments
 
 # 5. Verify the live site (ad-hoc checker; takes the base URL as an arg)
-python check_live.py https://fox-printing.pages.dev
+python check_live.py https://fox-printing.business-foxprinting.workers.dev
 ```
 
 To preview before production: push a branch instead of `main`, open the
@@ -92,16 +116,17 @@ review, then merge to `main`.
 ## Custom domain — `foxprinting.xyz` (do this at publish time)
 
 **Current state (Dec 2026):** the domain's nameservers point at **Porkbun**
-(left over from the retired GitHub Pages experiment). The Cloudflare account
-already contains a `foxprinting.xyz` zone, dormant, holding stale
-GitHub-era records: four A records (`@` → `185.199.108–111.154`), a
-`www` CNAME (→ `foxprinting.github.io`), and a `_github-pages-challenge`
-TXT record.
+and Porkbun's own DNS still holds the GitHub-era records (four A records
+`@` → `185.199.108–111.154`, `www` → GitHub Pages IPs), which is why
+`foxprinting.xyz` currently serves a Fastly error. The Cloudflare account
+contains a `foxprinting.xyz` zone, dormant, holding the same stale GitHub-era
+records (`@` A records, `www` CNAME → `foxprinting.github.io`, a
+`_github-pages-challenge` TXT).
 
-Cloudflare Pages custom domains require the zone to be **active on
-Cloudflare nameservers**, so the first step is moving the NS delegation
-back. Unlike the GitHub Pages saga, this flow is fully automated: Cloudflare
-creates the DNS records and issues the certificate itself.
+Worker custom domains require the zone to be **active on Cloudflare
+nameservers**, so the first step is moving the NS delegation to Cloudflare.
+Unlike the GitHub Pages saga, the rest is automated: Cloudflare creates the
+DNS records and issues the certificate itself.
 
 1. **Cloudflare dashboard → `foxprinting.xyz` zone → Overview**: note the
    two nameservers Cloudflare assigns (they look like `xxxx.ns.cloudflare.com`).
@@ -113,10 +138,10 @@ creates the DNS records and issues the certificate itself.
 4. **Cloudflare zone → DNS**: delete the stale GitHub-era records — the four
    A records, the `www` CNAME, and the `_github-pages-challenge` TXT. They
    point at a retired host and would conflict with the Pages setup.
-5. **Pages project → Custom domains → Set up a custom domain**:
-   `foxprinting.xyz`, then repeat for `www.foxprinting.xyz`. Cloudflare
-   creates the needed records and requests the TLS certificate automatically
-   (minutes to a few hours).
+5. **Worker `fox-printing` → Settings → Domains and Routes → Add custom
+   domain**: `foxprinting.xyz`, then repeat for `www.foxprinting.xyz`.
+   Cloudflare creates the needed records and requests the TLS certificate
+   automatically (minutes to a few hours).
 6. **Zone → SSL/TLS → Edge Certificates**: enable **Always Use HTTPS**.
 7. **Canonical host (spec: every variant 301s to the apex)**:
    **Rules → Redirect Rules** → create a rule: when incoming requests match
@@ -139,16 +164,19 @@ creates the DNS records and issues the certificate itself.
 
 ## Free-tier fit
 
-Cloudflare Pages free covers this site with room to spare: unlimited
-bandwidth and requests, 500 builds/month (the site is ~30 files; builds are
-seconds), preview deployments, and instant rollback. No card required.
+The Workers free tier covers this site with room to spare: requests for
+static assets are free and unmetered (same as Pages), and an assets-only
+Worker invokes no script, so request-based billing never engages. Workers
+Builds covers this site's build minutes many times over (the site is ~30
+files; builds are seconds), and version rollback is free. No card required.
 
 ## If a deploy goes wrong
 
-1. **Build failed** → Deployments → view build log. The usual suspect is the
-   leak check in `build_dist.py` (an internal file got staged) — fix and
-   re-push; a failed build never replaces the live site.
-2. **Bad content deployed** → Rollback to the last good deployment (instant),
+1. **Build failed** → Worker → Deployments (builds) → view the build log.
+   The usual suspect is the leak check in `build_dist.py` (an internal file
+   got staged) — fix and re-push; a failed build never replaces the live
+   version.
+2. **Bad content deployed** → Rollback to the last good version (instant),
    then `git revert` the offending commit.
 3. **Headers missing after a change** → confirm `_headers` is still in
    `site/` (the build copies it automatically) and that its syntax matches
