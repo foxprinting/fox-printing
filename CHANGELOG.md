@@ -9,7 +9,10 @@ visual updates and minor updates generally are excluded from both - they get
 no version and no entry. The digits are plain decimal counters, not
 positions: a backend batch adds to `Z` (0.8.9 -> 0.8.10), a visual batch
 adds to `Y` and resets `Z` (0.9.9 -> 0.10.0), and a batch of both adds each
-count in turn (0.10.0 + 3 visual + 4 fixes -> 0.13.4). Entries newest
+count in turn (0.10.0 + 3 visual + 4 fixes -> 0.13.4). Version numbers
+mark milestones, not deployments: a batch counts once, as the kind its
+headline change is, and secondary changes ride along without bumping.
+Entries newest
 first; work predating the first commit (2026-12-27) is dated at week level.
 The footer stamp on every page always matches the newest entry.
 
@@ -27,7 +30,7 @@ The footer stamp on every page always matches the newest entry.
   went with the single-entry fragment
 - Audit: +1 check that the window lists every version in the source file
 
-## v0.7.7 - 2026-12-30 [backend]
+## v0.7.2 - 2026-12-30 [backend]
 
 - Stylesheet and scripts are now requested with a version query
   (`css/style.css?v=X.Y.Z`), rewritten on every release by `bump_version.py`
@@ -35,10 +38,10 @@ The footer stamp on every page always matches the newest entry.
   policy keeps css/js for up to 30 days, so an unversioned URL could pair new
   markup with stale CSS/JS - the fingerprint being a version stamp rendered
   as a plain boxed button with a dead popover (reproduced against a
-  pre-v0.7.5 cache). Versioned URLs make the mismatch impossible, and
+  pre-v0.7.0 cache). Versioned URLs make the mismatch impossible, and
   browsers holding stale assets self-heal on their next visit
 
-## v0.7.6 - 2026-12-30 [backend]
+## v0.7.1 - 2026-12-30 [backend]
 
 - The changelog window now adapts to the device it opens on: its height
   tracks the viewport that is visible right now (`dvh`, `vh` kept as a
@@ -49,7 +52,7 @@ The footer stamp on every page always matches the newest entry.
 - It re-anchors live while open: rotation, URL-bar collapse, split-screen
   and pinch re-place the window instead of letting it drift out of view
 
-## v0.7.5 - 2026-12-30 [aesthetic + backend]
+## v0.7.0 - 2026-12-30 [aesthetic + backend]
 
 - Version stamp gains the `v` prefix and becomes a button: it opens a
   liquid-glass changelog window (frosted, saturated, one-shot sheen) showing
@@ -71,7 +74,7 @@ The footer stamp on every page always matches the newest entry.
 - Audit suite: version regex follows the `v` prefix; five new popover-behavior
   checks (55 total)
 
-## v0.6.4 - 2026-12-30 [backend]
+## v0.6.1 - 2026-12-30 [backend]
 
 - Repo hygiene: ad-hoc diagnostics/watches/logs and regenerable artifacts
   (stale `dist/`, test screenshots) cleared; `.gitignore` consolidated to
@@ -81,7 +84,7 @@ The footer stamp on every page always matches the newest entry.
   stripped): lightbox zoom is unchanged in practice and the idle prefetch
   that warms them dropped from ~20 MB to ~2 MB
 
-## v0.6.3 - 2026-12-30 [aesthetic]
+## v0.6.0 - 2026-12-30 [aesthetic]
 
 - Aesthetic 02 populated: **The Not-Green Boat** - index card and detail page
   carry name, owner summary and real spec chips (Translucent PLA, 4 hours,
@@ -97,7 +100,7 @@ The footer stamp on every page always matches the newest entry.
 - Version stamp moved onto this nomenclature; audit suite's version check
   updated to match `X.Y.Z`
 
-## v0.5.3 - 2026-12-30 [aesthetic + backend]
+## v0.5.0 - 2026-12-30 [aesthetic + backend]
 
 - Mobile & foldable scaling: one-row sticky header on phones (brand falls back
   to the logo mark below 340px), compact hero on short viewports so the CTA

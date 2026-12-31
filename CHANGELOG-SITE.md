@@ -12,41 +12,41 @@ window shows. Entries newest first. Tags are optional here and never rendered.
   newest update
 - Every entry is worded in plain language
 
-## v0.7.7
+## v0.7.2
 
 - Fixed an issue where the changelog window wouldn't load in some visitors'
   browsers
 - The site now always hands out its latest files, so updates show up
   immediately instead of waiting on old copies
 
-## v0.7.6
+## v0.7.1
 
 - The changelog window now resizes itself to fit your device - phone, tablet
   or folding screen
 - It stays put and fully visible when you rotate the device or the window
   changes size
 
-## v0.7.5
+## v0.7.0
 
 - The version number in the footer is now a button: click it to open a
   frosted-glass window showing what changed
 - The window closes when you click away, scroll or press Escape, and stays
   open when you switch between the Aesthetic and Practical sides
 
-## v0.6.4
+## v0.6.1
 
 - Full-size photos now download much faster (about 2 MB instead of about
   20 MB in the background), with no visible change to zoom quality
 - Cleaned up the project files behind the scenes
 
-## v0.6.3
+## v0.6.0
 
 - Added two new projects, "The Not-Green Boat" and "Full-Color Lithophane",
   with photos and print details
 - The "Start a commission" button now appears at the top of every page
 - The footer now shows the site's version number
 
-## v0.5.3
+## v0.5.0
 
 - The site now fits phones and folding screens properly: the header, banner
   and photo rows adapt to smaller screens
