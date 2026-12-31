@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.7.3 - 2026-12-31 [polish + backend]
+## v0.7.3 [Polish + Backend]
 
 - Miscellaneous polish, mostly visitor-invisible: the model-upload limit
   aligned end to end to the platform's real capacity - hint, client cap
@@ -33,7 +33,7 @@
   D-items carry dated status; the arrival-cover check follows the
   three-block skeleton
 
-## v0.7.2 - 2026-12-31 [aesthetic]
+## v0.7.2 [Aesthetic]
 
 - The hero's copy reads as prose: the two lede paragraphs sit flush left
   inside the centered column instead of center-aligned (scoped to `.hero` -
@@ -51,7 +51,7 @@
   its box on subpixel coordinates, and rounding drifted the rectangle up to
   1px off the box it covered
 
-## v0.7.1 - 2026-12-30 [aesthetic + backend]
+## v0.7.1 [Aesthetic + Backend]
 
 - Owner polish pass on the commissions form: the intro bar is gone - the page
   opens straight onto the form, with the h1 kept visually hidden for the
@@ -94,7 +94,7 @@
   gets a rectangle); worker_unit.mjs mirrors the new validation; the
   audit's footer check flips to "no contact email"; smoke expects 6 tiles
 
-## v0.7.0 - 2026-12-30 [feature]
+## v0.7.0 [Feature]
 
 - Commission requests are on-site now: `commissions.html` carries the two
   category forms (Aesthetic / Practical) inside ordinary side showcases, so
@@ -131,7 +131,7 @@
   answers with a friendly error pointing at the direct email, and nothing
   about the site breaks
 
-## v0.6.4 - 2026-12-30 [aesthetic]
+## v0.6.4 [Aesthetic]
 
 - The popover now carries the full changelog instead of only the newest
   entry, worded for lay readers via a parallel source of truth
@@ -150,7 +150,7 @@
   deployments
 - Audit: +1 check that the window lists every version in the source file
 
-## v0.6.3 - 2026-12-30 [backend]
+## v0.6.3 [Backend]
 
 - The changelog window now adapts to the device it opens on: its height
   tracks the viewport that is visible right now (`dvh`, `vh` kept as a
@@ -175,7 +175,7 @@
   assets self-heal on their next visit
 - Audit: +1 re-anchor check; dismissal checks poll instead of fixed waits
 
-## v0.6.2 - 2026-12-30 [aesthetic + backend]
+## v0.6.2 [Aesthetic + Backend]
 
 - Version stamp gains the `v` prefix and becomes a button: it opens a
   liquid-glass changelog window (frosted, saturated, one-shot sheen) showing
@@ -198,7 +198,7 @@
 - Audit suite: version regex follows the `v` prefix; five new
   popover-behavior checks
 
-## v0.6.1 - 2026-12-30 [backend]
+## v0.6.1 [Backend]
 
 - Repo hygiene: ad-hoc diagnostics/watches/logs and regenerable artifacts
   (stale `dist/`, test screenshots) cleared; `.gitignore` consolidated to
@@ -209,7 +209,7 @@
   that warms them dropped from ~20 MB to ~2 MB; with the scratch cleared,
   the tracked tree went from ~22 MB to ~4 MB
 
-## v0.6.0 - 2026-12-30 [aesthetic]
+## v0.6.0 [Aesthetic]
 
 - Aesthetic 02 populated: **The Not-Green Boat** - index card and detail
   page carry name, owner summary and real spec chips (Translucent PLA, 4
@@ -227,7 +227,7 @@
 - Version stamp moved onto this nomenclature; audit suite's version check
   updated to match `X.Y.Z`
 
-## v0.5.0 - 2026-12-30 [aesthetic + backend]
+## v0.5.0 [Aesthetic + Backend]
 
 - Mobile & foldable scaling: one-row sticky header on phones (brand falls
   back to the logo mark below 340px), compact hero on short viewports so
@@ -246,7 +246,7 @@
   (it injected a CSP-blocked beacon into every HTML response - the source
   of two browser-audit errors), edge cache purged, audit suite hardened
 
-## v0.4.0 - 2026-12-28..30 [backend]
+## v0.4.0 [Backend]
 
 - Publishing migrated from GitHub Pages to Cloudflare Workers static
   assets; `wrangler.jsonc` in the repo root is the runtime config source
@@ -255,20 +255,20 @@
   `sitemap.xml`, www redirect), unauthenticated workers.dev staging
   retired, publishing runbook aligned with verified Workers reality
 
-## v0.3.0 - Dec 2026, pre-repo [aesthetic]
+## v0.3.0 [Aesthetic]
 
 - Page-transition choreography rework: the return trip mirrors the outbound
   show, arrival skeletons match the landing page's content exactly, and the
   gridlines fade into the page instead of cutting
 
-## v0.2.0 - Dec 2026, pre-repo [aesthetic]
+## v0.2.0 [Aesthetic]
 
 - Interactive polish pass: every button reactive, one cohesive motion
   vocabulary (shared curves/durations), dramatic hero load-in
 - Frosted-glass texture on the chrome surfaces; rainbow palette softened to
   pastels - the visual identity, settled and codified (aesthetic-only pass)
 
-## v0.1.0 - 2026-12-27 [aesthetic/foundation]
+## v0.1.0 [Foundation/Aesthetic]
 
 - Inception: spec-driven portfolio - Aesthetic/Practical sides with a
   persistent mode switch, project tiles with per-project detail pages and
