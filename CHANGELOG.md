@@ -16,6 +16,49 @@ Entries newest
 first; work predating the first commit (2026-12-27) is dated at week level.
 The footer stamp on every page always matches the newest entry.
 
+## v0.10.0 - 2026-12-30 [aesthetic + backend]
+
+- Owner polish pass on the commissions form: the intro bar is gone - the page
+  opens straight onto the form, with the h1 kept visually hidden for the
+  document outline - field hints are cut to one line or removed, the
+  two-number budget collapses into a single "What is your budget?" field,
+  and the model box becomes "3D model (if you have one)" with a 30 MB cap
+  plus a "Model it for me" tick: a request must attach a model or tick the
+  box, enforced client-side and in the Worker, with the NOTE that modeling
+  services are added to the quote
+- The switch warning is re-worded to the owner's copy ("WARNING: This
+  submission was started on the ... side. ... Are you sure you want to
+  switch?"); the homepage hero carries new owner copy in two beats; the
+  side taglines become "Fun and Colorful" / "No-nonsense and Built Tough"
+  on both pages
+- Homepage: the bottom commissions band is removed (hero + top-bar CTAs
+  remain) and the project rows drop from five tiles to three per side while
+  content populates - the stub detail pages and sitemap entries stay for the
+  planned expansion back to five
+- The footer contact email is removed site-wide to keep the address out of
+  scrapers; the Worker keeps it only as a last-resort relay-failure fallback
+  in server-generated errors, never in shipped assets
+- Depth pass against the flat look, scoped to the commissions page: corner
+  glows layered under both sides' section washes, a gradient panel with a
+  rainbow/peach top edge behind the form, and tinted input gradients via a
+  new --field-grad token; site-wide, the primary buttons and nav CTA wear a
+  subtle diagonal orange gradient and the Practical heading rule becomes a
+  peach-to-orange gradient
+- The arrival cover on the commissions page skeletons the visible form
+  itself - heading, blurb, every field, the submit row - instead of the
+  removed intro; boot.js gains a commissions branch
+- Attachment caps: model 10 -> 30 MB per file (owner copy), raw total 15 ->
+  18 MiB (the platform's 25 MiB message ceiling minus base64 headroom);
+  over-limit errors keep the cloud-link advice
+- Email Sending go-live prerequisites verified complete: the foxprinting.xyz
+  sending subdomain is onboarded (DNS status ready) and the recipient address
+  is verified; a relay test message queued without a bounce. The binding
+  itself deploys with the next push
+- Tests: commission_form.py re-points at the single budget field and the
+  model-or-tick rule and gains an arrival-cover check (every form piece gets
+  a rectangle); worker_unit.mjs mirrors the new validation; the audit's
+  footer check flips to "no contact email"; smoke expects 6 tiles
+
 ## v0.9.0 - 2026-12-30 [feature]
 
 - Commission requests are on-site now: `commissions.html` carries the two

@@ -47,12 +47,11 @@ Do not re-audit or rework any of this unless an item below changes it:
 
 ## A. Content — owner must supply (the long pole; nothing here may be invented)
 
-- [ ] **A1 · External commissions URL.** The only visible placeholder on the live
-  homepage. Set it in `site/index.html`: hero CTA (the `<!-- PLACEHOLDER -->`
-  comment near line 58), Commissions-section CTA (near line 176), then **delete**
-  the dashed `[PLACEHOLDER: ...]` paragraph (near line 180). Project pages'
-  top-bar CTAs point at `../index.html#commissions`; ask the owner whether those
-  should also go direct to the external URL.
+- [x] **A1 · External commissions URL.** Resolved by the owner's decision to
+  go on-site instead: `site/commissions.html` is a real page (v0.9.0) and
+  every CTA points there; the external-URL placeholder is retired. The
+  homepage commissions band itself was later removed (v0.10.0) - the hero
+  CTA and the top-bar button carry the path to the form.
 - [ ] **A2 · Aesthetic 04 + 05.** Empty cards in `site/index.html` (`[ADD: project
   name]` / `[ADD: one or two sentences ...]`) and empty detail pages
   `site/projects/aesthetic-04.html`, `site/projects/aesthetic-05.html`. Per
@@ -60,13 +59,17 @@ Do not re-audit or rework any of this unless an item below changes it:
   zoom originals, EXIF-stripped), name, 1–2 sentence summary, spec chips
   (material / print time / weight). No source material exists in `Projects/` yet
   (only Aesthetic 01–03). Follow the "Adding a project" section of
-  `site/README.md` for the asset pipeline and page template.
+  `site/README.md` for the asset pipeline and page template. Update (v0.10.0):
+  the empty 04/05 *cards* were trimmed from the homepage (three tiles per side
+  for now); the stub detail pages remain for when the owner supplies content.
 - [ ] **A3 · Practical 01–05.** The entire Practical side is placeholders: five
   empty cards + five empty pages `site/projects/practical-01..05.html`, zero
   images. Either the owner supplies content, or the owner approves cutting the
   slot count (e.g. ship 3+3 and delete the empty cards/pages). An all-placeholder
   half-site is the largest remaining polish gap — resolve one way or the other
-  before v1.0.0.
+  before v1.0.0. Update (v0.10.0): the owner chose to show three tiles per
+  side - cards 04/05 are trimmed from the homepage; the five stub pages remain
+  for future content.
 - [ ] **A4 · Sitemap.** `site/sitemap.xml` lists all ten project URLs including the
   empty ones; trim it to match whatever survives A2/A3.
 

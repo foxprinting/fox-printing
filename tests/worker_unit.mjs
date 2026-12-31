@@ -48,8 +48,8 @@ const goodFields = () => ({
   email: "ava@example.com",
   description: "A cosplay bust.",
   notes: "",
-  budget_easy: "120",
-  budget_max: "200",
+  budget: "120",
+  model_for_me: "1",
   company: "",
 });
 
@@ -72,8 +72,8 @@ async function run() {
     typeof msg.html === "string" && msg.html.includes("Ava") &&
     typeof msg.text === "string" && msg.text.includes("Ava"));
   check("budget rendered in both bodies",
-    msg.text.includes("$120") && msg.text.includes("$200") &&
-    msg.html.includes("$120"));
+    msg.text.includes("$120") && msg.html.includes("$120") &&
+    !msg.text.includes("$200"));
   check("both attachments encoded", (msg.attachments || []).length === 2
     && msg.attachments.every(a => a.disposition === "attachment" && typeof a.content === "string"));
   const decoded = Buffer.from((msg.attachments || [{}])[0].content || "", "base64");
@@ -93,13 +93,13 @@ async function run() {
     ["missing name", { category: "aesthetic", name: "", email: "a@b.co", description: "d" }, {}],
     ["bad email", { category: "aesthetic", name: "A", email: "not-an-email", description: "d" }, {}],
     ["missing description", { category: "aesthetic", name: "A", email: "a@b.co", description: "" }, {}],
-    ["budget inverted", { category: "aesthetic", name: "A", email: "a@b.co", description: "d", budget_easy: "500", budget_max: "100" }, {}],
-    ["negative budget", { category: "aesthetic", name: "A", email: "a@b.co", description: "d", budget_easy: "-5" }, {}],
+    ["negative budget", { category: "aesthetic", name: "A", email: "a@b.co", description: "d", budget: "-5" }, {}],
+    ["no model and no tick", { category: "aesthetic", name: "A", email: "a@b.co", description: "d" }, {}],
     ["five images", goodFields(), { references: new File(["x"], "1.png", { type: "image/png" }), }],
     ["non-image reference", goodFields(), { references: new File(["x"], "notes.txt", { type: "text/plain" }) }],
     ["oversize image", goodFields(), { references: new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.png", { type: "image/png" }) }],
     ["wrong model extension", goodFields(), { model: new File(["x"], "part.blend", { type: "application/octet-stream" }) }],
-    ["oversize model", goodFields(), { model: new File([new Uint8Array(10 * 1024 * 1024 + 1)], "big.stl") }],
+    ["oversize model", goodFields(), { model: new File([new Uint8Array(30 * 1024 * 1024 + 1)], "big.stl") }],
   ];
   // five-images case needs five distinct file parts
   const fd5 = formData(goodFields());
@@ -122,14 +122,15 @@ async function run() {
   body = await res.json();
   check("honeypot answers ok without sending", res.status === 200 && body.ok === true && sent.length === 0);
 
-  /* --- optional fields really are optional --- */
+  /* --- optional fields really are optional (the tick stands in for a model) --- */
   sent = [];
   res = await worker.fetch(post(formData({
     category: "aesthetic", name: "Min", email: "min@example.com",
-    description: "Small thing.", notes: "", company: "",
+    description: "Small thing.", notes: "", company: "", model_for_me: "1",
   }, {})), makeEnv(sent));
-  check("no budget / no files still sends", res.status === 200 && sent.length === 1
-    && sent[0].text.includes("not given"));
+  check("no budget / no files but ticked still sends", res.status === 200 && sent.length === 1
+    && sent[0].text.includes("not given")
+    && /asked us to model it/.test(sent[0].text));
 
   /* --- negotiation: no-JS native POST gets HTML --- */
   sent = [];

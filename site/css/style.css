@@ -16,9 +16,13 @@
   --chip-bg: rgba(255, 255, 255, .02);
   --shadow-color: rgba(0, 0, 0, .55);
   --stripe: rgba(255, 255, 255, .04);
-  /* Commissions band background, per side: one declaration consumes these */
+  /* Sent-state panel background, per side (the old index commissions band is
+     gone - owner direction): one declaration consumes these */
   --cta-bg: linear-gradient(180deg, rgba(255, 132, 4, .12), transparent 78%);
   --cta-size: auto;
+  /* The commission form's input boxes wear a faint vertical gradient so the
+     field column doesn't read flat against the page (owner note) */
+  --field-grad: linear-gradient(180deg, #101014, #0b0b0e);
   --orange: #ff8404;
   --orange-bright: #ff9a33;
   --peach: #ffd6ac;
@@ -313,12 +317,12 @@ img { max-width: 100%; height: auto; display: block; }
 .site-nav a:hover { color: var(--text); background: var(--panel-2); }
 .site-nav a:active { transform: scale(.96); }
 .site-nav .nav-cta {
-  background: var(--orange);
+  background: linear-gradient(135deg, var(--orange-bright) 0%, var(--orange) 62%, #f97e02 100%);
   color: #140a00;
   transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
 .site-nav .nav-cta:hover {
-  background: var(--orange-bright);
+  background: linear-gradient(135deg, #ffb066 0%, var(--orange-bright) 70%);
   color: #140a00;
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(255, 132, 4, .35);
@@ -369,6 +373,8 @@ img { max-width: 100%; height: auto; display: block; }
   margin: 1rem auto 0;
   font-size: 1.08rem;
 }
+/* the hero's second beat sits closer under the first (owner copy) */
+.lede + .lede { margin-top: .7rem; }
 
 .hero-actions {
   display: flex;
@@ -397,8 +403,10 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0) scale(.97); transition-duration: 70ms; }
-.btn--primary { background: var(--orange); color: #140a00; }
-.btn--primary:hover { background: var(--orange-bright); box-shadow: 0 8px 24px rgba(255, 132, 4, .35); }
+/* A faint diagonal gradient keeps the primary pill from reading flat (owner
+   note); the hover swaps to a brighter ramp of the same brand oranges. */
+.btn--primary { background: linear-gradient(135deg, var(--orange-bright) 0%, var(--orange) 62%, #f97e02 100%); color: #140a00; }
+.btn--primary:hover { background: linear-gradient(135deg, #ffb066 0%, var(--orange-bright) 70%); box-shadow: 0 8px 24px rgba(255, 132, 4, .35); }
 .btn--primary:active { box-shadow: 0 2px 10px rgba(255, 132, 4, .25); }
 .btn--ghost { border-color: var(--line); color: var(--text); background: var(--panel); }
 .btn--ghost:hover { border-color: var(--orange); color: var(--orange-bright); background: var(--panel-2); box-shadow: 0 8px 24px rgba(255, 132, 4, .18); }
@@ -435,16 +443,17 @@ img { max-width: 100%; height: auto; display: block; }
   margin-top: .65rem;
   background: var(--orange);
 }
-/* Practical's rule is a hard 3px line; set section-scoped on the base rule so
-   it holds even with no data-mode attribute (JavaScript off). */
-.showcase--practical .section-head h2::after { background: var(--peach); width: 48px; height: 3px; }
+/* Practical's rule is a hard 3px peach-to-orange line; set section-scoped on
+   the base rule so it holds even with no data-mode attribute (JavaScript off). */
+.showcase--practical .section-head h2::after { background: linear-gradient(90deg, var(--peach), var(--orange)); width: 48px; height: 3px; }
 
 .section-desc { color: var(--muted); max-width: 62ch; margin: .8rem 0 0; }
 
-/* Project grid: one single row of five tiles. Wide screens get five equal
-   columns that always fit; below the carousel breakpoint the same row becomes
-   a swipeable carousel (media block under .grid.dragging rules + main.js).
-   grid-auto-flow column is what keeps it a single row at any width. */
+/* Project grid: one single row of tiles (three per side for now - the owner
+   plans to re-expand). Wide screens get equal columns that always fit; below
+   the carousel breakpoint the same row becomes a swipeable carousel (media
+   block under .grid.dragging rules + main.js). grid-auto-flow column is what
+   keeps it a single row at any width. */
 .grid {
   list-style: none;
   margin: 0;
@@ -456,7 +465,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 /* The loop clone set (main.js) only exists to make the carousel wrap seamless;
-   the wide single row shows the five real tiles. */
+   the wide single row shows the real tiles. */
 .grid .card.is-clone { display: none; }
 
 /* Carousel mode: narrow screens turn the single row into a swipeable carousel
@@ -551,18 +560,6 @@ img { max-width: 100%; height: auto; display: block; }
   background: var(--chip-bg);
 }
 
-/* Commissions CTA */
-.cta {
-  padding: clamp(3rem, 8vw, 5rem) 0;
-  border-top: 1px solid var(--line);
-  background: var(--cta-bg);
-  background-size: var(--cta-size);
-}
-.cta-inner { text-align: center; }
-.cta-inner h2 { margin: 0; font-size: clamp(1.7rem, 4.5vw, 2.5rem); }
-.cta-inner .section-desc { margin-inline: auto; }
-.cta-actions { margin: 1.75rem 0 1.25rem; }
-
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--line);
@@ -586,15 +583,13 @@ img { max-width: 100%; height: auto; display: block; }
   font-size: .82rem;
   letter-spacing: .03em;
 }
-/* Contact email + social: quiet at rest, brand accent on hover */
-.footer-contact a,
+/* Social link: quiet at rest, brand accent on hover (the footer contact
+   email was removed site-wide - owner direction, anti-scrape) */
 .footer-social a {
   color: var(--muted);
   transition: color var(--dur-2) var(--ease-out);
 }
-.footer-contact a:hover,
 .footer-social a:hover { color: var(--orange); }
-html[data-mode="practical"] .footer-contact a:hover,
 html[data-mode="practical"] .footer-social a:hover { color: var(--peach); }
 .footer-social a {
   /* 40px square hit area around the 20px glyph: a thumb-sized tap target
@@ -1071,9 +1066,10 @@ html[data-mode="aesthetic"] {
   --chip-bg: #fcfafe;
   --shadow-color: rgba(124, 58, 237, .16);
   --stripe: rgba(124, 58, 237, .06);
+  --field-grad: linear-gradient(180deg, #ffffff, #fcf9fe);
 }
 
-/* Practical keeps the dark surface language; only the commissions band
+/* Practical keeps the dark surface language; only the sent-state panel
    background differs per side, so it lives in the theme blocks. */
 html[data-mode="practical"] {
   --cta-bg:
@@ -1255,7 +1251,8 @@ body.lb-open { overflow: hidden; }
 }
 .detail-back { margin: 2rem 0 0; }
 
-/* Soft rainbow wash over the Aesthetic shelf, and over the commissions band */
+/* Soft rainbow wash over the Aesthetic shelf; the commissions page layers
+   corner glows back on top of it (depth pass in the commissions section) */
 html[data-mode="aesthetic"] .showcase--aesthetic {
   background: linear-gradient(180deg, rgba(255, 45, 120, .05), rgba(124, 58, 237, .05));
 }
@@ -1325,6 +1322,7 @@ html[data-mode="practical"] .hero::before {
 .hero-logo { animation: logo-pop .9s var(--ease-spring) .18s backwards; }
 .hero h1 { animation: hero-focus .7s var(--ease-out) .45s backwards; }
 .lede { animation: hero-rise .6s var(--ease-out) .62s backwards; }
+.lede + .lede { animation-delay: .74s; }
 .hero-actions .btn { animation: btn-pop .5s var(--ease-spring) .78s backwards; }
 .mode-dock { animation: dock-rise .6s var(--ease-out) 1.1s backwards; }
 
@@ -1355,17 +1353,13 @@ html[data-mode="practical"] .hero::before {
    attribute and the same motion tokens as the rest of the site.
    ============================================================ */
 
-/* intro note under the lede: quieter than the first description */
-.intro-note { margin-top: .7rem; font-size: .93rem; }
-
 /* the form reads as one column, not the full 1080px wrap width */
 .wrap.commission-wrap { width: min(760px, 100% - 2.5rem); }
 
 .commission-form { display: grid; gap: 1.5rem; margin-top: 2rem; }
-/* fieldset reset (the budget group uses one for semantics) */
+/* field reset (min-width:0 keeps grid children inside their column) */
 .commission-form .field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .commission-form label,
-.commission-form legend,
 .commission-form .field-label {
   display: block;
   font-weight: 600;
@@ -1374,7 +1368,6 @@ html[data-mode="practical"] .hero::before {
   margin-bottom: .45rem;
   padding: 0;
 }
-.commission-form legend { margin-bottom: .55rem; }
 /* required marker: a small brand asterisk, peach on the Practical side */
 .req::after { content: " *"; color: var(--orange); font-weight: 700; }
 html[data-mode="practical"] .req::after { color: var(--peach); }
@@ -1390,7 +1383,7 @@ html[data-mode="practical"] .req::after { color: var(--peach); }
   font-family: inherit;
   font-size: 1rem; /* >=16px: iOS must not zoom the page on focus */
   color: var(--text);
-  background: var(--panel);
+  background: var(--field-grad);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: .7rem .9rem;
@@ -1417,9 +1410,31 @@ html[data-mode="practical"] .req::after { color: var(--peach); }
   max-width: 64ch;
 }
 
-/* --- budget: two dollar fields side by side, stacking on phones --- */
-.budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-@media (max-width: 560px) { .budget-grid { grid-template-columns: 1fr; } }
+/* --- the "Model it for me" tick: the native checkbox keeps its a11y and
+       gets the brand accent; the pricing note sits under the row --- */
+.commission-form .check-row {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  width: fit-content;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+.commission-form .check-row input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--orange);
+  cursor: pointer;
+}
+html[data-mode="practical"] .commission-form .check-row input[type="checkbox"] {
+  accent-color: var(--peach);
+}
+.check-note { margin-top: .5rem; }
+
+/* --- budget: one dollar field (the two-number budget collapsed to a single
+       "What is your budget?" - owner direction) --- */
 .money-input { position: relative; }
 .money-input .cur {
   position: absolute;
@@ -1552,6 +1567,57 @@ html[data-mode="practical"] .done-check { color: var(--peach); }
 .done-msg strong { color: var(--text); }
 .done-actions { margin: 1.75rem 0 0; display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
 
+/* ============================================================
+   Commissions page depth pass (owner note: "a bit too subtle -
+   add more gradients"). Scoped to body.page-commissions so the
+   index keeps its calmer washes: corner glows behind both sides'
+   section content, a gradient panel with a gradient top edge
+   behind the form. Practical's panel wears the blueprint grid;
+   Aesthetic's wears the warm-to-lavender ramp. The submit button
+   gradient lives on .btn--primary itself (site-wide).
+   ============================================================ */
+html[data-mode="aesthetic"] body.page-commissions .showcase--aesthetic {
+  background:
+    radial-gradient(52rem 24rem at 86% -12%, rgba(255, 132, 4, .12), transparent 62%),
+    radial-gradient(40rem 20rem at 6% 110%, rgba(124, 58, 237, .09), transparent 60%),
+    linear-gradient(180deg, rgba(255, 45, 120, .05), rgba(124, 58, 237, .05));
+}
+html[data-mode="practical"] body.page-commissions .showcase--practical {
+  background-image:
+    radial-gradient(46rem 20rem at 85% -8%, rgba(255, 214, 172, .07), transparent 60%),
+    radial-gradient(38rem 18rem at 0% 108%, rgba(255, 132, 4, .05), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+  background-size: auto, auto, 34px 34px, 34px 34px;
+}
+body.page-commissions .commission-form {
+  position: relative;
+  padding: clamp(1.4rem, 4.5vw, 2.6rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 22px 55px var(--shadow-color);
+  background: linear-gradient(180deg, #fffdf9, #f8f2fb);
+}
+body.page-commissions .commission-form::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(90deg, #ff8404, #facc15, #22c55e, #06b6d4, #7c3aed, #ff2d78);
+}
+html[data-mode="practical"] body.page-commissions .commission-form {
+  background:
+    radial-gradient(40rem 18rem at 88% -10%, rgba(255, 214, 172, .08), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px),
+    linear-gradient(180deg, #131318, #0b0b0e);
+  background-size: auto, 34px 34px, 34px 34px, auto;
+}
+html[data-mode="practical"] body.page-commissions .commission-form::before {
+  background: linear-gradient(90deg, var(--peach), var(--orange));
+}
+
 /* --- the switch/leave warning: one glass dialog, the changelog
        window's recipe at conversation size --- */
 .confirm-backdrop {
@@ -1619,7 +1685,7 @@ body.modal-open { overflow: hidden; }
    Both sides print even when the on-screen switch hides one. */
 @media print {
   .site-header, .mode-dock, .skip-link { display: none !important; }
-  /* a printed form is an empty form: the page prints as an intro + contacts */
+  /* a printed form is an empty form: the page prints its headings + footer */
   .commission-form, .form-done, .confirm-backdrop { display: none !important; }
   html[data-mode] .showcase { display: block !important; }
   body { padding-bottom: 0; background: #fff; color: #000; }

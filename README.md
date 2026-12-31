@@ -102,7 +102,7 @@ published — the host reads it to apply edge security headers and cache rules.
 - One dynamic surface: `POST /api/commission`, and only on that path — every
   other request is served from static assets without invoking the script.
   It validates every field and file server-side (counts, sizes, types, the
-  budget cross-check), keeps a honeypot trap, stores nothing (the email *is*
+  model-or-tick rule), keeps a honeypot trap, stores nothing (the email *is*
   the record), and holds no secrets: the addresses are plain wrangler vars.
 - `site/SECURITY.md` carries the full hardening checklist. The host applies
   `site/_headers` at the edge, so the server-level items (HSTS,

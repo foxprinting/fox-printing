@@ -12,7 +12,7 @@
      request opens the glass warning; confirm wipes and proceeds, cancel
      keeps everything
    - the submit flow: POST to /api/commission (the Worker endpoint), with
-     the cross-field budget check the browser can't express, a sent state,
+     the model-or-tick rule the browser can't express, a sent state,
      and error paths that never lose what was typed
    - beforeunload as the last net for tab-close/refresh (the in-page guards
      above handle every navigation this file can see) */
@@ -32,7 +32,9 @@
                      "image/heic", "image/heif", "image/avif"];
   var IMAGE_EXT = /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i;
   var MODEL_EXT = /\.(stl|obj|step|stp|3mf|glb|gltf|f3d|f3z|fcstd)$/i;
-  var TOTAL_BYTES = 15 * 1024 * 1024;
+  /* platform-safe: Cloudflare Email Sending caps one message at 25 MiB and
+     base64 adds ~33%, so ~18 MiB of raw attachments is the real ceiling */
+  var TOTAL_BYTES = 18 * 1024 * 1024;
 
   function fmtSize(bytes) {
     if (bytes >= 1024 * 1024) { return (bytes / (1024 * 1024)).toFixed(1) + " MB"; }
@@ -52,7 +54,7 @@
   function formDirty(form) {
     if (!form) { return false; }
     var els = form.querySelectorAll(
-      'input[type="text"]:not([name="company"]), input[type="email"], input[type="number"], textarea');
+      'input[type="text"]:not([name="company"]), input[type="email"], input[type="number"], input[type="checkbox"]:checked, textarea');
     for (var i = 0; i < els.length; i++) {
       if (els[i].value && els[i].value.trim()) { return true; }
     }
@@ -287,9 +289,9 @@
   function askSwitch(mode, btn) {
     openConfirm({
       title: "Switch and clear this request?",
-      parts: ["This request was started on the ", { b: sideName(currentMode()) },
+      parts: ["WARNING: This submission was started on the ", { b: sideName(currentMode()) },
               " side. Switching to ", { b: sideName(mode) },
-              " clears the form - what you've typed and any files you've attached will be lost."],
+              " clears the form. Are you sure you want to switch?"],
       okLabel: "Switch & clear",
       onOk: function () {
         wipeAll();
@@ -412,13 +414,15 @@
       var msg = form.querySelector(".form-msg");
       var btn = form.querySelector('button[type="submit"]');
 
-      /* the cross-field rule the browser can't express: the no-brainer
-         amount may not sit above the maximum */
-      var easy = form.elements.budget_easy.value;
-      var max = form.elements.budget_max.value;
-      if (easy !== "" && max !== "" && Number(easy) > Number(max)) {
-        showMsg(msg, "The \"no-brainer\" amount is higher than the maximum - check the two budget numbers?", true);
-        form.elements.budget_easy.focus();
+      /* the either/or rule the markup can't express: a request must carry a
+         3D model or the "Model it for me" tick (the Worker enforces it again
+         server-side - the client is never trusted) */
+      var modelInput = form.querySelector('input[type="file"][name="model"]');
+      var modelTick = form.querySelector('input[type="checkbox"][name="model_for_me"]');
+      var hasModel = modelInput && modelInput.files && modelInput.files.length > 0;
+      if (!hasModel && !(modelTick && modelTick.checked)) {
+        showMsg(msg, "Please attach a 3D model or tick \"Model it for me\" so we know how to quote it.", true);
+        if (modelTick) { modelTick.focus(); }
         return;
       }
       var total = totalBytes(form);
@@ -446,10 +450,10 @@
         }
         btn.disabled = false;
         showMsg(msg, (r.body && r.body.error) ||
-          "Something went wrong on our side - nothing was lost. Please try again, or email business.foxprinting@gmail.com directly.", true);
+          "Something went wrong on our side - nothing was lost. Please try again.", true);
       }).catch(function () {
         btn.disabled = false;
-        showMsg(msg, "The request could not be sent - nothing was lost. Please check the connection and try again, or email business.foxprinting@gmail.com directly.", true);
+        showMsg(msg, "The request could not be sent - nothing was lost. Please check the connection and try again.", true);
       });
     });
   });

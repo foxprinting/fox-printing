@@ -104,10 +104,10 @@
     }
   });
 
-  /* ---- project row: one single row of five, looping carousel when narrow ----
-     Wide screens: five equal columns (CSS grid-auto-flow: column), always fit.
+  /* ---- project row: one single row of tiles, looping carousel when narrow ----
+     Wide screens: equal columns (CSS grid-auto-flow: column), always fit.
      Narrow screens: the same row becomes a swipeable carousel that loops back
-     around. The loop is a clone set - five hidden clones per grid (CSS reveals
+     around. The loop is a clone set - hidden clones per grid (CSS reveals
      them only in carousel mode) - so the wrap-around jump lands on identical
      content and reads as seamless. Mouse users get drag-scroll; touch keeps
      native momentum scrolling and native snap. */
@@ -257,7 +257,7 @@
     }
     if (url.origin !== window.location.origin) return;
     if (!/\.html$/i.test(url.pathname)) return;
-    /* Same-document anchors (#main, #top, #practical, #commissions) are
+    /* Same-document anchors (#main, #top, #practical) are
        in-page jumps, not page transitions: let them through natively. Doing
        otherwise played the veil for a jump that never navigated, left the
        body faded out, and latched pageExiting so every later click on the
@@ -623,7 +623,7 @@
     return;
   }
 
-  var targets = document.querySelectorAll(".section-head, .card, .cta-inner > *");
+  var targets = document.querySelectorAll(".section-head, .card");
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {

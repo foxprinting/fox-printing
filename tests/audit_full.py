@@ -151,12 +151,11 @@ def mode_switch(browser):
     page.goto(f"{BASE}/index.html", wait_until="load")
     foot = page.evaluate("""() => ({
         ver: (document.querySelector('.footer-version') || {}).textContent || '',
-        mail: (document.querySelector('.footer-contact a') || {}).getAttribute
-              ? document.querySelector('.footer-contact a').getAttribute('href') : '',
+        mail: document.querySelectorAll('.site-footer a[href^="mailto:"], .footer-contact').length,
         ig: document.querySelectorAll('.footer-social a[href*="instagram.com"]').length,
         note: (document.querySelector('.footer-note') || {}).textContent || ''})""")
     check("C", "footer version stamp", bool(re.match(r"^v\d+\.\d+\.\d+$", foot["ver"].strip())), foot["ver"])
-    check("C", "footer contact email", foot["mail"] == "mailto:business.foxprinting@gmail.com", foot["mail"])
+    check("C", "footer carries no contact email (owner direction)", foot["mail"] == 0, str(foot["mail"]))
     check("C", "footer instagram link", foot["ig"] == 1)
     check("C", "no-tracker claim present", "no trackers" in foot["note"], foot["note"])
     # changelog popover: opens from the stamp; hides on outside tap, page
@@ -206,11 +205,11 @@ def carousel(browser):
     ctx, page, errs, _ = new_page(browser, w=390, h=844)
     page.goto(f"{BASE}/index.html", wait_until="load"); page.wait_for_timeout(1500)
     n = page.evaluate("document.querySelector('.grid').children.length")
-    check("D", "narrow: 5 originals + 5 clones per grid", n == 10, str(n))
+    check("D", "narrow: 3 originals + 3 clones per grid", n == 6, str(n))
     scrollable = page.evaluate("() => {const g=document.querySelector('.grid'); return g.scrollWidth > g.clientWidth;}")
     check("D", "narrow: grid is a scrollable carousel", scrollable)
     wrap = page.evaluate("""() => {const g=document.querySelector('.grid');
-        const c=g.children[5]; return c ? c.offsetLeft - g.children[0].offsetLeft : 0;}""")
+        const c=g.children[3]; return c ? c.offsetLeft - g.children[0].offsetLeft : 0;}""")
     page.evaluate("document.querySelector('.grid').scrollTo({left: 5000, behavior:'auto'})")
     page.wait_for_timeout(300)
     sl = page.evaluate("document.querySelector('.grid').scrollLeft")
@@ -248,7 +247,7 @@ def carousel(browser):
         const clones=[...g.querySelectorAll('.is-clone')];
         return {scrollable: g.scrollWidth > g.clientWidth + 2,
                 clonesHidden: clones.every(c => c.offsetParent === null)};}""")
-    check("D", "wide: five-up row fits, clones hidden, no scroll", not wide["scrollable"] and wide["clonesHidden"], json.dumps(wide))
+    check("D", "wide: tile row fits, clones hidden, no scroll", not wide["scrollable"] and wide["clonesHidden"], json.dumps(wide))
     ctx.close()
 
 # ---------- E: transition ----------
@@ -409,7 +408,7 @@ def transition(browser):
         return {n: rects.length, match};
     }""")
     check("E", "return cover rects match the section's content",
-          rrects["n"] == 7 and rrects["match"], json.dumps(rrects))
+          rrects["n"] == 5 and rrects["match"], json.dumps(rrects))
     ctx.close()
 
 # ---------- F: a11y/keyboard ----------

@@ -6,6 +6,20 @@ every bullet worded for a first-time visitor - user-visible effects, no build
 jargon. CHANGELOG.md stays the technical record; this file is what the footer
 window shows. Entries newest first. Tags are optional here and never rendered.
 
+## v0.10.0
+
+- The commission form is slimmer: no intro wall of text, one budget box
+  instead of two, and a "Model it for me" tick for people without a 3D
+  model ready - the form needs one or the other before it will send
+- The homepage introduces the work in the owner's own words, and the
+  project rows show three tiles per side while new work is added
+- The footer no longer lists a contact email - requests go through the
+  commissions page
+- The commissions page got more color depth: layered gradients behind the
+  form, a gradient edge on the form panel and tinted input boxes
+- The page transition onto the commissions form now outlines the form
+  fields themselves as it assembles
+
 ## v0.9.0
 
 - New commissions page: you can now send a commission request from the site

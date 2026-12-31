@@ -58,7 +58,9 @@
          from the --pt-skel-* tokens). The cascade then plays behind the real
          content and the lift reveals it in the very boxes the rectangles
          filled - exact matchup on every page, every copy, every viewport.
-         Pages without a .detail flow (the index) get the grid-only cover. */
+         The commissions page skeletons its own form (see the branch below);
+         the index, with no .detail flow and no hash target, gets the
+         grid-only cover. */
       var veil = document.querySelector(".veil");
       /* defensive: a restored snapshot or a re-entered document can still
          carry the previous cover's rects; the fresh measurement replaces them */
@@ -76,6 +78,21 @@
         Array.prototype.forEach.call(
           document.querySelectorAll(".detail .detail-meta li"), push);
         push(document.querySelector(".detail .detail-back"));
+      } else if (document.querySelector(".commission-form")) {
+        /* Commissions page (owner direction, v0.10.0): the intro bar is
+           gone, so the cover skeletons the request form itself - the
+           visible side's heading, blurb, every field and the submit row -
+           instead of a page head that no longer exists. The hidden side is
+           display:none and never queried; only the side data-mode names
+           gets rectangles, so the cascade spans the whole visible page. */
+        var activeSec = document.querySelector(".showcase--" + mode);
+        if (activeSec) {
+          push(activeSec.querySelector(".section-head h2"));
+          push(activeSec.querySelector(".section-desc"));
+          Array.prototype.forEach.call(
+            activeSec.querySelectorAll(".commission-form > .field, .commission-form > .form-actions"),
+            push);
+        }
       } else if (/^#[A-Za-z][\w-]*$/.test(window.location.hash)) {
         /* Return trips from a project page carry the section hash: match the
            cover to what the landing view actually shows - the section head and

@@ -13,10 +13,10 @@
 <link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon.png">
 <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="../css/style.css?v=0.9.0">
+<link rel="stylesheet" href="../css/style.css?v=0.10.0">
 <!-- boot.js is synchronous and in <head>: data-side and data-mode on <html> lock this page to its side, with or without JavaScript. -->
-<script src="../js/boot.js?v=0.9.0"></script>
-<script src="../js/main.js?v=0.9.0" defer></script>
+<script src="../js/boot.js?v=0.10.0"></script>
+<script src="../js/main.js?v=0.10.0" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -53,9 +53,8 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.9.0</button></p>
+    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.10.0</button></p>
     <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
-    <p class="footer-contact"><a href="mailto:business.foxprinting@gmail.com">business.foxprinting@gmail.com</a></p>
     <p class="footer-social">
       <a href="https://www.instagram.com/fox_printing.3mf/" target="_blank" rel="noopener noreferrer" aria-label="Fox Printing on Instagram">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
@@ -71,6 +70,16 @@
       <h2 id="changelog-pop-title">Changelog</h2>
       <button type="button" class="changelog-pop-close" aria-label="Close changelog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
+    <section class="changelog-entry">
+      <h3 class="changelog-ver">v0.10.0</h3>
+      <ul class="changelog-pop-list">
+        <li>The commission form is slimmer: no intro wall of text, one budget box instead of two, and a "Model it for me" tick for people without a 3D model ready - the form needs one or the other before it will send</li>
+        <li>The homepage introduces the work in the owner's own words, and the project rows show three tiles per side while new work is added</li>
+        <li>The footer no longer lists a contact email - requests go through the commissions page</li>
+        <li>The commissions page got more color depth: layered gradients behind the form, a gradient edge on the form panel and tinted input boxes</li>
+        <li>The page transition onto the commissions form now outlines the form fields themselves as it assembles</li>
+      </ul>
+    </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.9.0</h3>
       <ul class="changelog-pop-list">

@@ -68,11 +68,11 @@ def main():
         page.goto(f"{base}/index.html", wait_until="networkidle")
         page.wait_for_timeout(2000)
 
-        # tiles exist: 5 per tab (10 links total expected)
-        tile_counts = page.locator('a[href*="projects/"]').count()
+        # tiles exist: 3 per tab (6 real cards; the carousel clones are excluded)
+        tile_counts = page.locator('.grid .card:not(.is-clone) a[href*="projects/"]').count()
         report["project_links_on_home"] = tile_counts
-        if tile_counts < 10:
-            failures.append(f"TILES: expected >=10 project links on home, found {tile_counts}")
+        if tile_counts != 6:
+            failures.append(f"TILES: expected 6 project cards on home (3 per tab), found {tile_counts}")
 
         # click the first visible project tile and confirm we reach a detail page
         try:

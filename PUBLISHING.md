@@ -72,7 +72,7 @@ the standard library, so no package installs are needed.
   signature ban). `check_live.py` does this for you; real browsers and
   verified search crawlers are unaffected.
 
-## Commission endpoint & Email Sending — go-live (owner steps pending)
+## Commission endpoint & Email Sending — wired, pending deploy
 
 Since the commissions page landed, a push deploys **script + assets**: the
 repo's only Worker script (`worker/index.js`) handles `POST /api/commission`
@@ -85,34 +85,32 @@ asset; only `dist/` contents are ever served.
 The endpoint emails each request to the owner through **Cloudflare Email
 Sending** (`send_email` binding, no third party, no keys in the repo — the
 addresses are `COMMISSION_TO` / `COMMISSION_FROM` vars in `wrangler.jsonc`).
-Two account-level prerequisites stand between the deployed code and a
-working inbox; until both are done the endpoint answers with a friendly
-error that points visitors at `business.foxprinting@gmail.com` directly,
-and nothing about the site breaks:
+Both account-level prerequisites were **completed 2026-12-30** (verified
+against the live account):
 
-1. **Onboard `foxprinting.xyz` onto Email Sending.** Dashboard path:
-   **Compute → Email Service → Email Sending → Onboard Domain**. The API
-   equivalent (what I would run, with your go-ahead): `POST
-   /zones/{zone_id}/email/sending/subdomains` with `{"name":
-   "foxprinting.xyz"}`, then the subdomain's `…/dns` endpoint to create the
-   records. It adds, under the `cf-bounce` subdomain: three MX records,
-   an SPF TXT, a DKIM TXT (`cf-bounce._domainkey`), plus a DMARC TXT on
-   `_dmarc` (only if none exists — the zone has none today, so all four
-   groups are new and nothing existing is touched). Email Service locks the
-   records it manages. Propagation is normally 5–15 minutes.
-2. **Verify `business.foxprinting@gmail.com` as a destination address.**
-   The Workers **Free** plan may only send to verified destinations (the
-   account's `recipient_mode` is `verified_only`): create the address in
-   **Email Service → destination addresses** (or `wrangler email routing
-   addresses create business.foxprinting@gmail.com`); Cloudflare mails a
-   confirmation to that Gmail — one click, owner-side.
+1. **`foxprinting.xyz` is onboarded onto Email Sending.** The sending
+   subdomain exists (`cf-bounce` return path, `cf-bounce` DKIM selector)
+   and its DNS status reads **ready**: three MX records, the SPF TXT, the
+   DKIM TXT and the DMARC TXT on `_dmarc` are all in the zone, locked by
+   Email Service. Nothing pre-existing was touched.
+2. **`business.foxprinting@gmail.com` is a verified destination address**
+   (status: verified), satisfying the Workers **Free** plan's verified-only
+   recipient mode. A test message sent through the REST relay queued to the
+   inbox without a bounce, so the pipeline itself is proven.
 
-Then push, and verify end to end: submit a test request at
+What remains is the deploy: the currently deployed Worker predates the
+`send_email` binding, so the happy path goes live with the next push +
+Workers Builds deploy (that deploy is what attaches the binding). After
+it, verify end to end: submit a test request at
 `https://foxprinting.xyz/commissions.html`, confirm it arrives in the Gmail
 inbox with attachments, and confirm a reply from the inbox reaches the
 requester (the endpoint sets `Reply-To` to them).
 
-Verification commands after step 1:
+Until that deploy lands, the endpoint answers with the friendly "mail relay
+isn't fully configured" error (it points at the direct Gmail address as a
+last resort) and nothing about the site breaks.
+
+Re-verification commands for the onboarding DNS, any time:
 
 ```
 dig MX  cf-bounce.foxprinting.xyz +short

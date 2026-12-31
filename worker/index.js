@@ -13,11 +13,14 @@
 
 /* Caps mirrored in site/js/commissions.js - the client check is UX,
    this one is the real one. The platform limit is 25 MiB per message
-   including attachments; base64 adds ~33%, hence the 15 MiB raw total. */
+   including attachments; base64 adds ~33%, hence the 18 MiB raw total
+   (the docs' own single-file guidance). The model box advertises 30 MB
+   per file (owner copy); anything past the 18 MiB total is caught here
+   with the cloud-link advice before it can burn an upload. */
 var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 var MAX_IMAGES = 4;
-var MAX_MODEL_BYTES = 10 * 1024 * 1024;
-var MAX_TOTAL_BYTES = 15 * 1024 * 1024;
+var MAX_MODEL_BYTES = 30 * 1024 * 1024;
+var MAX_TOTAL_BYTES = 18 * 1024 * 1024;
 var IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif",
                    "image/heic", "image/heif", "image/avif"];
 var IMAGE_EXT = /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i;
@@ -111,18 +114,14 @@ function cleanSubmission(data) {
   if (notes.length > 2000) {
     return { error: "The notes are a bit long - please keep them under 2000 characters." };
   }
-  var budget = { easy: null, max: null };
-  ["easy", "max"].forEach(function (key) {
-    var raw = String(data.get("budget_" + key) || "").trim();
-    if (raw === "") { return; }
-    var n = Number(raw);
-    if (!isFinite(n) || n < 0 || n > 1000000) {
-      throw { error: "The budget numbers need to be between 0 and 1,000,000." };
+  var budget = null;
+  var rawBudget = String(data.get("budget") || "").trim();
+  if (rawBudget !== "") {
+    var bn = Number(rawBudget);
+    if (!isFinite(bn) || bn < 0 || bn > 1000000) {
+      return { error: "The budget needs to be between 0 and 1,000,000." };
     }
-    budget[key] = n;
-  });
-  if (budget.easy !== null && budget.max !== null && budget.easy > budget.max) {
-    return { error: "The \"no-brainer\" amount is higher than the maximum - please check the two budget numbers." };
+    budget = bn;
   }
 
   var refs = [];
@@ -156,12 +155,19 @@ function cleanSubmission(data) {
       return { error: model.name + " is not a 3D model format we accept (STL, OBJ, STEP, 3MF, GLB ...)." };
     }
     if (model.size > MAX_MODEL_BYTES) {
-      return { error: model.name + " is over the 10 MB model limit - a cloud link in the notes works too." };
+      return { error: model.name + " is over the 30 MB model limit - a cloud link in the notes works too." };
     }
     total += model.size;
   }
+  /* the either/or rule (owner direction): a request must carry a 3D model or
+     the "Model it for me" tick - without one of them the modeling cost can't
+     be quoted. The client checks it too; the client is never trusted. */
+  var modelHelp = ["1", "on", "true"].indexOf(String(data.get("model_for_me") || "").toLowerCase()) !== -1;
+  if (!model && !modelHelp) {
+    return { error: "Please attach a 3D model or tick \"Model it for me\" so we know how to quote it." };
+  }
   if (total > MAX_TOTAL_BYTES) {
-    return { error: "The attachments add up to over 15 MB - a cloud link in the notes works for big files." };
+    return { error: "The attachments add up to over 18 MB - a cloud link in the notes works for big files." };
   }
 
   return {
@@ -173,7 +179,8 @@ function cleanSubmission(data) {
       notes: notes,
       budget: budget,
       references: refs,
-      model: model
+      model: model,
+      modelForMe: modelHelp
     }
   };
 }
@@ -181,17 +188,12 @@ function cleanSubmission(data) {
 /* ---- the email ------------------------------------------------------- */
 function buildEmail(s) {
   var side = s.category === "practical" ? "Practical" : "Aesthetic";
-  var budgetLine = "not given (quote from the details)";
-  if (s.budget.easy !== null && s.budget.max !== null) {
-    budgetLine = money(s.budget.easy) + " no-brainer / " + money(s.budget.max) + " maximum";
-  } else if (s.budget.easy !== null) {
-    budgetLine = money(s.budget.easy) + " (no-brainer; maximum not given)";
-  } else if (s.budget.max !== null) {
-    budgetLine = money(s.budget.max) + " maximum (no-brainer not given)";
-  }
+  var budgetLine = s.budget === null ? "not given (quote from the details)" : money(s.budget);
   var modelLine = s.model
     ? "attached: " + s.model.name + " (" + (s.model.size / 1048576).toFixed(1) + " MB)"
-    : "none attached - modeling would need to be quoted as an addition";
+    : (s.modelForMe
+        ? "not attached - the requester asked us to model it (add modeling services to the quote)"
+        : "none attached");
 
   var text = [
     "New " + side + " commission request from the Fox Printing site.",

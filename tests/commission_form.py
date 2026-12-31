@@ -9,8 +9,9 @@ shared machinery:
   * a started request triggers the glass warning on switch AND on leaving;
     cancel keeps everything, confirm wipes and proceeds
   * file pickers list, validate and drop files (chips, limits, rejects)
-  * the budget cross-check and the happy path: payload lands at the
+  * the model-or-tick rule and the happy path: payload lands at the
     endpoint with the right category, the sent state replaces the forms
+  * the arrival cover skeletons the form itself on a transition landing
   * "start another" restores a wiped form; beforeunload nets tab-close
 """
 import os, re, sys, json, threading, functools, http.server, socketserver, tempfile
@@ -157,6 +158,7 @@ def main():
         check("C4 dirty switch raises the warning dialog",
               page.is_visible("#confirm-backdrop")
               and "Switch" in (page.text_content("#confirm-title") or "")
+              and "WARNING" in (page.text_content("#confirm-desc") or "")
               and "Aesthetic" in (page.text_content("#confirm-desc") or ""))
         page.click("#confirm-cancel")
         page.wait_for_timeout(200)
@@ -204,17 +206,15 @@ def main():
         page.click("#commission-practical .file-remove >> nth=0")
         page.wait_for_timeout(100)
 
-        # --- C11: budget cross-check ---
-        page.fill("#c-p-name", "Budget Fox")
-        page.fill("#c-p-email", "budget@example.com")
+        # --- C11: the model-or-tick rule ---
+        page.fill("#c-p-name", "Model Fox")
+        page.fill("#c-p-email", "model@example.com")
         page.fill("#c-p-desc", "A bracket that holds a shelf.")
-        page.fill("#c-p-budget-easy", "500")
-        page.fill("#c-p-budget-max", "100")
         page.click("#commission-practical button[type=submit]")
         page.wait_for_timeout(250)
         msg = page.text_content("#commission-practical .form-msg") or ""
-        check("C11 no-brainer above maximum is caught before sending",
-              "no-brainer" in msg.lower() and len(POSTS) == 0, msg)
+        check("C11 no model and no tick is caught before sending",
+              "model it for me" in msg.lower() and len(POSTS) == 0, msg)
 
         # --- C12: empty required fields never reach the endpoint ---
         # The C7 confirm switch persisted "practical" to localStorage, so a
@@ -236,8 +236,8 @@ def main():
         page.fill("#c-a-email", "ava@example.com")
         page.fill("#c-a-desc", "A multicolor cosplay bust, roughly 30 cm tall, for a con in March.")
         page.fill("#c-a-notes", "Happy with PETG if PLA runs short.")
-        page.fill("#c-a-budget-easy", "120")
-        page.fill("#c-a-budget-max", "200")
+        page.fill("#c-a-budget", "200")
+        page.check("#c-a-modelhelp")
         page.set_input_files("#c-a-refs", good_png)
         page.wait_for_timeout(150)
         page.click("#commission-aesthetic button[type=submit]")
@@ -247,7 +247,7 @@ def main():
               len(POSTS) == 1 and sent.get("category") == "aesthetic"
               and sent.get("name") == "Ava Aesthetic"
               and sent.get("email") == "ava@example.com"
-              and sent.get("budget_easy") == "120" and sent.get("budget_max") == "200",
+              and sent.get("budget") == "200" and sent.get("model_for_me") == "1",
               json.dumps({k: v for k, v in sent.items() if k != "_headers"})[:200])
         check("C13 reference image travels with the payload",
               any(f.get("filename") == "reference.png" for f in sent.get("references", [])),
@@ -304,6 +304,31 @@ def main():
               hp is not None and not hp.is_visible()
               and page.eval_on_selector('input[name="company"]',
                                         "el => !!el.closest('[aria-hidden=\"true\"]')"))
+
+        # --- C18b: the arrival cover skeletons the form itself ---
+        # boot.js only builds the cover when the fox-pt sessionStorage flag is
+        # set (main.js leaves it behind on a page-transition exit), so plant it
+        # and reload to replay the arrival.
+        page.evaluate("sessionStorage.setItem('fox-pt', '1')")
+        page.reload(wait_until="load")
+        page.wait_for_selector(".pt-skel-rect", timeout=4000)
+        cov = page.evaluate("""() => {
+            const rects = [...document.querySelectorAll('.pt-skel-rect')].map(r => r.getBoundingClientRect());
+            const act = document.querySelector('.showcase--' + document.documentElement.getAttribute('data-mode'));
+            const pieces = [act.querySelector('.section-head h2'), act.querySelector('.section-desc'),
+                            ...act.querySelectorAll('.commission-form > .field, .commission-form > .form-actions')];
+            const hits = pieces.filter(p => {
+                const b = p.getBoundingClientRect();
+                return rects.some(r => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+            }).length;
+            return { rects: rects.length, pieces: pieces.length, hits: hits };
+        }""")
+        check("C18b the arrival cover drops a rectangle over every form piece",
+              cov["rects"] >= 8 and cov["hits"] == cov["pieces"], json.dumps(cov))
+        page.wait_for_timeout(2600)  # let the cover lift before the next check
+        check("C18b the cover lifts and the form stays interactive",
+              page.evaluate("!document.documentElement.classList.contains('pt-boot')")
+              and page.is_visible("#commission-aesthetic .commission-form"))
 
         # --- C19: mobile layout with the dialog open ---
         mob = browser.new_page(viewport={"width": 390, "height": 844})
