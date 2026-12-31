@@ -72,7 +72,7 @@ the standard library, so no package installs are needed.
   signature ban). `check_live.py` does this for you; real browsers and
   verified search crawlers are unaffected.
 
-## Commission endpoint & Email Sending — wired, pending deploy
+## Commission endpoint & Email Sending — live since v0.10.1
 
 Since the commissions page landed, a push deploys **script + assets**: the
 repo's only Worker script (`worker/index.js`) handles `POST /api/commission`
@@ -98,17 +98,21 @@ against the live account):
    recipient mode. A test message sent through the REST relay queued to the
    inbox without a bounce, so the pipeline itself is proven.
 
-What remains is the deploy: the currently deployed Worker predates the
-`send_email` binding, so the happy path goes live with the next push +
-Workers Builds deploy (that deploy is what attaches the binding). After
-it, verify end to end: submit a test request at
-`https://foxprinting.xyz/commissions.html`, confirm it arrives in the Gmail
-inbox with attachments, and confirm a reply from the inbox reaches the
-requester (the endpoint sets `Reply-To` to them).
+**The deploy landed 2026-12-31** with v0.10.1 (commit `849731f`): that push
+is what attached the `send_email` binding, and the endpoint answers live
+requests again (a validation-failing POST returns its 400 as designed).
 
-Until that deploy lands, the endpoint answers with the friendly "mail relay
-isn't fully configured" error (it points at the direct Gmail address as a
-last resort) and nothing about the site breaks.
+What remains is the **end-to-end delivery test**, and it needs the owner:
+submit a real test request at
+`https://foxprinting.xyz/commissions.html`, confirm it arrives in the Gmail
+inbox with attachments intact, and confirm a reply from the inbox reaches
+the requester (the endpoint sets `Reply-To` to them). Nothing else about the
+path is unproven — the DNS, the verified destination and the REST relay were
+all checked above.
+
+If the binding is ever missing or misnamed, the endpoint answers with the
+friendly "mail relay isn't fully configured" error (it points at the direct
+Gmail address as a last resort) and nothing about the site breaks.
 
 Re-verification commands for the onboarding DNS, any time:
 
@@ -192,8 +196,10 @@ python tools/bump_version.py
 python tools/build_dist.py
 
 # 2. Test against the local site source (host-agnostic suites)
-python tests/smoke_test.py
-python tests/audit_full.py
+python tests/smoke_test.py        # pages, overflow, console, tile nav
+python tests/audit_full.py        # 57 checks: links, a11y, motion, perf, touch
+python tests/commission_form.py   # 31 checks: the commissions page + cover
+node tests/worker_unit.mjs        # 30 checks: the endpoint's logic, no network
 
 # 3. Push
 git add -A && git commit -m "..." && git push
