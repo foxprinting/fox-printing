@@ -136,19 +136,20 @@ The commission endpoint is public, so the zone carries one rate-limit rule in
 the `http_ratelimit` phase entry point (ruleset `09838568`, rule ref
 `b4-abuse-post-throttle`, created 2026-12-31):
 
-- **What it does** — more than **100 POSTs per 10 minutes from one IP** to
+- **What it does** — more than **30 POSTs per 10 seconds from one IP** to
   `/api/commission`, or any POST Cloudflare's credential-check flags as
-  carrying leaked passwords, is answered with a plain-text **429**. The
-  matching expression is
+  carrying leaked passwords, is answered with a plain-text **429** for the
+  next 10 seconds. The matching expression is
   `(cf.waf.credential_check.password_leaked or (http.request.method eq "POST"
   and http.request.uri.path eq "/api/commission"))`.
-- **Why one rule** — the free plan caps this phase at **one rule**, a
-  **10-second period** and a **10-second mitigation timeout** (the API rejects
-  anything else with "not entitled"). The rule therefore replaces
-  Cloudflare's auto-generated "Leaked credential check" (5 per 10s) with a
-  superset: the credential check is kept, and the commission path gets the
-  throttle. A real visitor fills out the form far below 100 submissions per
-  10 minutes, so legitimate traffic never trips it.
+- **Why one rule** — the free plan caps this phase at **one rule**, and the API
+  only entitles **period 10** and **mitigation timeout 10** (it rejects 60s or
+  600s with "not entitled"). The rule therefore replaces Cloudflare's
+  auto-generated "Leaked credential check" (5 per 10s) with a superset: the
+  credential check is kept, and the commission path gets the throttle. A real
+  visitor submits at most a handful of times in ten seconds, so legitimate
+  traffic never trips it; the 30/10s ceiling exists to stop spray bots, not
+  to meter real users.
 - **Where it lives** — Cloudflare dashboard → zone `foxprinting.xyz` →
   **Security → WAF → Rate limiting rules**. It is zone config, not repo code:
   pushing does not touch it, and `wrangler.jsonc` stays clean. To tune or

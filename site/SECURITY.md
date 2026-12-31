@@ -97,8 +97,8 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 - [x] The commissions form (`site/commissions.html`) carries a server-side **honeypot** (`company`, display:none): a filled value is answered as a success and never mailed.
 - [x] Upload restrictions: reference images capped at 4 files / 5 MB each with an image MIME + extension allowlist; one model file, 10 MB, CAD/mesh extension allowlist; 15 MB total - all enforced again in the Worker, not just the browser.
-- [x] **Rate limiting on the endpoint** - live 2026-12-31 (checklist B4): a Cloudflare rate-limit rule answers more than 100 POSTs per 10 minutes from one IP to `/api/commission` with a 429; the same rule keeps Cloudflare's leaked-credential check. Documented in `PUBLISHING.md` → "Rate limiting".
-- [ ] Not yet: Cloudflare Turnstile or reCAPTCHA (owner's call; an embedded widget would need a CSP `frame-src` exception — see the COEP/COEP line above). Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
+- [x] **Rate limiting on the endpoint** - live 2026-12-31 (checklist B4): a Cloudflare rate-limit rule answers more than 30 POSTs per 10 seconds from one IP to `/api/commission` with a 429; the same rule keeps Cloudflare's leaked-credential check. Documented in `PUBLISHING.md` → "Rate limiting".
+- [ ] Not yet: Cloudflare Turnstile or reCAPTCHA (owner's call; an embedded widget would need a CSP `frame-src` exception — see the COOP/COEP line above). Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
 
 ## Third-Party & Script Management
 

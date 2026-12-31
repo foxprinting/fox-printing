@@ -124,12 +124,13 @@ Do not re-audit or rework any of this unless an item below changes it:
   land.
 - [x] **B4 · Abuse controls on the public endpoint — rate-limit rule live
   2026-12-31.** One rule in the zone's `http_ratelimit` entry point (ruleset
-  `09838568`, ref `b4-abuse-post-throttle`): more than 100 POSTs per 10 minutes
+  `09838568`, ref `b4-abuse-post-throttle`): more than 30 POSTs per 10 seconds
   from one IP to `/api/commission` — or any leaked-credential POST — gets a 429
-  with a plain-text apology. The free plan caps that phase at one rule and one
-  10-minute period, so it replaces Cloudflare's auto-generated "Leaked
-  credential check" (5/10s) with a superset that keeps that check and adds the
-  commission throttle; documented in `PUBLISHING.md` → "Rate limiting".
+  with a plain-text apology. The free plan caps that phase at one rule and only
+  entitles period/mitigation 10 (seconds), so the rule replaces Cloudflare's
+  auto-generated "Leaked credential check" (5/10s) with a superset that keeps
+  that check and adds the commission throttle; documented in `PUBLISHING.md` →
+  "Rate limiting".
   Verified live: a legitimate labelled submission still returns `{"ok": true}`
   after the rule went in. Remaining (optional, owner's call): a Turnstile
   widget — note `site/SECURITY.md`'s COEP/CSP line would need a `frame-src`
@@ -201,8 +202,15 @@ there as they are done.
 - [ ] **D5 ·** DNS: CAA + DNSSEC — **Cloudflare side done, one owner step left**
   (checked live 2026-12-31). CAA is in the zone and resolving publicly
   (`issue`/`issuewild "pki.goog"` + `iodef` mailto) — the cert issuer is Google
-  Trust Services, and a DNS-only query to both Cloudflare nameservers confirms
-  it. DNSSEC is enabled at Cloudflare (zone signing live, `DNSKEY` serving) but
+  Trust Services (live leaf verified GTS WE6, valid to 2027-03-30), and a
+  DNS-only query to both Cloudflare nameservers confirms it. Note: `dig CAA`
+  via public resolvers shows a larger set (~11 records) than the dashboard's 3 —
+  the extra entries (letsencrypt.org, ssl.com, digicert.com, comodoca.com, +cx
+  variants) are Cloudflare's **automatic** partner-CA records, added under
+  Universal SSL so a CA change can never block renewal; they are documented
+  behavior and deliberately invisible in the dashboard. Do not "clean them up."
+  They are not zone records and cannot be removed from the zone anyway.
+  DNSSEC is enabled at Cloudflare (zone signing live, `DNSKEY` serving) but
   still **pending**: the DS record is not yet at the registrar, so resolvers do
   not validate the zone — resolution is unaffected either way. **Owner:** at
   Porkbun → Domain Management → `foxprinting.xyz` → Details → edit **Registry
