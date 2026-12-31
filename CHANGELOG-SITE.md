@@ -6,10 +6,6 @@ every bullet worded for a first-time visitor - user-visible effects, no build
 jargon. CHANGELOG.md stays the technical record; this file is what the footer
 window shows. Entries newest first. Tags are optional here and never rendered.
 
-## v0.8.1
-
-- Removed the dates from the changelog window
-
 ## v0.8.0
 
 - The changelog window now shows the full history of the site, not just the

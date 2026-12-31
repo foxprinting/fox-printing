@@ -1,21 +1,17 @@
 # Changelog
 
 Fox Printing portfolio site. Version nomenclature (owner-set): `X.Y.Z` -
-`X` major overhauls, `Y` aesthetic polishes, `Z` backend/stability updates.
-The site is not in its finalized state, so `X` is still 0 and `1.0.0` is
-reserved for the finished form. Each triple counts cumulative completed
-milestones of its kind; a batch that does both kinds bumps both (hence jumps
-like 0.4.2 -> 0.5.3). Entries newest first; work predating the first commit
-(2026-12-27) is dated at week level. The footer stamp on every page always
-matches the newest entry.
-
-## v0.8.1 - 2026-12-30 [aesthetic]
-
-- The site's changelog window no longer renders dates: the site copy's
-  version headers drop their date suffix - and with it the "pre-repo"
-  qualifiers - the fragment builder emits a bare version heading, and the
-  dead `.changelog-date` rule is removed. CHANGELOG.md keeps its dates as
-  the technical record
+`X` is major overhauls only, and `1.0.0` is reserved for the feature-
+complete, graphically flawless site, declared as such by the owner, so `X`
+stays 0 until then. `Y` counts visible changes visitors will see; `Z` counts
+backend updates and bug fixes visitors don't see but did improve. Minor
+visual updates and minor updates generally are excluded from both - they get
+no version and no entry. The digits are plain decimal counters, not
+positions: a backend batch adds to `Z` (0.8.9 -> 0.8.10), a visual batch
+adds to `Y` and resets `Z` (0.9.9 -> 0.10.0), and a batch of both adds each
+count in turn (0.10.0 + 3 visual + 4 fixes -> 0.13.4). Entries newest
+first; work predating the first commit (2026-12-27) is dated at week level.
+The footer stamp on every page always matches the newest entry.
 
 ## v0.8.0 - 2026-12-30 [aesthetic]
 
