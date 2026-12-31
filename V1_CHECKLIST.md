@@ -2,7 +2,7 @@
 
 > **For AI assistants reading this in a fresh session:** this file is self-contained.
 > It is the whole context you need — no prior conversation required. It records what
-> stands between the current site (**v0.10.1, live**) and the v1.0.0 release,
+> stands between the current site (**v0.7.3, live**) and the v1.0.0 release,
 > verified against the repo and the live site on **2026-12-31**. Work from this
 > checklist; do not re-derive it from scratch, and do not redo items in the
 > "verified-complete baseline" section.
@@ -40,11 +40,11 @@
    After a deploy, also `python check_live.py` (13) and, when a backup exists to
    check, `python tests/restore_drill.py`.
 
-## Verified-complete baseline (2026-12-31, live at v0.10.1)
+## Verified-complete baseline (2026-12-31, live at v0.7.3)
 
 Do not re-audit or rework any of this unless an item below changes it:
 
-- Live at https://foxprinting.xyz at **v0.10.1**; HTTP→HTTPS and www→apex redirects;
+- Live at https://foxprinting.xyz at **v0.7.3**; HTTP→HTTPS and www→apex redirects;
   custom 404; internal files (`README.md`, `SECURITY.md`, `_headers`, `.htaccess`,
   tools, tests) not served — `python check_live.py` → 13/13 PASS.
 - All four suites green on 2026-12-31: smoke PASS, audit **57/57**, commissions
