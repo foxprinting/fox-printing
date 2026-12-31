@@ -102,13 +102,14 @@ against the live account):
 is what attached the `send_email` binding, and the endpoint answers live
 requests again (a validation-failing POST returns its 400 as designed).
 
-What remains is the **end-to-end delivery test**, and it needs the owner:
-submit a real test request at
-`https://foxprinting.xyz/commissions.html`, confirm it arrives in the Gmail
-inbox with attachments intact, and confirm a reply from the inbox reaches
-the requester (the endpoint sets `Reply-To` to them). Nothing else about the
-path is unproven — the DNS, the verified destination and the REST relay were
-all checked above.
+**The end-to-end test passed on 2026-12-31.** A labelled submission (name
+"TEST - safe to delete", a generated PNG and a minimal STL attached, requester
+set to a plus-tag of the owner's own address so the Reply-To check stayed
+inside one mailbox) went through the live endpoint: the Worker answered
+`{"ok": true}` and the owner confirmed the mail in the inbox with both
+attachments intact and `Reply-To` pointing at the requester. The commission
+pipeline is proven end to end — DNS, verified destination, binding, render and
+delivery.
 
 If the binding is ever missing or misnamed, the endpoint answers with the
 friendly "mail relay isn't fully configured" error (it points at the direct
@@ -199,7 +200,7 @@ python tools/build_dist.py
 python tests/smoke_test.py        # pages, overflow, console, tile nav
 python tests/audit_full.py        # 57 checks: links, a11y, motion, perf, touch
 python tests/commission_form.py   # 31 checks: the commissions page + cover
-node tests/worker_unit.mjs        # 30 checks: the endpoint's logic, no network
+node tests/worker_unit.mjs        # 44 checks: endpoint + uptime monitor, no network
 
 # 3. Push
 git add -A && git commit -m "..." && git push
@@ -240,6 +241,31 @@ python tests/restore_drill.py backups/fox-printing-local-backup-YYYY-MM-DD.zip
 A drill that passes means the archive is restorable *and* current; one that
 fails on "backup predates it" means the zip is older than the fix it is meant
 to guard, so re-zip before relying on it.
+
+## Uptime monitoring — a cron on the site's own Worker (checklist item D1)
+
+No third-party checker and no extra account: the site's Worker carries a
+`scheduled` handler that runs on a cron trigger and checks the homepage.
+
+- **What it checks** — `UPTIME_URL` (default `https://foxprinting.xyz/`) with a
+  15s timeout, bypassing the edge cache. A 200 that is missing the "Fox
+  Printing" marker counts as down: serving the wrong body is still an outage.
+- **What you get** — one mail when the site goes down, one when it comes back
+  (naming how long the outage ran), and a nudge only if it stays down for six
+  hours. A healthy tick is silent and costs no KV write.
+- **Where state lives** — one key in the `fox-printing-uptime` KV namespace
+  (`UPTIME_KV`), written only on transitions. If the binding is ever missing
+  the monitor degrades to alerting on every failure: noisy, never silent.
+- **Cadence** — every 10 minutes, set in `wrangler.jsonc` under
+  `triggers.crons`. Change the expression and redeploy to tune it; Cloudflare
+  allows up to 15 minutes for a trigger change to propagate.
+- **Delivery** — the same Email Sending binding the commission form uses,
+  addressed to `ALERT_TO` (falls back to `COMMISSION_TO`).
+
+To silence it temporarily, set `crons` to `[]` in `wrangler.jsonc` and push —
+that removes every trigger. To see it run, watch **Workers & Pages →
+fox-printing → Logs → Begin execution** with the trigger filtered to *Cron*,
+or force a run from the dashboard's *Trigger event* button.
 
 ## Custom domain — `foxprinting.xyz` (completed Dec 30, 2026 — kept for reference)
 

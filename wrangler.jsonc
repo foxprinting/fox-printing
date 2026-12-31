@@ -38,15 +38,34 @@
 		// no latency added to the static site).
 		"run_worker_first": ["/api/commission"]
 	},
+	// Uptime monitor (checklist D1, owner's pick - option A): a cron trigger on
+	// this same Worker checks the homepage and mails the owner through the Email
+	// Sending binding below, so there is no third-party checker and no extra
+	// account. Ten minutes is the cadence; change the expression and redeploy to
+	// tune it. Cloudflare allows up to 15 minutes for a trigger change to
+	// propagate worldwide.
+	"triggers": {
+		"crons": ["*/10 * * * *"]
+	},
+	// One namespace holding the monitor's single state key (is the site marked
+	// down, since when, when did it last alert) so the owner hears about
+	// transitions rather than every failed tick. Created 2026-12-31.
+	"kv_namespaces": [
+		{ "binding": "UPTIME_KV", "id": "c25e88f636524ca283abe1f10b97888d" }
+	],
 	// Commission email delivery (Cloudflare Email Sending — no third party,
 	// no API keys in the repo). The zone is onboarded (cf-bounce MX/SPF/DKIM/
-	// DMARC live, DNS status ready) and the recipient is a verified
-	// destination address; the binding itself goes live with the next deploy
-	// (runbook: PUBLISHING.md). Until then the endpoint answers with the
-	// friendly "mail relay isn't fully configured" error (see worker).
+	// DMARC live, DNS status ready), the recipient is a verified destination
+	// address, and the binding has been live since the v0.10.1 deploy
+	// (2026-12-31); a test submission was confirmed in the owner's inbox the
+	// same day, attachments and all (runbook: PUBLISHING.md).
 	"send_email": [{ "name": "EMAIL" }],
 	"vars": {
 		"COMMISSION_TO": "business.foxprinting@gmail.com",
-		"COMMISSION_FROM": "commissions@foxprinting.xyz"
+		"COMMISSION_FROM": "commissions@foxprinting.xyz",
+		// Uptime monitor: what to check, and where its alerts go (the script
+		// falls back to COMMISSION_TO if ALERT_TO is ever removed).
+		"UPTIME_URL": "https://foxprinting.xyz/",
+		"ALERT_TO": "business.foxprinting@gmail.com"
 	}
 }

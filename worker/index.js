@@ -273,6 +273,76 @@ function friendlyError(err) {
   return { status: 502, message: "The request could not be sent right now - nothing was lost. Please try again, or email " + DIRECT_EMAIL + " directly." };
 }
 
+/* ---- uptime monitor (cron) ------------------------------------------
+   Owner's pick (checklist D1, option A): no third-party checker and no extra
+   account - a cron trigger on this same Worker fetches the homepage on a
+   schedule and mails the owner through the Email Sending binding the
+   commission form already uses. The schedule lives in wrangler.jsonc
+   (`triggers.crons`); the check itself is a status test plus a content
+   marker, because a 200 serving the wrong body is still an outage.
+
+   State lives in one KV key so the owner is told about transitions rather
+   than every failed tick: one mail when the site goes down, one when it
+   comes back, and a nudge only if it stays down for hours. If the KV binding
+   is ever missing the monitor degrades to alerting on every failure - noisy,
+   but never silent. */
+var UPTIME_STATE_KEY = "uptime-state";
+var UPTIME_REALERT_MS = 6 * 60 * 60 * 1000;   /* nudge interval while down */
+var UPTIME_TIMEOUT_MS = 15000;
+var UPTIME_MARKER = "Fox Printing";
+
+/* One check: status code plus a content marker. Never throws - a failure to
+   reach the site is a result, not an exception, and the caller decides what
+   to do with it. */
+async function checkSite(url) {
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { ctrl.abort(); }, UPTIME_TIMEOUT_MS);
+  try {
+    var res = await fetch(url, {
+      signal: ctrl.signal,
+      "cf": { cacheTtl: 0 },          /* always measure the edge, never our cache */
+      "headers": { "User-Agent": "fox-printing-uptime/1.0" }
+    });
+    var body = await res.text();
+    if (res.status !== 200) {
+      return { ok: false, status: res.status, detail: "HTTP " + res.status };
+    }
+    if (body.indexOf(UPTIME_MARKER) === -1) {
+      return { ok: false, status: 200, detail: "served 200 but the page marker was missing" };
+    }
+    return { ok: true, status: 200, detail: "" };
+  } catch (err) {
+    var aborted = err && (err.name === "AbortError" || err.code === 23);
+    return {
+      ok: false, status: 0,
+      detail: aborted ? "no response within " + (UPTIME_TIMEOUT_MS / 1000) + "s"
+                      : ((err && err.message) || "the request could not be made")
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* The alert mail: plain text plus a light HTML body, built the same way the
+   commission mail is (escaped, self-contained, no site CSS needed). */
+function monitorMail(heading, lines) {
+  var text = [heading, ""].concat(lines).join("\n");
+  var html =
+    '<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px">' +
+    '<h2 style="margin:0 0 12px;font-size:20px;color:#241d2b">' + escapeHtml(heading) + "</h2>" +
+    lines.map(function (l) {
+      return '<p style="margin:0 0 8px;line-height:1.6;color:#241d2b;font-size:14px">' +
+        escapeHtml(l) + "</p>";
+    }).join("") +
+    '<p style="margin:16px 0 0;font-size:12px;color:#6e6577">Fox Printing uptime monitor</p>' +
+    "</div>";
+  return { text: text, html: html };
+}
+
+function stampNow() {
+  return new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
+}
+
 export default {
   async fetch(request, env) {
     var url = new URL(request.url);
@@ -330,6 +400,96 @@ export default {
     console.log("commission received:", s.category, "| files:",
       s.references.length + (s.model ? 1 : 0));
     return respond(request, { ok: true });
+  },
+
+  /* Cron entry point (see the monitor notes above). Runs on the schedule in
+     wrangler.jsonc; a check that fails is a normal outcome here, not an
+     error, so the handler never throws at Cloudflare. */
+  async scheduled(controller, env) {
+    var url = env.UPTIME_URL || "https://foxprinting.xyz/";
+    var kv = env.UPTIME_KV || null;
+    var result = await checkSite(url);
+    var now = Date.now();
+
+    var state = { down: false, since: null, lastAlert: 0 };
+    if (kv) {
+      try {
+        var raw = await kv.get(UPTIME_STATE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.down = !!parsed.down;
+            state.since = parsed.since || null;
+            state.lastAlert = parsed.lastAlert || 0;
+          }
+        }
+      } catch (err) {
+        /* unreadable state is treated as "up": worst case an extra alert */
+        console.error("uptime: state unreadable:", (err && err.message) || String(err));
+      }
+    }
+    var wasDown = state.down;
+
+    var mail = async function (subject, heading, lines) {
+      if (!env.EMAIL) {
+        console.error("uptime: no EMAIL binding - cannot alert");
+        return;
+      }
+      var body = monitorMail(heading, lines);
+      try {
+        await env.EMAIL.send({
+          to: env.ALERT_TO || env.COMMISSION_TO || DIRECT_EMAIL,
+          from: { email: env.COMMISSION_FROM || "commissions@foxprinting.xyz", name: "Fox Printing" },
+          subject: subject,
+          text: body.text,
+          html: body.html
+        });
+      } catch (err) {
+        console.error("uptime: alert mail failed:", (err && err.code) || String(err));
+      }
+    };
+
+    if (result.ok) {
+      if (wasDown) {
+        var downFor = state.since ? Math.round((now - state.since) / 60000) : null;
+        await mail("foxprinting.xyz is back up",
+          "The uptime check passed again.",
+          ["Checked: " + url, "Recovered at: " + stampNow()].concat(
+            downFor === null ? [] : ["It had been failing for about " + downFor + " minute(s)."]));
+      }
+      /* write only on the transition: a healthy tick otherwise costs nothing */
+      if (kv && wasDown) {
+        try { await kv.delete(UPTIME_STATE_KEY); } catch (err) {
+          console.error("uptime: state clear failed:", (err && err.message) || String(err));
+        }
+      }
+      return;
+    }
+
+    /* failing: alert on the first failure, then only every UPTIME_REALERT_MS */
+    var firstFailure = !wasDown;
+    var dueForNudge = !firstFailure && (now - state.lastAlert) >= UPTIME_REALERT_MS;
+    if (!firstFailure && !dueForNudge) { return; }
+
+    await mail("foxprinting.xyz looks DOWN",
+      "The uptime check just failed.",
+      ["Checked: " + url, "Checked at: " + stampNow(),
+       "What happened: " + (result.detail || "unknown"),
+       "Since: " + (firstFailure ? stampNow()
+                                 : (state.since ? new Date(state.since).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "unknown")),
+       "Visitors are not reaching the site. Cloudflare keeps serving the last good deploy, so check the Workers dashboard and recent deploys first."]);
+
+    if (kv) {
+      try {
+        await kv.put(UPTIME_STATE_KEY, JSON.stringify({
+          down: true,
+          since: firstFailure ? now : state.since,
+          lastAlert: now
+        }));
+      } catch (err) {
+        console.error("uptime: state write failed:", (err && err.message) || String(err));
+      }
+    }
   }
 };
 

@@ -170,6 +170,116 @@ async function run() {
   check("unknown failure maps to 502 + retry advice",
     res.status === 502 && /try again/i.test(body.error), body.error);
 
+  /* ---- the uptime monitor (cron `scheduled` handler) ----
+     The check's own fetch is stubbed on globalThis, so no network is touched
+     and every outcome below is deterministic. KV is mocked with a tiny Map,
+     which is exactly the surface the handler uses (get/put/delete). */
+  const realFetch = globalThis.fetch;
+  const stubFetch = (impl) => { globalThis.fetch = impl; };
+  const restoreFetch = () => { globalThis.fetch = realFetch; };
+
+  function mockKv(initial) {
+    const store = new Map(initial ? [["uptime-state", JSON.stringify(initial)]] : []);
+    return {
+      store,
+      get: async (k) => (store.has(k) ? store.get(k) : null),
+      put: async (k, v) => { store.set(k, v); },
+      delete: async (k) => { store.delete(k); },
+    };
+  }
+  function monitorEnv(sent, kv) {
+    return {
+      EMAIL: { send: async (m) => { sent.push(m); return { messageId: "t" }; } },
+      COMMISSION_TO: TO, COMMISSION_FROM: FROM, ALERT_TO: "ops@example.com",
+      UPTIME_URL: "https://foxprinting.xyz/", UPTIME_KV: kv,
+      ASSETS: { fetch: async () => new Response("asset") },
+    };
+  }
+  try {
+    /* healthy tick on an already-healthy monitor: silent, and no KV write */
+    let sent = [], kv = mockKv({ down: false, since: null, lastAlert: 0 });
+    stubFetch(async () => new Response("<html>Fox Printing</html>", { status: 200 }));
+    await worker.scheduled({}, monitorEnv(sent, kv));
+    check("monitor: a healthy tick sends nothing", sent.length === 0, JSON.stringify(sent));
+    check("monitor: a healthy tick does not write state", kv.store.size === 1);
+
+    /* first failure: alert + mark down */
+    sent = []; kv = mockKv({ down: false, since: null, lastAlert: 0 });
+    stubFetch(async () => new Response("nope", { status: 503 }));
+    await worker.scheduled({}, monitorEnv(sent, kv));
+    let st = JSON.parse(kv.store.get("uptime-state") || "{}");
+    check("monitor: first failure alerts once",
+      sent.length === 1 && /DOWN/i.test(sent[0].subject), JSON.stringify(sent.map(s => s.subject)));
+    check("monitor: alert names the status and goes to ALERT_TO",
+      sent[0] && /HTTP 503/.test(sent[0].text) && sent[0].to === "ops@example.com", sent[0] && sent[0].to);
+    check("monitor: state marked down with a timestamp",
+      st.down === true && typeof st.since === "number" && st.lastAlert > 0, JSON.stringify(st));
+
+    /* still down, inside the nudge window: silent (no mail spam) */
+    sent = [];
+    await worker.scheduled({}, monitorEnv(sent, kv));
+    check("monitor: repeated failures inside the window stay quiet", sent.length === 0);
+
+    /* still down, past the nudge window: one reminder, `since` preserved */
+    const aged = JSON.parse(kv.store.get("uptime-state"));
+    aged.lastAlert = Date.now() - 7 * 60 * 60 * 1000;
+    kv = mockKv(aged);
+    sent = [];
+    await worker.scheduled({}, monitorEnv(sent, kv));
+    st = JSON.parse(kv.store.get("uptime-state"));
+    check("monitor: a long outage re-alerts every 6h",
+      sent.length === 1 && /DOWN/i.test(sent[0].subject), String(sent.length));
+    check("monitor: the re-alert keeps the original down-since",
+      st.since === aged.since && st.lastAlert > aged.lastAlert, JSON.stringify(st));
+
+    /* recovery: one mail, state cleared */
+    sent = [];
+    kv = mockKv({ down: true, since: Date.now() - 30 * 60 * 1000, lastAlert: Date.now() });
+    stubFetch(async () => new Response("<html>Fox Printing</html>", { status: 200 }));
+    await worker.scheduled({}, monitorEnv(sent, kv));
+    check("monitor: recovery sends one mail naming the outage length",
+      sent.length === 1 && /back up/i.test(sent[0].subject) && /30 minute/.test(sent[0].text),
+      sent.map(s => s.subject + " | " + (s.text || "").split("\n")[2]).join(" / "));
+    check("monitor: recovery clears the state",
+      !kv.store.has("uptime-state"), JSON.stringify([...kv.store.keys()]));
+
+    /* a 200 with the wrong body is still an outage */
+    sent = []; kv = mockKv({ down: false, since: null, lastAlert: 0 });
+    stubFetch(async () => new Response("<html>wrong site</html>", { status: 200 }));
+    await worker.scheduled({}, monitorEnv(sent, kv));
+    check("monitor: 200 without the marker counts as down",
+      sent.length === 1 && /marker was missing/.test(sent[0].text), sent[0] && sent[0].text);
+
+    /* a thrown fetch (DNS failure, timeout) is a result, not a crash */
+    sent = []; kv = mockKv({ down: false, since: null, lastAlert: 0 });
+    stubFetch(async () => { throw new Error("network fail"); });
+    await worker.scheduled({}, monitorEnv(sent, kv));
+    check("monitor: a thrown fetch alerts instead of crashing",
+      sent.length === 1 && /network fail/.test(sent[0].text), sent[0] && sent[0].text);
+
+    /* no KV binding: degrades to alerting every failure, never silent */
+    sent = [];
+    stubFetch(async () => new Response("nope", { status: 500 }));
+    await worker.scheduled({}, monitorEnv(sent, undefined));
+    await worker.scheduled({}, monitorEnv(sent, undefined));
+    check("monitor: without KV it still alerts on every failure",
+      sent.length === 2, String(sent.length));
+
+    /* a broken alert mail must not take the tick down with it: the mail fails,
+       but the state still records the outage so the next tick can recover */
+    sent = [];
+    const kvBad = mockKv({ down: false, since: null, lastAlert: 0 });
+    const envNoMail = monitorEnv(sent, kvBad);
+    envNoMail.EMAIL = { send: async () => { throw new Error("mail down"); } };
+    stubFetch(async () => new Response("nope", { status: 500 }));
+    await worker.scheduled({}, envNoMail);
+    const stBad = JSON.parse(kvBad.store.get("uptime-state") || "{}");
+    check("monitor: a failed alert mail does not stop the tick",
+      sent.length === 0 && stBad.down === true, JSON.stringify(stBad));
+  } finally {
+    restoreFetch();
+  }
+
   console.log(`\n${pass}/${pass + fail} checks passed`);
   if (fail) { console.log("worker_unit: FAILURES PRESENT"); process.exit(1); }
   console.log("worker_unit: all good");
