@@ -1,25 +1,5 @@
 # Changelog
 
-Fox Printing portfolio site. Version nomenclature (owner-set): `X.Y.Z` -
-`X` is major overhauls only, and `1.0.0` is reserved for the feature-
-complete, graphically flawless site, declared as such by the owner, so `X`
-stays 0 until then. `Y` counts big improvements; `Z` counts small ones.
-(Re-keyed by the owner on 2026-12-31, second pass: the history is told as
-visitor-facing milestone batches - v0.1.0 through v0.6.1 build the site
-out, v0.6.2 through v0.6.4 add and polish the changelog footer, v0.7.0
-through v0.7.2 add and polish the commissions page, and v0.7.3 carries
-the v1.0-checklist polish and backend prep - v0.7.3 is the current
-version. Earlier working numbers are folded into these milestones; the
-git history keeps the original commit stamps.) The digits
-are plain decimal counters, not positions: a batch of small improvements
-adds to `Z` (0.7.2 -> 0.7.3), a batch with a big improvement adds to `Y`
-and resets `Z` (0.7.4 -> 0.8.0), and a batch of both adds each count in
-turn. Version numbers mark milestones, not deployments: a batch counts
-once, as the size its headline change is, and secondary changes ride along
-without bumping. Entries newest
-first; work predating the first commit (2026-12-27) is dated at week level.
-The footer stamp on every page always matches the newest entry.
-
 ## v0.7.3 - 2026-12-31 [polish + backend]
 
 - Miscellaneous polish, mostly visitor-invisible: the model-upload limit
