@@ -16,6 +16,43 @@ Entries newest
 first; work predating the first commit (2026-12-27) is dated at week level.
 The footer stamp on every page always matches the newest entry.
 
+## v0.9.0 - 2026-12-30 [feature]
+
+- Commission requests are on-site now: `commissions.html` carries the two
+  category forms (Aesthetic / Practical) inside ordinary side showcases, so
+  the dock, the theme swap and the side-in fade behave exactly as on the
+  index - the dock there picks the request category. Switching sides (or
+  leaving the page) with a started request opens the glass warning dialog;
+  only a confirmed switch wipes the form, cancel keeps everything
+- The forms collect name/nickname, email, project description, reference
+  images (up to 4, 5 MB each; drag-and-drop plus a chip list with per-file
+  rejects), a two-number budget ("no-brainer" + maximum, cross-checked),
+  an optional existing 3D model (extension allowlist, the "we can model it,
+  it costs more" note lives in the hint) and free-form notes; a display:none
+  honeypot traps naive bots
+- New Worker endpoint `POST /api/commission` (`worker/index.js`, the repo's
+  only script): re-validates every field and file server-side, emails the
+  request through Cloudflare Email Sending with attachments and `Reply-To`
+  set to the requester, and stores nothing (the email is the record). It
+  answers JSON to the page's fetch and a small standalone HTML page to a
+  no-JS native form POST. `wrangler.jsonc` gains `main`, the assets binding,
+  `run_worker_first: ["/api/commission"]` (every other request is still
+  served from static assets without invoking the script), the `send_email`
+  binding and the `COMMISSION_TO` / `COMMISSION_FROM` vars
+- Every commission CTA (index nav + hero + band, all ten project pages,
+  404/500) points at the real page; the external-URL placeholder is retired
+  and `commissions.html` joins the sitemap
+- Tests: new `tests/commission_form.py` (29 checks: the warning dialog,
+  cancel/confirm wipes, pickers and rejects, the budget cross-check, the
+  submitted payload and sent state, beforeunload) and `tests/worker_unit.mjs`
+  (30 checks against the endpoint with a mocked email binding); the page
+  joins the smoke and audit crawls; `bump_version.py` learns the new page
+  and script
+- Go-live gate, documented in PUBLISHING.md: Email Sending onboarding for
+  the zone plus a verified recipient address. Until then the endpoint
+  answers with a friendly error pointing at the direct email, and nothing
+  about the site breaks
+
 ## v0.8.0 - 2026-12-30 [aesthetic]
 
 - The popover now carries the full changelog instead of only the newest

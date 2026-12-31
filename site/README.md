@@ -94,25 +94,26 @@ Nothing was invented for this site. Every unknown is marked on the page with a d
 
 | # | Placeholder | Where |
 |---|-------------|-------|
-| 1 | External commissions page URL | `index.html`: the two links marked `PLACEHOLDER` (hero "Start a commission" + Commissions section) |
-| 2 | Aesthetic project entries (entries 01-03 fully populated - cards, slides and zoom originals in `assets/img/projects/`; entries 04-05 pending) | `index.html`, `#aesthetic` grid - see the commented card template - plus `projects/aesthetic-0*.html` |
-| 3 | Practical project entries (photo, name, description) | `index.html`, `#practical` grid - plus `projects/practical-0*.html` |
+| 1 | Aesthetic project entries (entries 01-03 fully populated - cards, slides and zoom originals in `assets/img/projects/`; entries 04-05 pending) | `index.html`, `#aesthetic` grid - see the commented card template - plus `projects/aesthetic-0*.html` |
+| 2 | Practical project entries (photo, name, description) | `index.html`, `#practical` grid - plus `projects/practical-0*.html` |
 
 Filled since this table was first written: contact email (`business.foxprinting@gmail.com`),
-the social link (Instagram, `fox_printing.3mf`), and the production domain
+the social link (Instagram, `fox_printing.3mf`), the production domain
 (`foxprinting.xyz` - canonical/`og:url`/`og:image`, `sitemap.xml` and the DNS
-records are all live; see `PUBLISHING.md`). The footer's old copyright line was
+records are all live; see `PUBLISHING.md`), and the external commissions URL -
+resolved by the owner as an on-site page instead of a link out (see below). The footer's old copyright line was
 replaced at the owner's direction by a version stamp in the owner's nomenclature
 `X.Y.Z` - `X` major overhauls only, `Y` visitor-visible changes, `Z` backend
 fixes; minor updates get no version and no entry. The site is not in its
 finalized state, so `X` is still 0 and `1.0.0` is reserved for the
 owner-declared feature-complete form. The current stamp `v0.8.0` counts:
 
-- `Y=8` visitor-visible milestones: the original build (the foundation counts
+- `Y=9` visitor-visible milestones: the original build (the foundation counts
   as the first); interactive polish + hero entrance; frosted texture + pastel
   palette; transition-choreography rework; mobile & foldable scaling + footer
   identity; Aesthetic 02/03 content + header/footer consistency; the
-  liquid-glass changelog popover; the full plain-language changelog window.
+  liquid-glass changelog popover; the full plain-language changelog window;
+  the on-site commissions page.
   The full history lives in `CHANGELOG.md` at the repo root.
 - `Z=5` backend batches: Cloudflare Workers migration; custom-domain wiring +
   staging retirement + runbook; repo hygiene + zoom-original recompression;
@@ -121,6 +122,24 @@ owner-declared feature-complete form. The current stamp `v0.8.0` counts:
 The stamp is a button that opens the popover; `tools/bump_version.py` rewrites
 stamp + popover on every footered page from CHANGELOG.md's newest entry, so
 the two never desync.
+
+## The commissions page and its endpoint
+
+`site/commissions.html` is the site's one interactive surface. Its two forms
+(Aesthetic / Practical) live inside ordinary side showcases, so the bottom
+dock, the theme swap and the side-in fade behave exactly as on the index;
+the difference is `site/js/commissions.js`, which stands in front of the dock:
+switching sides - or leaving the page - with a started request opens a glass
+warning, and only a confirmed switch wipes the form. The forms post to
+`POST /api/commission`, the repo's only Worker script (`worker/index.js`,
+routed by `wrangler.jsonc` with `assets.run_worker_first` so no other request
+ever invokes it). The endpoint validates everything server-side, emails the
+request to the owner through Cloudflare Email Sending (attachments included;
+`Reply-To` is the requester, so ordinary replies reach them), stores nothing,
+and answers JSON to the page's fetch or a small HTML page to a no-JS form
+POST. Until the owner's mail relay is onboarded and the recipient verified,
+the endpoint answers with a friendly error pointing at the direct email -
+see `PUBLISHING.md` for the go-live steps.
 
 Bump `Y` on visible batches, `Z` on backend batches, `X` only for a major
 overhaul; the digits are plain decimal counters (see `CHANGELOG.md`).

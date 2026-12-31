@@ -6,6 +6,18 @@ every bullet worded for a first-time visitor - user-visible effects, no build
 jargon. CHANGELOG.md stays the technical record; this file is what the footer
 window shows. Entries newest first. Tags are optional here and never rendered.
 
+## v0.9.0
+
+- New commissions page: you can now send a commission request from the site
+  itself - describe the project, set a budget, and attach reference images
+  or an existing 3D model
+- Requests are split by kind: Aesthetic and Practical each have their own
+  form, picked with the same switch at the bottom of the page
+- If you've started a request and switch kind - or leave the page - the
+  site asks before clearing what you've typed
+- Files too big for the form can go in a cloud folder, with the link pasted
+  into the notes instead
+
 ## v0.8.0
 
 - The changelog window now shows the full history of the site, not just the

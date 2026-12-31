@@ -1,13 +1,18 @@
 {
-	// Fox Printing — Cloudflare Workers (static assets) deploy config.
-	// Source of truth for the Worker's runtime configuration: Workers
-	// Builds (dashboard Settings > Build) runs `npx wrangler deploy`,
-	// which reads this file.
+	// Fox Printing — Cloudflare Workers deploy config: static assets plus one
+	// API endpoint. Source of truth for the Worker's runtime configuration:
+	// Workers Builds (dashboard Settings > Build) runs
+	// `python3 tools/build_dist.py` then `npx wrangler deploy`, which reads
+	// this file.
 	//
 	// name identifies the Worker — it must stay "fox-printing"; a different
 	// name would create a SECOND Worker instead of updating this one.
 	"name": "fox-printing",
 	"compatibility_date": "2026-12-30",
+	// The site's only script: the commission endpoint (worker/index.js).
+	// run_worker_first below scopes it to /api/commission alone — every
+	// other request is served straight from dist/ without invoking it.
+	"main": "./worker/index.js",
 	// workers.dev subdomain retired (Dec 2026): with the custom domain
 	// attached it was a public, unauthenticated duplicate of the site that
 	// _headers could not noindex (path-only rules). Branch preview URLs keep
@@ -17,12 +22,30 @@
 		// tools/build_dist.py stages site/ -> dist/ with the internal
 		// files (.htaccess, README.md, SECURITY.md) excluded.
 		"directory": "./dist",
+		// The script reaches the static files through env.ASSETS (unused
+		// today — only /api/commission runs the script — but the binding
+		// is what makes a script+assets Worker coherent).
+		"binding": "ASSETS",
 		// Serve 404.html (with HTTP 404) for unmatched paths. Workers
 		// does not auto-detect this the way Pages did; without it,
 		// unknown paths get an empty-bodied 404.
 		"not_found_handling": "404-page",
 		// Default behavior, stated explicitly: foo.html served without a
 		// trailing slash; directory index files served with one.
-		"html_handling": "auto-trailing-slash"
+		"html_handling": "auto-trailing-slash",
+		// Only the commission endpoint runs the Worker script; every other
+		// request is served from dist/ directly (no per-request billing,
+		// no latency added to the static site).
+		"run_worker_first": ["/api/commission"]
+	},
+	// Commission email delivery (Cloudflare Email Sending — no third party,
+	// no API keys in the repo). Requires the zone to be onboarded onto Email
+	// Sending and the recipient to be a verified destination address; the
+	// go-live steps live in PUBLISHING.md. Until then the endpoint answers
+	// with a friendly "mail relay not configured yet" error (see worker).
+	"send_email": [{ "name": "EMAIL" }],
+	"vars": {
+		"COMMISSION_TO": "business.foxprinting@gmail.com",
+		"COMMISSION_FROM": "commissions@foxprinting.xyz"
 	}
 }

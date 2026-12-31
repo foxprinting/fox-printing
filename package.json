@@ -1,0 +1,6 @@
+{
+  "name": "fox-printing-site",
+  "private": true,
+  "type": "module",
+  "description": "Fox Printing portfolio site: static assets in site/, one Worker endpoint in worker/. Not a Node app - the manifest only tells tooling (node test runner, wrangler) that the repo's JavaScript is ES modules."
+}

@@ -18,7 +18,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = [ROOT / "site" / "index.html"] + sorted((ROOT / "site" / "projects").glob("*.html"))
+PAGES = ([ROOT / "site" / "index.html", ROOT / "site" / "commissions.html"]
+         + sorted((ROOT / "site" / "projects").glob("*.html")))
 
 STAMP_RE = re.compile(r'<p class="footer-version">.*?</p>', re.S)
 # css/js are requested with a version query (?v=X.Y.Z) rewritten here on every
@@ -28,7 +29,7 @@ STAMP_RE = re.compile(r'<p class="footer-version">.*?</p>', re.S)
 # tool idempotent. Covers all three reference forms used in the pages
 # (css/style.css, /css/style.css, ../css/style.css and the js equivalents).
 ASSET_RE = re.compile(
-    r'(href="(?:\.\./|/)?css/style\.css|src="(?:\.\./)?js/(?:boot|main)\.js)(?:\?v=[^"]*)?"')
+    r'(href="(?:\.\./|/)?css/style\.css|src="(?:\.\./)?js/(?:boot|main|commissions)\.js)(?:\?v=[^"]*)?"')
 ALL_HTML = sorted((ROOT / "site").rglob("*.html"))
 ENTRY_RE = re.compile(
     r"^## (v\d+\.\d+\.\d+) - (.+?) \[([^\]]+)\]\n(.*?)(?=^## |\Z)", re.S | re.M)

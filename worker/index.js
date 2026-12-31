@@ -1,0 +1,348 @@
+/* Fox Printing - the commission endpoint.
+   This is the site's only Worker script. wrangler.jsonc routes just
+   /api/commission through it (assets.run_worker_first); every other
+   request is served straight from the static assets without invoking
+   this code, so the site stays a static site everywhere else.
+
+   The endpoint validates the submission, emails it to the owner through
+   the Cloudflare Email Sending binding (no third party, no API keys in
+   the repo - the addresses are plain wrangler vars), and answers with
+   JSON for the page's fetch or a tiny HTML page for a no-JS form POST.
+
+   Nothing is stored server-side: the email *is* the database. */
+
+/* Caps mirrored in site/js/commissions.js - the client check is UX,
+   this one is the real one. The platform limit is 25 MiB per message
+   including attachments; base64 adds ~33%, hence the 15 MiB raw total. */
+var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+var MAX_IMAGES = 4;
+var MAX_MODEL_BYTES = 10 * 1024 * 1024;
+var MAX_TOTAL_BYTES = 15 * 1024 * 1024;
+var IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif",
+                   "image/heic", "image/heif", "image/avif"];
+var IMAGE_EXT = /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i;
+var MODEL_EXT = /\.(stl|obj|step|stp|3mf|glb|gltf|f3d|f3z|fcstd)$/i;
+var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+var DIRECT_EMAIL = "business.foxprinting@gmail.com";
+
+function json(body, status) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
+}
+
+/* The no-JS fallback: a native form POST (Accept: text/html, no
+   X-FP-Fetch header) gets a small standalone page instead of JSON.
+   Self-contained on purpose - it must render even if the site's CSS
+   ever fails to load. */
+function htmlPage(title, lines, status) {
+  var items = lines.map(function (l) {
+    return "<p>" + escapeHtml(l) + "</p>";
+  }).join("\n      ");
+  return new Response(
+    "<!DOCTYPE html>\n" +
+    '<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\">\n" +
+    "<title>" + escapeHtml(title) + " - Fox Printing</title>\n" +
+    "<style>body{font-family:system-ui,sans-serif;background:#fffbf7;color:#241d2b;" +
+    "margin:0;min-height:100vh;display:grid;place-items:center;padding:2rem}" +
+    "main{max-width:34rem}h1{font-size:1.5rem;margin:0 0 .6rem}" +
+    "p{line-height:1.6;color:#6e6577;margin:.4rem 0}" +
+    "a{color:#ff8404;font-weight:600}</style>\n</head>\n<body>\n<main>\n" +
+    "      <h1>" + escapeHtml(title) + "</h1>\n      " + items + "\n" +
+    '      <p><a href="/">Back to Fox Printing</a></p>\n</main>\n</body>\n</html>\n',
+    {
+      status: status || 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    }
+  );
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function toBase64(buf) {
+  var bytes = new Uint8Array(buf);
+  var out = "";
+  var CHUNK = 0x8000; /* keep apply() well under the argument ceiling */
+  for (var i = 0; i < bytes.length; i += CHUNK) {
+    out += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(out);
+}
+
+function money(n) {
+  return "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+/* ---- validation ------------------------------------------------------
+   Returns { error } on the first problem, or the cleaned submission. */
+function cleanSubmission(data) {
+  var category = String(data.get("category") || "");
+  if (category !== "aesthetic" && category !== "practical") {
+    return { error: "That request is missing its category - please reload the page and try again." };
+  }
+  var name = String(data.get("name") || "").trim();
+  var email = String(data.get("email") || "").trim();
+  var description = String(data.get("description") || "").trim();
+  var notes = String(data.get("notes") || "").trim();
+  if (!name || name.length > 100) {
+    return { error: "Please add a name or nickname (under 100 characters)." };
+  }
+  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+    return { error: "That email address doesn't look right - please check it." };
+  }
+  if (!description || description.length > 4000) {
+    return { error: "Please describe the project (under 4000 characters)." };
+  }
+  if (notes.length > 2000) {
+    return { error: "The notes are a bit long - please keep them under 2000 characters." };
+  }
+  var budget = { easy: null, max: null };
+  ["easy", "max"].forEach(function (key) {
+    var raw = String(data.get("budget_" + key) || "").trim();
+    if (raw === "") { return; }
+    var n = Number(raw);
+    if (!isFinite(n) || n < 0 || n > 1000000) {
+      throw { error: "The budget numbers need to be between 0 and 1,000,000." };
+    }
+    budget[key] = n;
+  });
+  if (budget.easy !== null && budget.max !== null && budget.easy > budget.max) {
+    return { error: "The \"no-brainer\" amount is higher than the maximum - please check the two budget numbers." };
+  }
+
+  var refs = [];
+  data.getAll("references").forEach(function (f) {
+    if (f && typeof f === "object" && typeof f.arrayBuffer === "function") { refs.push(f); }
+  });
+  if (refs.length > MAX_IMAGES) {
+    return { error: "Up to " + MAX_IMAGES + " reference images, please." };
+  }
+  var total = 0;
+  for (var i = 0; i < refs.length; i++) {
+    var isImage = IMAGE_TYPES.indexOf(refs[i].type) !== -1 || IMAGE_EXT.test(refs[i].name || "");
+    if (!isImage) {
+      return { error: "Reference images need to be image files (" + refs[i].name + " is not one)." };
+    }
+    if (refs[i].size > MAX_IMAGE_BYTES) {
+      return { error: refs[i].name + " is over the 5 MB per-image limit." };
+    }
+    total += refs[i].size;
+  }
+  var models = [];
+  data.getAll("model").forEach(function (f) {
+    if (f && typeof f === "object" && typeof f.arrayBuffer === "function") { models.push(f); }
+  });
+  if (models.length > 1) {
+    return { error: "One 3D model file per request, please." };
+  }
+  var model = models[0] || null;
+  if (model) {
+    if (!MODEL_EXT.test(model.name || "")) {
+      return { error: model.name + " is not a 3D model format we accept (STL, OBJ, STEP, 3MF, GLB ...)." };
+    }
+    if (model.size > MAX_MODEL_BYTES) {
+      return { error: model.name + " is over the 10 MB model limit - a cloud link in the notes works too." };
+    }
+    total += model.size;
+  }
+  if (total > MAX_TOTAL_BYTES) {
+    return { error: "The attachments add up to over 15 MB - a cloud link in the notes works for big files." };
+  }
+
+  return {
+    submission: {
+      category: category,
+      name: name,
+      email: email,
+      description: description,
+      notes: notes,
+      budget: budget,
+      references: refs,
+      model: model
+    }
+  };
+}
+
+/* ---- the email ------------------------------------------------------- */
+function buildEmail(s) {
+  var side = s.category === "practical" ? "Practical" : "Aesthetic";
+  var budgetLine = "not given (quote from the details)";
+  if (s.budget.easy !== null && s.budget.max !== null) {
+    budgetLine = money(s.budget.easy) + " no-brainer / " + money(s.budget.max) + " maximum";
+  } else if (s.budget.easy !== null) {
+    budgetLine = money(s.budget.easy) + " (no-brainer; maximum not given)";
+  } else if (s.budget.max !== null) {
+    budgetLine = money(s.budget.max) + " maximum (no-brainer not given)";
+  }
+  var modelLine = s.model
+    ? "attached: " + s.model.name + " (" + (s.model.size / 1048576).toFixed(1) + " MB)"
+    : "none attached - modeling would need to be quoted as an addition";
+
+  var text = [
+    "New " + side + " commission request from the Fox Printing site.",
+    "",
+    "Name:        " + s.name,
+    "Email:       " + s.email,
+    "Budget:      " + budgetLine,
+    "3D model:    " + modelLine,
+    "",
+    "Project:",
+    s.description,
+    "",
+    s.notes ? "Notes:\n" + s.notes : "Notes: (none)",
+    "",
+    s.references.length
+      ? "Reference images attached: " + s.references.map(function (f) { return f.name; }).join(", ")
+      : "Reference images: none attached.",
+    "",
+    "Reply-To is set to the requester's address, so a normal reply reaches them."
+  ].join("\n");
+
+  var row = function (label, value) {
+    return '<tr><td style="padding:6px 14px 6px 0;vertical-align:top;color:#6e6577;' +
+      'font-weight:600;white-space:nowrap">' + escapeHtml(label) + "</td>" +
+      '<td style="padding:6px 0;color:#241d2b">' + value + "</td></tr>";
+  };
+  var html =
+    '<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px">' +
+    '<h2 style="margin:0 0 4px;font-size:20px;color:#241d2b">New ' + side + " commission request</h2>" +
+    '<p style="margin:0 0 16px;color:#6e6577;font-size:13px">Sent from the commissions page on foxprinting.xyz</p>' +
+    "<table role=\"presentation\" style=\"border-collapse:collapse;font-size:14px;line-height:1.55\">" +
+    row("Name", escapeHtml(s.name)) +
+    row("Email", '<a href="mailto:' + escapeHtml(s.email) + '" style="color:#ff8404">' + escapeHtml(s.email) + "</a>") +
+    row("Budget", escapeHtml(budgetLine)) +
+    row("3D model", escapeHtml(modelLine)) +
+    row("Project", '<span style="white-space:pre-wrap">' + escapeHtml(s.description) + "</span>") +
+    (s.notes ? row("Notes", '<span style="white-space:pre-wrap">' + escapeHtml(s.notes) + "</span>") : "") +
+    (s.references.length
+      ? row("Images", s.references.length + " attached: " +
+          escapeHtml(s.references.map(function (f) { return f.name; }).join(", ")))
+      : "") +
+    "</table>" +
+    '<p style="margin:16px 0 0;color:#6e6577;font-size:12px">Reply-To is set to the requester\'s address, ' +
+    "so a normal reply reaches them.</p></div>";
+
+  var attachments = [];
+  var push = function (f) {
+    return f.arrayBuffer().then(function (buf) {
+      attachments.push({
+        content: toBase64(buf),
+        filename: (f.name || "attachment").slice(0, 120),
+        type: f.type || "application/octet-stream",
+        disposition: "attachment"
+      });
+    });
+  };
+  var prep = Promise.all(s.references.map(push));
+  if (s.model) { prep = prep.then(function () { return push(s.model); }); }
+  return prep.then(function () {
+    return { text: text, html: html, attachments: attachments };
+  });
+}
+
+/* ---- error mapping: platform codes -> words a visitor can act on ----- */
+function friendlyError(err) {
+  var code = (err && err.code) || "";
+  if (code === "E_EMAIL_SENDING_NOT_READY") {
+    return { status: 503, message: "Our mail relay is still warming up - please try again shortly, or email " + DIRECT_EMAIL + " directly." };
+  }
+  if (code === "E_RECIPIENT_PLAN_RESTRICTED" || code === "E_RECIPIENT_NOT_ALLOWED" ||
+      code === "E_SENDER_DOMAIN_NOT_AVAILABLE" || code === "E_SENDER_DOMAIN_NOT_CONFIGURED") {
+    return { status: 500, message: "The site's mail relay isn't fully configured yet - please email " + DIRECT_EMAIL + " directly for now." };
+  }
+  if (code === "E_CONTENT_TOO_LARGE") {
+    return { status: 413, message: "The attachments are too large for one email - a cloud link in the notes works." };
+  }
+  return { status: 502, message: "The request could not be sent right now - nothing was lost. Please try again, or email " + DIRECT_EMAIL + " directly." };
+}
+
+export default {
+  async fetch(request, env) {
+    var url = new URL(request.url);
+    if (url.pathname !== "/api/commission") {
+      return json({ ok: false, error: "Not found" }, 404);
+    }
+    if (request.method !== "POST") {
+      return respond(request, { ok: false, error: "Method not allowed" }, 405);
+    }
+
+    var wantsJson = (request.headers.get("X-FP-Fetch") === "1") ||
+      ((request.headers.get("Accept") || "").indexOf("application/json") !== -1);
+
+    var data;
+    try {
+      data = await request.formData();
+    } catch (err) {
+      return respond(request, { ok: false, error: "That upload could not be read - please try again." }, 400);
+    }
+
+    /* honeypot: a filled "company" field means a bot; answer as if it
+       worked so it doesn't learn anything */
+    if (String(data.get("company") || "").trim() !== "") {
+      return wantsJson ? json({ ok: true }) : htmlPage("Request received", ["Your request is in. We'll be in touch."]);
+    }
+
+    var cleaned;
+    try {
+      cleaned = cleanSubmission(data);
+    } catch (err) {
+      cleaned = { error: (err && err.error) || "Please check the form and try again." };
+    }
+    if (cleaned.error) {
+      return respond(request, { ok: false, error: cleaned.error }, 400);
+    }
+    var s = cleaned.submission;
+
+    try {
+      var email = await buildEmail(s);
+      await env.EMAIL.send({
+        to: env.COMMISSION_TO || DIRECT_EMAIL,
+        from: { email: env.COMMISSION_FROM || "commissions@foxprinting.xyz", name: "Fox Printing" },
+        replyTo: { email: s.email, name: s.name },
+        subject: "Commission request (" + (s.category === "practical" ? "Practical" : "Aesthetic") + ") - " + s.name.slice(0, 60),
+        html: email.html,
+        text: email.text,
+        attachments: email.attachments
+      });
+    } catch (err) {
+      var mapped = friendlyError(err);
+      console.error("commission send failed:", (err && err.code) || String(err));
+      return respond(request, { ok: false, error: mapped.message }, mapped.status);
+    }
+
+    console.log("commission received:", s.category, "| files:",
+      s.references.length + (s.model ? 1 : 0));
+    return respond(request, { ok: true });
+  }
+};
+
+/* content negotiation in one place: JSON for the page's fetch, a small
+   HTML page for a no-JS native form POST */
+function respond(request, body, status) {
+  status = status || 200;
+  var acceptsJson = (request.headers.get("X-FP-Fetch") === "1") ||
+    ((request.headers.get("Accept") || "").indexOf("application/json") !== -1);
+  if (acceptsJson) { return json(body, status); }
+  var ok = status >= 200 && status < 300;
+  return htmlPage(
+    ok ? "Request received" : "We couldn't send that",
+    ok ? ["Your commission request is in. We'll reply by email with a quote and next steps."]
+       : [body.error || "Something went wrong.", "Nothing was lost - go back and try again, or email " + DIRECT_EMAIL + " directly."],
+    status
+  );
+}

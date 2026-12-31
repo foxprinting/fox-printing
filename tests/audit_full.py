@@ -44,7 +44,7 @@ def start_server():
     return srv
 
 def html_pages():
-    pages = ["index.html", "404.html", "500.html"]
+    pages = ["index.html", "commissions.html", "404.html", "500.html"]
     pages += ["projects/" + f for f in sorted(os.listdir(os.path.join(SITE, "projects"))) if f.endswith(".html")]
     return pages
 

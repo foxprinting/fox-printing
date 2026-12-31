@@ -40,7 +40,7 @@ def main():
         warm.close()
 
         # --- static checks: every HTML page, every viewport ---
-        pages = ["index.html"]
+        pages = ["index.html", "commissions.html"]
         proj_dir = os.path.join(SITE, "projects")
         pages += ["projects/" + f for f in sorted(os.listdir(proj_dir)) if f.endswith(".html")]
 

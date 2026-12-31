@@ -72,6 +72,61 @@ the standard library, so no package installs are needed.
   signature ban). `check_live.py` does this for you; real browsers and
   verified search crawlers are unaffected.
 
+## Commission endpoint & Email Sending — go-live (owner steps pending)
+
+Since the commissions page landed, a push deploys **script + assets**: the
+repo's only Worker script (`worker/index.js`) handles `POST /api/commission`
+and nothing else — `wrangler.jsonc` sets `assets.run_worker_first` to that
+one path, so every other request is still served from `dist/` without
+invoking the script (no latency, no per-request billing for the site).
+The script itself is deployed as the Worker's code, not published as an
+asset; only `dist/` contents are ever served.
+
+The endpoint emails each request to the owner through **Cloudflare Email
+Sending** (`send_email` binding, no third party, no keys in the repo — the
+addresses are `COMMISSION_TO` / `COMMISSION_FROM` vars in `wrangler.jsonc`).
+Two account-level prerequisites stand between the deployed code and a
+working inbox; until both are done the endpoint answers with a friendly
+error that points visitors at `business.foxprinting@gmail.com` directly,
+and nothing about the site breaks:
+
+1. **Onboard `foxprinting.xyz` onto Email Sending.** Dashboard path:
+   **Compute → Email Service → Email Sending → Onboard Domain**. The API
+   equivalent (what I would run, with your go-ahead): `POST
+   /zones/{zone_id}/email/sending/subdomains` with `{"name":
+   "foxprinting.xyz"}`, then the subdomain's `…/dns` endpoint to create the
+   records. It adds, under the `cf-bounce` subdomain: three MX records,
+   an SPF TXT, a DKIM TXT (`cf-bounce._domainkey`), plus a DMARC TXT on
+   `_dmarc` (only if none exists — the zone has none today, so all four
+   groups are new and nothing existing is touched). Email Service locks the
+   records it manages. Propagation is normally 5–15 minutes.
+2. **Verify `business.foxprinting@gmail.com` as a destination address.**
+   The Workers **Free** plan may only send to verified destinations (the
+   account's `recipient_mode` is `verified_only`): create the address in
+   **Email Service → destination addresses** (or `wrangler email routing
+   addresses create business.foxprinting@gmail.com`); Cloudflare mails a
+   confirmation to that Gmail — one click, owner-side.
+
+Then push, and verify end to end: submit a test request at
+`https://foxprinting.xyz/commissions.html`, confirm it arrives in the Gmail
+inbox with attachments, and confirm a reply from the inbox reaches the
+requester (the endpoint sets `Reply-To` to them).
+
+Verification commands after step 1:
+
+```
+dig MX  cf-bounce.foxprinting.xyz +short
+dig TXT cf-bounce.foxprinting.xyz +short        # v=spf1 include:_spf.mx.cloudflare.net ~all
+dig TXT cf-bounce._domainkey.foxprinting.xyz +short   # v=DKIM1; ...
+dig TXT _dmarc.foxprinting.xyz +short
+```
+
+Rollback is symmetric: delete the sending subdomain (and its records) to
+undo step 1, and drop `main` from `wrangler.jsonc` to return the Worker to
+assets-only. The from-address (`commissions@foxprinting.xyz`) needs no
+inbox of its own — replies flow to the owner's Gmail via `Reply-To`, and
+bounces to Cloudflare's `cf-bounce` return path.
+
 ## What gets published — and what never does
 
 The build stages `site/` → `dist/` and **excludes** `.htaccess`,

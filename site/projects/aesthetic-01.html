@@ -13,10 +13,10 @@
 <link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon.png">
 <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="../css/style.css?v=0.8.0">
+<link rel="stylesheet" href="../css/style.css?v=0.9.0">
 <!-- boot.js is synchronous and in <head>: data-side and data-mode on <html> lock this page to its side, with or without JavaScript. -->
-<script src="../js/boot.js?v=0.8.0"></script>
-<script src="../js/main.js?v=0.8.0" defer></script>
+<script src="../js/boot.js?v=0.9.0"></script>
+<script src="../js/main.js?v=0.9.0" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -28,7 +28,7 @@
       <span class="wordmark">Fox Printing</span>
     </a>
     <nav class="site-nav" aria-label="Primary">
-      <a class="nav-cta" href="../index.html#commissions">Start a commission</a>
+      <a class="nav-cta" href="../commissions.html">Start a commission</a>
     </nav>
   </div>
 </header>
@@ -68,7 +68,7 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.8.0</button></p>
+    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.9.0</button></p>
     <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
     <p class="footer-contact"><a href="mailto:business.foxprinting@gmail.com">business.foxprinting@gmail.com</a></p>
     <p class="footer-social">
@@ -86,6 +86,15 @@
       <h2 id="changelog-pop-title">Changelog</h2>
       <button type="button" class="changelog-pop-close" aria-label="Close changelog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
+    <section class="changelog-entry">
+      <h3 class="changelog-ver">v0.9.0</h3>
+      <ul class="changelog-pop-list">
+        <li>New commissions page: you can now send a commission request from the site itself - describe the project, set a budget, and attach reference images or an existing 3D model</li>
+        <li>Requests are split by kind: Aesthetic and Practical each have their own form, picked with the same switch at the bottom of the page</li>
+        <li>If you've started a request and switch kind - or leave the page - the site asks before clearing what you've typed</li>
+        <li>Files too big for the form can go in a cloud folder, with the link pasted into the notes instead</li>
+      </ul>
+    </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.8.0</h3>
       <ul class="changelog-pop-list">

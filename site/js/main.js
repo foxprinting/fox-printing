@@ -21,6 +21,10 @@
   /* Detail pages lock the page to one side via data-side on <html>: the theme
      and the tab title belong to that page's project, so neither is rewritten. */
   var lockedMode = document.documentElement.getAttribute("data-side");
+  /* The commissions page keeps its title across side switches via
+     data-keep-title: its dock picks a form category, not a portfolio side,
+     so "Fox Printing - Commissions" stays put while the theme still swaps. */
+  var keepTitle = document.documentElement.hasAttribute("data-keep-title");
 
   function applyMode(mode, persist) {
     if (lockedMode) {
@@ -38,7 +42,7 @@
     options.forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(btn.getAttribute("data-mode") === mode));
     });
-    if (!lockedMode) {
+    if (!lockedMode && !keepTitle) {
       document.title = mode === "practical"
         ? "Fox Printing - Practical"
         : "Fox Printing - Aesthetic";

@@ -21,13 +21,13 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.8.0">
+<link rel="stylesheet" href="css/style.css?v=0.9.0">
 <!-- boot.js is synchronous and in <head>: it puts the remembered side on <html>
      before first paint, so returning visitors never flash the wrong theme. The
      static data-mode above is the no-JS default (the Aesthetic side). -->
-<script src="js/boot.js?v=0.8.0"></script>
+<script src="js/boot.js?v=0.9.0"></script>
 <link rel="preload" as="image" href="assets/img/logo-500.png">
-<script src="js/main.js?v=0.8.0" defer></script>
+<script src="js/main.js?v=0.9.0" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -41,7 +41,7 @@
     <!-- The top bar carries only the brand and the commission CTA (owner
          direction); side switching lives entirely in the bottom dock. -->
     <nav class="site-nav" aria-label="Primary">
-      <a class="nav-cta" href="#commissions">Start a commission</a>
+      <a class="nav-cta" href="commissions.html">Start a commission</a>
     </nav>
   </div>
 </header>
@@ -55,8 +55,7 @@
       <h1>Fox Printing</h1>
       <p class="lede">A 3D printing portfolio. Two kinds of work live here: <strong>Aesthetic</strong> for the projects where the look is the point, and <strong>Practical</strong> for the ones that have to hold up in use. Individual pieces and small-business custom solutions start the same way: find the section you need, then send the details through the commissions page.</p>
       <div class="hero-actions">
-        <!-- PLACEHOLDER: replace href with the external commissions page URL (see README.md) -->
-        <a class="btn btn--primary" href="#commissions">Start a commission</a>
+        <a class="btn btn--primary" href="commissions.html">Start a commission</a>
       </div>
     </div>
   </section>
@@ -172,12 +171,10 @@
   <section class="cta" id="commissions" aria-labelledby="commissions-title">
     <div class="wrap cta-inner">
       <h2 id="commissions-title">Commissions</h2>
-      <p class="section-desc">Commissions are handled on a dedicated page outside this site, where project details and quotes are taken care of. You're in good hands - tell us what you need and we'll take it from there.</p>
-      <!-- PLACEHOLDER: replace href with the external commissions page URL (see README.md) -->
+      <p class="section-desc">Individual pieces and small-business solutions start the same way: tell us what you need on the commissions page - describe the project, set a budget, attach references - and we'll come back with a quote and next steps.</p>
       <p class="cta-actions">
-        <a class="btn btn--primary btn--large" href="#commissions">Open the commissions page</a>
+        <a class="btn btn--primary btn--large" href="commissions.html">Open the commissions page</a>
       </p>
-      <p class="placeholder">[PLACEHOLDER: the external commissions page URL is not known yet - set it on the two "Start a commission" / "Open the commissions page" links]</p>
     </div>
   </section>
 
@@ -185,7 +182,7 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.8.0</button></p>
+    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.9.0</button></p>
     <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
     <p class="footer-contact"><a href="mailto:business.foxprinting@gmail.com">business.foxprinting@gmail.com</a></p>
     <p class="footer-social">
@@ -213,6 +210,15 @@
       <h2 id="changelog-pop-title">Changelog</h2>
       <button type="button" class="changelog-pop-close" aria-label="Close changelog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
+    <section class="changelog-entry">
+      <h3 class="changelog-ver">v0.9.0</h3>
+      <ul class="changelog-pop-list">
+        <li>New commissions page: you can now send a commission request from the site itself - describe the project, set a budget, and attach reference images or an existing 3D model</li>
+        <li>Requests are split by kind: Aesthetic and Practical each have their own form, picked with the same switch at the bottom of the page</li>
+        <li>If you've started a request and switch kind - or leave the page - the site asks before clearing what you've typed</li>
+        <li>Files too big for the form can go in a cloud folder, with the link pasted into the notes instead</li>
+      </ul>
+    </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.8.0</h3>
       <ul class="changelog-pop-list">

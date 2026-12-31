@@ -1343,10 +1343,284 @@ html[data-mode="practical"] .hero::before {
   white-space: nowrap;
 }
 
+/* ============================================================
+   Commissions page - the request forms and the switch warning.
+   The two forms live in ordinary side showcases, so the dock,
+   the side-in fade and the theme swap all come for free; what
+   is new here is the field language (inputs wearing the same
+   tokens as the cards, file pickers that list what they hold),
+   the sent-state panel, and one glass dialog for the "this
+   clears what you've typed" warning - the changelog window's
+   recipe, smaller. Everything hangs off the same data-mode
+   attribute and the same motion tokens as the rest of the site.
+   ============================================================ */
+
+/* intro note under the lede: quieter than the first description */
+.intro-note { margin-top: .7rem; font-size: .93rem; }
+
+/* the form reads as one column, not the full 1080px wrap width */
+.wrap.commission-wrap { width: min(760px, 100% - 2.5rem); }
+
+.commission-form { display: grid; gap: 1.5rem; margin-top: 2rem; }
+/* fieldset reset (the budget group uses one for semantics) */
+.commission-form .field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.commission-form label,
+.commission-form legend,
+.commission-form .field-label {
+  display: block;
+  font-weight: 600;
+  font-size: .95rem;
+  color: var(--text);
+  margin-bottom: .45rem;
+  padding: 0;
+}
+.commission-form legend { margin-bottom: .55rem; }
+/* required marker: a small brand asterisk, peach on the Practical side */
+.req::after { content: " *"; color: var(--orange); font-weight: 700; }
+html[data-mode="practical"] .req::after { color: var(--peach); }
+.opt { font-weight: 400; color: var(--muted); font-size: .85rem; }
+
+/* --- text controls: one box language for input/textarea/file --- */
+.commission-form input[type="text"],
+.commission-form input[type="email"],
+.commission-form input[type="number"],
+.commission-form textarea,
+.commission-form input[type="file"] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem; /* >=16px: iOS must not zoom the page on focus */
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: .7rem .9rem;
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.commission-form textarea { resize: vertical; min-height: 7rem; line-height: 1.55; }
+.commission-form input:focus,
+.commission-form textarea:focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 132, 4, .22);
+}
+/* number spinners off (the arrow keys still work): the stock steppers
+   read as foreign parts on an otherwise borderless field */
+.commission-form input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.commission-form input[type="number"]::-webkit-inner-spin-button,
+.commission-form input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.hint {
+  margin: .4rem 0 0;
+  color: var(--muted);
+  font-size: .85rem;
+  line-height: 1.5;
+  max-width: 64ch;
+}
+
+/* --- budget: two dollar fields side by side, stacking on phones --- */
+.budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 560px) { .budget-grid { grid-template-columns: 1fr; } }
+.money-input { position: relative; }
+.money-input .cur {
+  position: absolute;
+  left: .9rem;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+  font-weight: 600;
+  pointer-events: none;
+}
+.money-input input { padding-left: 1.9rem; }
+
+/* --- file pickers: the native input stays (it works without JS and
+       carries the files), dressed in the site's box language; JS adds
+       the chip list and drag-and-drop on top --- */
+.commission-form input[type="file"] { padding: .55rem .9rem; cursor: pointer; }
+.commission-form input[type="file"]::file-selector-button {
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .45rem .9rem;
+  margin-right: .8rem;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.commission-form input[type="file"]::file-selector-button:hover {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+html[data-mode="practical"] .commission-form input[type="file"]::file-selector-button:hover {
+  color: var(--peach);
+  border-color: var(--peach);
+}
+/* drag-over state: commissions.js toggles .drag on the whole field */
+.field--files.drag input[type="file"] {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 132, 4, .22);
+}
+.file-list {
+  list-style: none;
+  margin: .6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  max-width: 100%;
+  padding: .3rem .4rem .3rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  font-size: .85rem;
+  animation: chip-in .25s var(--ease-spring);
+}
+@keyframes chip-in { from { opacity: 0; transform: scale(.9); } }
+.file-chip .fname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 24ch;
+}
+.file-chip .fsize { color: var(--muted); font-family: var(--mono); font-size: .76rem; }
+.file-remove {
+  width: 44px;
+  height: 44px;
+  margin: -8px -6px -8px 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+.file-remove:hover { color: var(--orange); background: var(--panel-2); }
+.file-remove:active { transform: scale(.92); }
+html[data-mode="practical"] .file-remove:hover { color: var(--peach); }
+@media (pointer: fine) { .file-remove { width: 26px; height: 26px; margin: 0 0 0 -.35rem; } }
+
+/* --- honeypot: display:none, not the visually-hidden clip: nothing about it
+       is meant to be reachable - humans, screen readers or bots that check --- */
+.honeypot { display: none; }
+
+/* --- form messages: status line + error line share one slot --- */
+.form-msg {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--muted);
+  border: 1px dashed var(--dash-border);
+  border-radius: 10px;
+  padding: .65rem .9rem;
+  background: var(--chip-bg);
+}
+.form-msg.err, .file-msg {
+  color: #b3402a;
+  border-color: rgba(179, 64, 42, .45);
+  font-weight: 600;
+}
+html[data-mode="practical"] .form-msg.err, html[data-mode="practical"] .file-msg { color: #ff9d8a; }
+.file-msg { margin: .5rem 0 0; font-size: .85rem; border-style: solid; }
+.file-msg[hidden], .form-msg[hidden] { display: none; }
+.form-actions { margin: .25rem 0 0; }
+.commission-form .btn[disabled] { opacity: .65; cursor: default; transform: none; }
+.commission-form .btn[disabled]:hover { transform: none; box-shadow: none; }
+
+/* --- sent state: replaces the forms after a successful submission --- */
+.form-done {
+  padding: clamp(3rem, 8vw, 5rem) 0;
+  border-top: 1px solid var(--line);
+  background: var(--cta-bg);
+  background-size: var(--cta-size);
+  text-align: center;
+}
+.form-done[hidden], .showcase[hidden] { display: none; }
+.done-check { color: var(--orange); }
+html[data-mode="practical"] .done-check { color: var(--peach); }
+.form-done h2 { margin: 1rem 0 0; font-size: clamp(1.5rem, 4vw, 2.2rem); }
+.done-msg { color: var(--muted); max-width: 52ch; margin: .8rem auto 0; line-height: 1.6; }
+.done-msg strong { color: var(--text); }
+.done-actions { margin: 1.75rem 0 0; display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+
+/* --- the switch/leave warning: one glass dialog, the changelog
+       window's recipe at conversation size --- */
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(20, 14, 8, .45);
+  animation: confirm-fade .18s var(--ease-out);
+}
+html[data-mode="aesthetic"] .confirm-backdrop { background: rgba(72, 52, 92, .30); }
+.confirm-backdrop[hidden] { display: none; }
+@keyframes confirm-fade { from { opacity: 0; } }
+.confirm-box {
+  width: min(440px, 100%);
+  border-radius: 20px;
+  padding: 1.35rem 1.5rem 1.3rem;
+  color: var(--text);
+  animation: pop-in .2s var(--ease-out);
+}
+html[data-mode="aesthetic"] .confirm-box {
+  background:
+    linear-gradient(135deg, rgba(255, 132, 4, .10), rgba(255, 45, 120, .08) 35%,
+      rgba(124, 58, 237, .10) 70%, rgba(6, 182, 212, .08)),
+    rgba(255, 251, 247, .82);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 20px 55px rgba(124, 58, 237, .20), 0 4px 14px rgba(0, 0, 0, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+html[data-mode="practical"] .confirm-box {
+  background:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px),
+    rgba(10, 10, 12, .86);
+  background-size: 22px 22px, 22px 22px, auto;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+.confirm-warn { color: var(--orange); display: block; }
+html[data-mode="practical"] .confirm-warn { color: var(--peach); }
+.confirm-box h2 { margin: .7rem 0 0; font-size: 1.18rem; letter-spacing: -.01em; }
+.confirm-box p { margin: .55rem 0 0; color: var(--muted); font-size: .93rem; line-height: 1.55; }
+.confirm-box p strong { color: var(--text); }
+.confirm-actions {
+  margin-top: 1.25rem;
+  display: flex;
+  gap: .7rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.confirm-actions .btn { font-size: .93rem; padding: .58rem 1.15rem; }
+/* the page must not scroll under an open dialog */
+body.modal-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .confirm-backdrop, .confirm-box, .file-chip { animation: none; }
+}
+
 /* Print: hand out the whole portfolio, chrome and motion stripped.
    Both sides print even when the on-screen switch hides one. */
 @media print {
   .site-header, .mode-dock, .skip-link { display: none !important; }
+  /* a printed form is an empty form: the page prints as an intro + contacts */
+  .commission-form, .form-done, .confirm-backdrop { display: none !important; }
   html[data-mode] .showcase { display: block !important; }
   body { padding-bottom: 0; background: #fff; color: #000; }
   .card { break-inside: avoid; }

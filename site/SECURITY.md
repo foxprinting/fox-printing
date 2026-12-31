@@ -37,7 +37,10 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 ## Input Validation & Data Protection
 
-- [N/A] Server-side validation, parameterized queries, output encoding, DOMPurify, CSRF tokens, upload controls, encryption at rest - the site has **no forms, no database, no uploads, no dynamic output**. Static HTML is output-encoded by definition. If a contact form or CMS is added: server-side validation + parameterized queries or a sanitizing backend, CSRF tokens on every state-changing request, MIME/extension whitelist + size limit + random filenames + storage outside the web root + malware scan, and data minimisation (collect only name/email/message).
+- [x] Server-side validation on the one dynamic surface - `POST /api/commission` (`worker/index.js`) re-checks every field the client sends: category allowlist, name/email/description lengths, email shape, the budget cross-check, image count/size/MIME, model extension/size, and a total-upload cap under the mail platform's limit. Nothing is stored server-side (the email is the record), so there are no queries to parameterise and nothing at rest to encrypt; the client-side checks in `site/js/commissions.js` are UX only and never trusted.
+- [x] Output encoding where it matters: the endpoint HTML-escapes every submitted value before it lands in the notification email (and the no-JS fallback page escapes too).
+- [x] CSRF posture: the endpoint takes no credentials and sets no cookies (the site has none), requires a same-origin POST (CSP `form-action 'self'`), and its only side effect is one email to the owner - a forged request is spam at worst, caught by the honeypot below.
+- [ ] If a CMS or stored-data feature is ever added: parameterized queries or a sanitising backend, CSRF tokens on every state-changing request, storage outside the web root, malware scan on uploads, and encryption at rest.
 - [x] **Data minimisation** - the site collects and stores nothing about visitors; no analytics, no cookies.
 
 ## Software & Dependencies
@@ -92,7 +95,9 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 ## Form & Spam Protection
 
-- [N/A] today - the site has **no form**; visitors are guided to the external commissions page. **If a contact/brief form is ever added**, all of this becomes mandatory: Cloudflare Turnstile (preferred) or reCAPTCHA plus a server-side honeypot field, rate limiting on the form endpoint, and upload restrictions (type/size/storage location) if the form accepts files.
+- [x] The commissions form (`site/commissions.html`) carries a server-side **honeypot** (`company`, display:none): a filled value is answered as a success and never mailed.
+- [x] Upload restrictions: reference images capped at 4 files / 5 MB each with an image MIME + extension allowlist; one model file, 10 MB, CAD/mesh extension allowlist; 15 MB total - all enforced again in the Worker, not just the browser.
+- [ ] Not yet: Cloudflare Turnstile or reCAPTCHA, and rate limiting on the endpoint. Both are cheap on Cloudflare (Turnstile is free; rate limiting via a Workers KV counter or a WAF rule) and are the first hardening step if spam appears. Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
 
 ## Third-Party & Script Management
 
