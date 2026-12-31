@@ -214,6 +214,33 @@ To preview before production: push a branch instead of `main`, open the
 preview URL Cloudflare assigns (shown on the branch's PR / in Deployments),
 review, then merge to `main`.
 
+## Backups — the local copy (checklist item D7)
+
+`backups/` is a gitignored subfolder of the project and holds the off-host
+copy: one dated zip of the whole project per working session,
+`fox-printing-local-backup-YYYY-MM-DD.zip`. It carries everything the repo and
+`Projects/` hold — site source, Worker, tools, tests, docs, the logo original
+and the raw project photos — and excludes generated/scratch trees (`dist/`,
+`node_modules/`, `sandbox_probe/`, `pwtest/`, `__pycache__/`, screenshot
+output, `_private_backup/`, older backups).
+
+The GitHub repo is the second copy and Cloudflare keeps every Worker version,
+so the 3-2-1 rhythm is: **repo + local zip + Cloudflare's retained versions**.
+
+Prove the copy before trusting it — the drill extracts the newest zip to a
+temp directory, serves its `site/`, and byte-compares every page against the
+working tree, then checks the essentials are present, the newest CSS fixes
+survived, and retired pages are gone:
+
+```bash
+python tests/restore_drill.py            # newest backups/*.zip
+python tests/restore_drill.py backups/fox-printing-local-backup-YYYY-MM-DD.zip
+```
+
+A drill that passes means the archive is restorable *and* current; one that
+fails on "backup predates it" means the zip is older than the fix it is meant
+to guard, so re-zip before relying on it.
+
 ## Custom domain — `foxprinting.xyz` (completed Dec 30, 2026 — kept for reference)
 
 **State (Dec 30, 2026): domain fully attached and verified.** Nameservers

@@ -73,8 +73,12 @@ Do not re-audit or rework any of this unless an item below changes it:
   complete SSL chain (leaf → GTS Root R4, verify code 0, SAN covers apex + www),
   homepage `og:image` resolves (200, `image/png`, 1000×1000), Cloudflare's free WAF
   managed ruleset on the zone.
-- No TODO/FIXME markers remain anywhere under `site/`. The 65 `[ADD: ...]` markers
-  that do remain are intentional content placeholders (section A), not debt.
+- No TODO/FIXME markers remain anywhere under `site/`. The 33 `[ADD: ...]` markers
+  that do remain are intentional content placeholders (section A), not debt —
+  down from 65 when the 04/05 slots were cut on 2026-12-31.
+- **Backups:** `backups/` (gitignored) holds a dated full-project zip; the newest
+  one passed `python tests/restore_drill.py`, which extracts it, serves its
+  `site/` and byte-compares every page against the working tree.
 
 ## A. Content — owner must supply (the long pole; nothing here may be invented)
 
@@ -83,23 +87,27 @@ Do not re-audit or rework any of this unless an item below changes it:
   every CTA points there; the external-URL placeholder is retired. The
   homepage commissions band itself was later removed (v0.10.0) - the hero
   CTA and the top-bar button carry the path to the form.
-- [ ] **A2 · Aesthetic 04 + 05.** Empty detail pages
-  `site/projects/aesthetic-04.html`, `site/projects/aesthetic-05.html`
-  (`[ADD: project name]`, photo, summary, spec chips). Per project the owner
-  must supply: photos (800×600 card, 1600×900 slides, 2400px zoom originals,
-  EXIF-stripped), name, 1–2 sentence summary, spec chips (material / print time /
-  weight). No source material exists in `Projects/` yet (only Aesthetic 01–03).
-  Follow the "Adding a project" section of `site/README.md` for the asset pipeline
-  and page template. The empty *cards* were trimmed from the homepage in v0.10.0
-  (three tiles per side); the stub pages wait for content.
-- [ ] **A3 · Practical 01–05.** Five placeholder cards on the homepage **and** five
-  empty pages `site/projects/practical-01..05.html`, zero images. Either the owner
-  supplies content, or the owner approves cutting the slot count (ship 3+3 and
-  delete the stubs). An all-placeholder half-site is the largest remaining polish
-  gap — resolve one way or the other before v1.0.0.
-- [ ] **A4 · Sitemap.** `site/sitemap.xml` lists 12 URLs, including all ten project
-  pages — the empty stubs among them. Trim it to match whatever survives A2/A3,
-  and add whatever new pages ship.
+- [x] **A2 · Aesthetic 04 + 05.** **Closed by owner decision (2026-12-31): the
+  Aesthetic side stays at three projects.** `aesthetic-04.html` and
+  `aesthetic-05.html` are deleted; Aesthetic 01–03 (the only side with real
+  content) stand as the shipped set. If projects are ever added, follow the
+  "Adding a project" section of `site/README.md`: photos at 800×600 card,
+  1600×900 slides and 2400px EXIF-stripped zoom originals, a name, a 1–2 sentence
+  summary and the three spec chips, then a new `site/projects/aesthetic-0N.html`
+  plus a card in `index.html` and a line in `sitemap.xml`.
+- [x] **A3 · Practical slots.** **Closed by owner decision (2026-12-31): cut.**
+  `practical-04.html` and `practical-05.html` are deleted, so both sides now run
+  three slots (3+3) and the repo no longer carries five-slot scaffolding.
+- [x] **A4 · Sitemap.** Trimmed to the eight URLs that exist: the homepage, the
+  commissions page and the six surviving project pages. Any page added later
+  needs its line here too.
+- [ ] **A5 · The three Practical placeholder cards.** The slot cut left the
+  Practical side with three cards that are still `[ADD: project photo]` /
+  `[ADD: project name]` dashed boxes, linking to the equally empty
+  `practical-01..03.html`. Owner call needed — ship them as-is until real content
+  lands, swap them for a single "more work coming soon" state, or take the three
+  cards (and pages) off the homepage so the Practical tab shows nothing until it
+  has something. This is the last content-shaped gap before v1.0.0.
 
 ## B. Code & product polish
 
@@ -115,12 +123,14 @@ Do not re-audit or rework any of this unless an item below changes it:
   managed ruleset. Before v1.0.0 decide whether to add a free Cloudflare rate-limit
   rule on that path (and/or a Turnstile widget — note `site/SECURITY.md`'s COEP/CSP
   line would need a `frame-src` exception for an embedded widget).
-- [ ] **B5 · End-to-end delivery test (needs the owner).** Submit a real test
-  request through the live form and confirm it arrives at
-  `business.foxprinting@gmail.com` with attachments intact, and that a reply from
-  that inbox reaches the requester. This is the only unproven link in the
-  commission pipeline and the site's single dynamic feature — treat it as a release
-  blocker.
+- [ ] **B5 · End-to-end delivery test — sent, awaiting the owner's inbox.**
+  A labelled test submission went through the live endpoint on 2026-12-31 and the
+  Worker answered `{"ok": true}`: name "TEST - safe to delete", one generated PNG
+  and one minimal STL attached (both attachment paths), and the requester address
+  set to `business.foxprinting+commission-test@gmail.com` so the Reply-To check
+  stays inside the owner's own mailbox. The endpoint side is proven; what remains
+  is the owner confirming the mail arrived with both attachments intact and that a
+  reply from that inbox reaches the requester. Release blocker until it does.
 
 ## C. Documentation hygiene
 
@@ -144,15 +154,28 @@ Do not re-audit or rework any of this unless an item below changes it:
 Every item here is an open `[ ] hosting task` in `site/SECURITY.md`; tick them off
 there as they are done.
 
-- [ ] **D1 ·** Uptime monitoring + alerts on https://foxprinting.xyz (Cloudflare or
-  any free external checker).
+- [ ] **D1 · Uptime monitoring + alerts** — *started 2026-12-31, owner input
+  needed.* Two free routes, both viable: **(a)** a cron trigger on the site's own
+  Worker that fetches the homepage and mails an alert through the Email Sending
+  binding that already works — no new account, alerts land in the owner's Gmail,
+  but a cron check is only as frequent as the schedule allows and Cloudflare notes
+  trigger changes take up to 15 minutes to propagate; **(b)** an external free
+  checker (UptimeRobot-class) with 1–5 minute checks — better cadence, but it
+  needs the owner's account and an alerts inbox. Waiting on the owner's pick
+  before touching live infrastructure.
 - [x] **D2 ·** SSL chain — verified complete 2026-12-30 (leaf + GTS intermediate,
   verify code 0). Optional remainder in `SECURITY.md`: an expiry alert; Cloudflare
   renews automatically.
 - [x] **D3 ·** WAF — Cloudflare's free Managed Ruleset deployed to the zone's
   `http_request_firewall_managed` entrypoint (ruleset `f1dab7ab`), 2026-12-30.
-- [ ] **D4 ·** Google Search Console: verify the domain, submit `sitemap.xml`,
-  enable malware/manual-action alerts. Do this *after* A4 trims the sitemap.
+- [ ] **D4 · Google Search Console** — *started 2026-12-31, owner step needed.*
+  The sitemap is trimmed (A4), so the property can be set up now. Owner signs in
+  to search.google.com/search-console with the contact Google account
+  (`business.foxprinting@gmail.com`), adds the domain property `foxprinting.xyz`,
+  and picks **DNS TXT** verification; the owner then hands over the TXT value and
+  the Cloudflare side (add the record, wait for propagation) is quick. Final
+  "Verify" click, the `sitemap.xml` submission and the email alerts are in the
+  owner's GSC dashboard.
 - [ ] **D5 ·** DNS: add a CAA record and enable DNSSEC (both verified absent on
   2026-12-30). **Updated 2026-12-31:** mail records are no longer N/A — Email
   Sending put `cf-bounce` MX/SPF/DKIM and `_dmarc` (`p=reject`) in the zone. Review
@@ -160,8 +183,15 @@ there as they are done.
   an over-tight record.
 - [ ] **D6 ·** Registrar: transfer lock on; 2FA on the registrar and DNS-provider
   accounts (FIDO2/WebAuthn preferred over SMS).
-- [ ] **D7 ·** Backups: document a 3-2-1 rhythm (GitHub repo + local zip + one
-  off-hosting copy) and perform one tested restore to a staging preview.
+- [x] **D7 ·** Backups — **done 2026-12-31.** Owner's call was a local copy on
+  this machine: `backups/fox-printing-local-backup-2026-12-31.zip` (68 entries,
+  29.7 MB — site source, Worker, tools, tests, docs, logo original and the raw
+  project photos; generated and scratch trees excluded). The rhythm is documented
+  in `PUBLISHING.md` → "Backups", and the restore is proven by
+  `python tests/restore_drill.py`, which extracts the newest zip, serves its
+  `site/` and byte-compares every page against the working tree — it passed on
+  the 2026-12-31 archive. Copies: GitHub repo + this zip + Cloudflare's retained
+  Worker versions.
 - [ ] **D8 ·** Decide on HSTS preload submission (hstspreload.org). One-way door;
   deliberately deferred — needs an explicit owner decision at release time.
 
@@ -190,6 +220,7 @@ there as they are done.
 | Version history | `CHANGELOG.md` (technical) + `CHANGELOG-SITE.md` (visitor copy) |
 | Security checklist | `site/SECURITY.md` (maps every spec line to files / hosting / N-A) |
 | Tests | `tests/smoke_test.py`, `tests/audit_full.py`, `tests/commission_form.py`, `tests/worker_unit.mjs`, `check_live.py` |
+| Backup + restore drill | `backups/*.zip` (gitignored), `tests/restore_drill.py`, runbook in `PUBLISHING.md` |
 | Commission endpoint | `worker/index.js` (routes: `POST /api/commission` only) |
 | Project source material | `Projects/Aesthetic 01..03/` (details .txt + raw photos) |
 | Build/stage tool | `tools/build_dist.py` → `dist/` |
