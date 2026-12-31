@@ -31,8 +31,10 @@ ServerSignature Off
   ExpiresByType image/png "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 year"
   ExpiresByType image/x-icon "access plus 1 year"
-  ExpiresByType text/css "access plus 1 month"
-  ExpiresByType application/javascript "access plus 1 month"
+  # css/js revalidate on every visit (mirrors _headers): a deploy must not
+  # sit in a visitor's cache for a month when it ships without a ?v= bump.
+  ExpiresByType text/css "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 0 seconds"
   ExpiresByType text/html "access plus 0 seconds"
 </IfModule>
 

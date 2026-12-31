@@ -214,11 +214,11 @@ claim - it would no longer be truthful as written.
 ```bash
 # 0. On a versioned batch: add the CHANGELOG.md entry first, then sync the
 #    footer stamp + changelog popover on every footered page from it. The tool
-#    also rewrites the ?v= version query on the css/js URLs on every page: the
-#    cache policy (_headers) keeps those assets for up to 30 days while HTML
-#    revalidates each visit, so an unversioned URL can pair new markup with
-#    stale CSS/JS (a boxed default-button stamp + dead popover). Never hand-
-#    edit a ?v= - it belongs to the CHANGELOG version.
+#    also rewrites the ?v= version query on the css/js URLs on every page:
+#    css/js revalidate on every visit (_headers: max-age=0, must-revalidate),
+#    and the ?v= query is a second belt against any intermediary caching new
+#    markup against stale CSS/JS (a boxed default-button stamp + dead popover).
+#    Never hand-edit a ?v= - it belongs to the CHANGELOG version.
 python tools/bump_version.py
 
 # 1. Stage + leak-check the deploy output locally

@@ -29,10 +29,10 @@ PAGES = ([ROOT / "site" / "index.html", ROOT / "site" / "commissions.html"]
 
 STAMP_RE = re.compile(r'<p class="footer-version">.*?</p>', re.S)
 # css/js are requested with a version query (?v=X.Y.Z) rewritten here on every
-# release: HTML revalidates on every visit while the cache policy (_headers)
-# keeps css/js for up to 30 days, so an unversioned URL can pair new markup
-# with stale assets. The optional group swallows a previous ?v=, keeping the
-# tool idempotent. Covers all three reference forms used in the pages
+# release: the cache policy (_headers) revalidates css/js on every visit, and
+# the query is a second belt against any intermediary pairing new markup with
+# stale assets. The optional group swallows a previous ?v=, keeping the tool
+# idempotent. Covers all three reference forms used in the pages
 # (css/style.css, /css/style.css, ../css/style.css and the js equivalents).
 ASSET_RE = re.compile(
     r'(href="(?:\.\./|/)?css/style\.css|src="(?:\.\./)?js/(?:boot|main|commissions)\.js)(?:\?v=[^"]*)?"')

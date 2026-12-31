@@ -27,13 +27,12 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000
 
-/css/*
-  ! Cache-Control
-  Cache-Control: public, max-age=2592000
-
-/js/*
-  ! Cache-Control
-  Cache-Control: public, max-age=2592000
+# No /css or /js overrides on purpose: they inherit max-age=0, must-revalidate
+# from /*, so a deploy lands on every visitor at their next navigation (the
+# conditional 304 at the edge is cheap). A 30-day max-age here once risked
+# pairing new markup with a cached stylesheet for a month whenever a silent
+# CSS patch shipped without a ?v= bump - revalidation removes that class
+# of bug; the ?v= query stays as a second belt.
 
 # --- Staging hostnames: host-scoped rules are impossible here --------------
 # _headers matches paths only, never hostnames, so the old pages.dev
