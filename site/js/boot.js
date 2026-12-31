@@ -79,19 +79,19 @@
           document.querySelectorAll(".detail .detail-meta li"), push);
         push(document.querySelector(".detail .detail-back"));
       } else if (document.querySelector(".commission-form")) {
-        /* Commissions page (owner direction, v0.10.0): the intro bar is
-           gone, so the cover skeletons the request form itself - the
-           visible side's heading, blurb, every field and the submit row -
-           instead of a page head that no longer exists. The hidden side is
-           display:none and never queried; only the side data-mode names
-           gets rectangles, so the cascade spans the whole visible page. */
+        /* Commissions page (owner direction, v0.10.1): the cover is three
+           blocks - the title, the subtitle, and the form's content box as
+           one rectangle (the per-field cascade is gone). Measuring the form
+           element itself gives its border-box: the 3px accent line and the
+           1px border are inside the rect's fill, so the cover matches the
+           panel edge-to-edge instead of leaving the line 1px off. The hidden
+           side is display:none and never queried; only the side data-mode
+           names gets rectangles. */
         var activeSec = document.querySelector(".showcase--" + mode);
         if (activeSec) {
           push(activeSec.querySelector(".section-head h2"));
           push(activeSec.querySelector(".section-desc"));
-          Array.prototype.forEach.call(
-            activeSec.querySelectorAll(".commission-form > .field, .commission-form > .form-actions"),
-            push);
+          push(activeSec.querySelector(".commission-form"));
         }
       } else if (/^#[A-Za-z][\w-]*$/.test(window.location.hash)) {
         /* Return trips from a project page carry the section hash: match the
@@ -137,10 +137,15 @@
           var r = el.getBoundingClientRect();
           var d = document.createElement("div");
           d.className = "pt-skel-block pt-skel-rect";
-          d.style.top = Math.round(r.top) + "px";
-          d.style.left = Math.round(r.left) + "px";
-          d.style.width = Math.round(r.width) + "px";
-          d.style.height = Math.round(r.height) + "px";
+          /* float precision, not Math.round: the form's 1px border and the
+             page's fractional layout land its box on subpixel coordinates,
+             and a rounded rect drifts up to 1px off the box it covers - the
+             visible symptom being the accent line not meeting the content
+             box edge */
+          d.style.top = r.top + "px";
+          d.style.left = r.left + "px";
+          d.style.width = r.width + "px";
+          d.style.height = r.height + "px";
           d.style.setProperty("--pt-t-skel-i", (lead + i * step).toFixed(2) + "s");
           wrap.appendChild(d);
         });

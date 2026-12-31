@@ -375,6 +375,11 @@ img { max-width: 100%; height: auto; display: block; }
 }
 /* the hero's second beat sits closer under the first (owner copy) */
 .lede + .lede { margin-top: .7rem; }
+/* The hero's copy reads as prose, so its lines sit flush left inside the
+   centered column (owner direction) - the logo, headline and button keep
+   the centered composition above and below it. Scoped to .hero: the 404 and
+   500 pages reuse .lede and stay centered. */
+.hero .lede { text-align: left; }
 
 .hero-actions {
   display: flex;
@@ -1595,6 +1600,12 @@ body.page-commissions .commission-form {
   padding: clamp(1.4rem, 4.5vw, 2.6rem);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  /* The accent line (::before) is a 3px strip across the top: its own corner
+     radius gets clamped to ~3px by CSS's radius-overlap scaling, so it cannot
+     trace the panel's 22px curve and its ends overhang the rounded corners.
+     Clipping the panel clips the line to the exact border-box curve instead -
+     no child of the form paints outside its padding box anyway. */
+  overflow: hidden;
   box-shadow: 0 22px 55px var(--shadow-color);
   background: linear-gradient(180deg, #fffdf9, #f8f2fb);
 }
@@ -1603,7 +1614,6 @@ body.page-commissions .commission-form::before {
   position: absolute;
   inset: 0 0 auto 0;
   height: 3px;
-  border-radius: var(--radius) var(--radius) 0 0;
   background: linear-gradient(90deg, #ff8404, #facc15, #22c55e, #06b6d4, #7c3aed, #ff2d78);
 }
 html[data-mode="practical"] body.page-commissions .commission-form {

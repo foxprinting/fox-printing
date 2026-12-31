@@ -6,6 +6,16 @@ every bullet worded for a first-time visitor - user-visible effects, no build
 jargon. CHANGELOG.md stays the technical record; this file is what the footer
 window shows. Entries newest first. Tags are optional here and never rendered.
 
+## v0.10.1
+
+- The homepage intro text now reads left-aligned like normal paragraphs
+  instead of centered
+- The colorful line along the top of the commission form now follows the
+  form's rounded corners instead of sticking out past them
+- The animation that plays while the commissions page opens now shows three
+  simple blocks - the title, the subtitle, and the form itself - lining up
+  exactly with where the real content lands
+
 ## v0.10.0
 
 - The commission form is slimmer: no intro wall of text, one budget box

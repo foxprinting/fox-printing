@@ -103,21 +103,10 @@ the social link (Instagram, `fox_printing.3mf`), the production domain
 records are all live; see `PUBLISHING.md`), and the external commissions URL -
 resolved by the owner as an on-site page instead of a link out (see below). The footer's old copyright line was
 replaced at the owner's direction by a version stamp in the owner's nomenclature
-`X.Y.Z` - `X` major overhauls only, `Y` visitor-visible changes, `Z` backend
-fixes; minor updates get no version and no entry. The site is not in its
-finalized state, so `X` is still 0 and `1.0.0` is reserved for the
-owner-declared feature-complete form. The current stamp `v0.8.0` counts:
-
-- `Y=9` visitor-visible milestones: the original build (the foundation counts
-  as the first); interactive polish + hero entrance; frosted texture + pastel
-  palette; transition-choreography rework; mobile & foldable scaling + footer
-  identity; Aesthetic 02/03 content + header/footer consistency; the
-  liquid-glass changelog popover; the full plain-language changelog window;
-  the on-site commissions page.
-  The full history lives in `CHANGELOG.md` at the repo root.
-- `Z=5` backend batches: Cloudflare Workers migration; custom-domain wiring +
-  staging retirement + runbook; repo hygiene + zoom-original recompression;
-  the device-adaptive changelog window; the stale-asset cache fix.
+`X.Y.Z` - `X` major overhauls only, `Y` big improvements, `Z` small ones.
+The site is not in its finalized state, so `X` is still 0 and `1.0.0` is
+reserved for the owner-declared feature-complete form. The full history and
+the reasoning behind each number live in `CHANGELOG.md` at the repo root.
 
 The stamp is a button that opens the popover; `tools/bump_version.py` rewrites
 stamp + popover on every footered page from CHANGELOG.md's newest entry, so

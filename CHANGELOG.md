@@ -3,18 +3,35 @@
 Fox Printing portfolio site. Version nomenclature (owner-set): `X.Y.Z` -
 `X` is major overhauls only, and `1.0.0` is reserved for the feature-
 complete, graphically flawless site, declared as such by the owner, so `X`
-stays 0 until then. `Y` counts visible changes visitors will see; `Z` counts
-backend updates and bug fixes visitors don't see but did improve. Minor
-visual updates and minor updates generally are excluded from both - they get
-no version and no entry. The digits are plain decimal counters, not
-positions: a backend batch adds to `Z` (0.8.9 -> 0.8.10), a visual batch
-adds to `Y` and resets `Z` (0.9.9 -> 0.10.0), and a batch of both adds each
-count in turn (0.10.0 + 3 visual + 4 fixes -> 0.13.4). Version numbers
-mark milestones, not deployments: a batch counts once, as the kind its
-headline change is, and secondary changes ride along without bumping.
-Entries newest
+stays 0 until then. `Y` counts big improvements; `Z` counts small ones.
+(Re-keyed by the owner on 2026-12-31 from the earlier visible/backend split;
+entries before that keep their numbers - no retroactive change.) The digits
+are plain decimal counters, not positions: a batch of small improvements
+adds to `Z` (0.10.1 -> 0.10.2), a batch with a big improvement adds to `Y`
+and resets `Z` (0.10.4 -> 0.11.0), and a batch of both adds each count in
+turn. Version numbers mark milestones, not deployments: a batch counts
+once, as the size its headline change is, and secondary changes ride along
+without bumping. Entries newest
 first; work predating the first commit (2026-12-27) is dated at week level.
 The footer stamp on every page always matches the newest entry.
+
+## v0.10.1 - 2026-12-31 [aesthetic]
+
+- The hero's copy reads as prose: the two lede paragraphs sit flush left
+  inside the centered column instead of center-aligned (scoped to `.hero` -
+  the 404/500 pages reuse `.lede` and stay centered)
+- The commission form's gradient accent line no longer overhangs the panel's
+  rounded corners: the 3px strip's own corner radius was clamped to ~3px by
+  CSS radius-overlap scaling, so it could not trace the panel's 22px curve;
+  the panel now clips its content (`overflow: hidden`), tucking the line
+  inside the border-box curve on both sides
+- The transition onto the commissions page now skeletons three blocks - the
+  title, the subtitle, and the form's content box as one rectangle - instead
+  of an outline per field
+- Skeleton rectangles are placed at float precision instead of rounded pixel
+  coordinates: the form's 1px border and the page's fractional layout land
+  its box on subpixel coordinates, and rounding drifted the rectangle up to
+  1px off the box it covered
 
 ## v0.10.0 - 2026-12-30 [aesthetic + backend]
 
