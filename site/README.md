@@ -103,27 +103,27 @@ the social link (Instagram, `fox_printing.3mf`), and the production domain
 (`foxprinting.xyz` - canonical/`og:url`/`og:image`, `sitemap.xml` and the DNS
 records are all live; see `PUBLISHING.md`). The footer's old copyright line was
 replaced at the owner's direction by a version stamp in the owner's nomenclature
-`X.Y.Z` - `X` major overhauls, `Y` aesthetic polishes, `Z` backend/stability
-updates. The site is not in its finalized state, so `X` is still 0 and `1.0.0`
-is reserved for the finished form. The current stamp `v0.7.5` counts:
+`X.Y.Z` - `X` major overhauls only, `Y` visitor-visible changes, `Z` backend
+fixes; minor updates get no version and no entry. The site is not in its
+finalized state, so `X` is still 0 and `1.0.0` is reserved for the
+owner-declared feature-complete form. The current stamp `v0.8.0` counts:
 
-- `Y=7` aesthetic-polish milestones: the original build (the foundation
-  counts as the first); interactive polish + hero entrance; frosted texture +
-  pastel palette; transition-choreography rework; mobile & foldable scaling +
-  top-bar trim + footer identity; Aesthetic 02/03 content + header/footer
-  consistency; the liquid-glass changelog popover + `v`-prefixed stamp. The
-  full history lives in `CHANGELOG.md` at the repo root.
-- `Z=5` backend/stability batches: Cloudflare Workers migration; custom-domain
-  wiring + staging retirement + runbook; analytics-off + CSP verification +
-  audit hardening; repo hygiene + zoom-original recompression; `tools/bump_version.py`
-  propagation + popover audit checks.
+- `Y=8` visitor-visible milestones: the original build (the foundation counts
+  as the first); interactive polish + hero entrance; frosted texture + pastel
+  palette; transition-choreography rework; mobile & foldable scaling + footer
+  identity; Aesthetic 02/03 content + header/footer consistency; the
+  liquid-glass changelog popover; the full plain-language changelog window.
+  The full history lives in `CHANGELOG.md` at the repo root.
+- `Z=5` backend batches: Cloudflare Workers migration; custom-domain wiring +
+  staging retirement + runbook; repo hygiene + zoom-original recompression;
+  the device-adaptive changelog window; the stale-asset cache fix.
 
 The stamp is a button that opens the popover; `tools/bump_version.py` rewrites
 stamp + popover on every footered page from CHANGELOG.md's newest entry, so
 the two never desync.
 
-Bump `Y` on aesthetic/content batches, `Z` on backend batches, `X` only for a
-major overhaul.
+Bump `Y` on visible batches, `Z` on backend batches, `X` only for a major
+overhaul; the digits are plain decimal counters (see `CHANGELOG.md`).
 
 ### Adding a project
 

@@ -17,7 +17,7 @@ This site is deliberately a pure static portfolio: no CMS, no database, no user 
 - [x] **HSTS** `max-age=63072000; includeSubDomains; preload` - sent by `.htaccess`; only submit to the preload list once HTTPS is live and stable.
 - [x] **No mixed content** - no absolute HTTP URLs anywhere in the source.
 - [ ] **Certificate auto-renewal + expiry monitoring** - [ ] hosting task: enable auto-renewal (Let's Encrypt/ACME) and an expiry alert (e.g. 30/14/7 days).
-- [ ] **Complete certificate chain** - [ ] hosting task: serve the full chain (leaf + intermediates); test with SSL Labs.
+- [x] **Complete certificate chain** - done 2026-12-30: verified served chain leaf (CN=foxprinting.xyz, Google Trust Services WE6) -> GTS Root R4, verify return code 0; SAN covers apex + www + *.www; 90-day cert, auto-renewed by Cloudflare.
 
 ## Security Headers
 
@@ -47,7 +47,7 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 ## Network & Infrastructure
 
-- [ ] **WAF (managed ruleset via CDN, e.g. Cloudflare)** - [ ] hosting task: put the domain behind a CDN WAF; free tier ruleset covers the common OWASP top 10.
+- [x] **WAF (managed ruleset via CDN, e.g. Cloudflare)** - done 2026-12-30: Cloudflare Managed **Free** Ruleset deployed to the zone's `http_request_firewall_managed` entrypoint (the full Managed Ruleset is not entitled on the free plan); entrypoint ruleset `f1dab7ab`, one `execute` rule, expression `true`.
 - [ ] **Server firewall: close unused ports** - [ ] hosting task.
 - [ ] **Isolated hosting account** - [ ] hosting task: this site gets its own account, separate from any other site you run.
 - [x] **SFTP/SSH only, no plain FTP** - deploy over SFTP/SSH; nothing here uses FTP.
@@ -85,8 +85,8 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 - [ ] **Auto-renewal with a valid payment method** - [ ] hosting task.
 - [ ] **2FA on registrar and DNS provider accounts** - [ ] hosting task: FIDO2/WebAuthn keys preferred.
 - [ ] **SPF, DKIM, DMARC (at minimum monitoring)** - [ ] hosting task: publish SPF + DKIM (from the email provider) and a DMARC record at `p=none` first, move to `p=quarantine/reject` once reports look clean.
-- [ ] **CAA records matching the CAs used** - [ ] hosting task (e.g. `issue "letsencrypt.org"` if using LE).
-- [ ] **DNSSEC if supported** - [ ] hosting task: enable at the DNS provider.
+- [x] **CAA records matching the CAs used** - done 2026-12-30: `issue "pki.goog"`, `issuewild "pki.goog"` (cert issuer is Google Trust Services; SAN includes a wildcard) + `iodef "mailto:business.foxprinting@gmail.com"`.
+- [x] **DNSSEC if supported** - done 2026-12-30: enabled at Cloudflare (zone signing live, status pending until the DS is published); OWNER still owes the registrar side: add DS `2371 13 2 225A8D2BB486DA73FEBEB22321565E7B8CCF1A0D6697671383128E6825313681` (key tag 2371, ECDSAP256SHA256).
 - [ ] **No dangling DNS records** - [ ] hosting task: audit at the provider; remove anything pointing at decommissioned services.
 - [ ] **Domain registered to you, not an agency/shared account** - [ ] hosting task.
 
