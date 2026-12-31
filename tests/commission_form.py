@@ -305,7 +305,11 @@ def main():
               and page.eval_on_selector('input[name="company"]',
                                         "el => !!el.closest('[aria-hidden=\"true\"]')"))
 
-        # --- C18b: the arrival cover skeletons the form itself ---
+        # --- C18b: the arrival cover boxes the form page (v0.10.1 design) ---
+        # The cover draws three blocks - title, blurb, and the form's content
+        # box as one rectangle - so the check is: exactly three rectangles,
+        # every form piece inside one of them, and one rectangle sitting on the
+        # form's own box (which is what covers the fields and the accent line).
         # boot.js only builds the cover when the fox-pt sessionStorage flag is
         # set (main.js leaves it behind on a page-transition exit), so plant it
         # and reload to replay the arrival.
@@ -313,18 +317,31 @@ def main():
         page.reload(wait_until="load")
         page.wait_for_selector(".pt-skel-rect", timeout=4000)
         cov = page.evaluate("""() => {
-            const rects = [...document.querySelectorAll('.pt-skel-rect')].map(r => r.getBoundingClientRect());
             const act = document.querySelector('.showcase--' + document.documentElement.getAttribute('data-mode'));
+            /* Rect boxes are read from the inline coords boot.js measured, not
+               from getBoundingClientRect(): the rectangles are mid scale(.98) ->
+               scale(1) outline animation when this runs, so their live boxes read
+               ~2% small and would never line up with the pieces they cover. */
+            const rects = [...document.querySelectorAll('.pt-skel-rect')].map(r => ({
+                top: parseFloat(r.style.top), left: parseFloat(r.style.left),
+                width: parseFloat(r.style.width), height: parseFloat(r.style.height)
+            }));
             const pieces = [act.querySelector('.section-head h2'), act.querySelector('.section-desc'),
                             ...act.querySelectorAll('.commission-form > .field, .commission-form > .form-actions')];
             const hits = pieces.filter(p => {
                 const b = p.getBoundingClientRect();
-                return rects.some(r => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+                return rects.some(r => r.left < b.right && r.left + r.width > b.left
+                                    && r.top < b.bottom && r.top + r.height > b.top);
             }).length;
-            return { rects: rects.length, pieces: pieces.length, hits: hits };
+            const form = act.querySelector('.commission-form').getBoundingClientRect();
+            const formBoxed = rects.some(r => Math.abs(r.top - form.top) < 1.5
+                                            && Math.abs(r.left - form.left) < 1.5
+                                            && Math.abs(r.height - form.height) < 1.5);
+            return { rects: rects.length, pieces: pieces.length, hits: hits, formBoxed: formBoxed };
         }""")
-        check("C18b the arrival cover drops a rectangle over every form piece",
-              cov["rects"] >= 8 and cov["hits"] == cov["pieces"], json.dumps(cov))
+        check("C18b the arrival cover boxes title, blurb and the form as one block",
+              cov["rects"] == 3 and cov["hits"] == cov["pieces"] and cov["formBoxed"],
+              json.dumps(cov))
         page.wait_for_timeout(2600)  # let the cover lift before the next check
         check("C18b the cover lifts and the form stays interactive",
               page.evaluate("!document.documentElement.classList.contains('pt-boot')")
