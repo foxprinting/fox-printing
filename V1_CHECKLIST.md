@@ -122,11 +122,18 @@ Do not re-audit or rework any of this unless an item below changes it:
   renders with no preview card. This waits on A2/A3 by design — a default card
   would mean inventing imagery — but it must not be forgotten when the projects
   land.
-- [ ] **B4 · Abuse controls on the public endpoint.** `POST /api/commission` is open
-  to the internet; today its only defences are the honeypot and the zone's WAF
-  managed ruleset. Before v1.0.0 decide whether to add a free Cloudflare rate-limit
-  rule on that path (and/or a Turnstile widget — note `site/SECURITY.md`'s COEP/CSP
-  line would need a `frame-src` exception for an embedded widget).
+- [x] **B4 · Abuse controls on the public endpoint — rate-limit rule live
+  2026-12-31.** One rule in the zone's `http_ratelimit` entry point (ruleset
+  `09838568`, ref `b4-abuse-post-throttle`): more than 100 POSTs per 10 minutes
+  from one IP to `/api/commission` — or any leaked-credential POST — gets a 429
+  with a plain-text apology. The free plan caps that phase at one rule and one
+  10-minute period, so it replaces Cloudflare's auto-generated "Leaked
+  credential check" (5/10s) with a superset that keeps that check and adds the
+  commission throttle; documented in `PUBLISHING.md` → "Rate limiting".
+  Verified live: a legitimate labelled submission still returns `{"ok": true}`
+  after the rule went in. Remaining (optional, owner's call): a Turnstile
+  widget — note `site/SECURITY.md`'s COEP/CSP line would need a `frame-src`
+  exception for an embedded widget.
 - [x] **B5 · End-to-end delivery test — passed 2026-12-31.** A labelled test
   submission went through the live endpoint (name "TEST - safe to delete", one
   generated PNG and one minimal STL attached so both attachment paths were
@@ -149,9 +156,12 @@ Do not re-audit or rework any of this unless an item below changes it:
   pending deploy"; updated 2026-12-31 to record that the binding shipped with
   v0.10.1 and that only the end-to-end test (B5) remains. Its test list now names
   all four suites.
-- [ ] **C5 ·** Keep `site/SECURITY.md`'s open `[ ] hosting task` lines in step with
+- [x] **C5 ·** Keep `site/SECURITY.md`'s open `[ ] hosting task` lines in step with
   section D — they track the same work in two places, and both must be ticked
-  together as items close.
+  together as items close. **Synced 2026-12-31:** SECURITY.md now carries the
+  live rate-limit rule (Form & Spam), the CAA/DNSSEC status, and pointers for
+  D1/D4; standing rule going forward — every D-item closure ticks its
+  SECURITY.md line in the same commit.
 
 ## D. Hosting / ops (free tier only — Cloudflare, registrar, DNS)
 
@@ -175,17 +185,34 @@ there as they are done.
   renews automatically.
 - [x] **D3 ·** WAF — Cloudflare's free Managed Ruleset deployed to the zone's
   `http_request_firewall_managed` entrypoint (ruleset `f1dab7ab`), 2026-12-30.
-- [ ] **D4 · Google Search Console** — *DNS side done 2026-12-31; the owner's two
-  clicks remain.* The verification TXT is live in the zone at the apex
+- [ ] **D4 · Google Search Console** — *DNS side done 2026-12-31; owner's clicks
+  remain.* The verification TXT is live in the zone at the apex
   (`google-site-verification=NvLL…`) and resolves publicly. The sitemap is
-  trimmed (A4), so the property can be set up now. Remaining, all in the owner's
-  GSC dashboard: click **Verify** on the domain property, submit `sitemap.xml`,
-  and switch on the malware/manual-action email alerts.
-- [ ] **D5 ·** DNS: add a CAA record and enable DNSSEC (both verified absent on
-  2026-12-30). **Updated 2026-12-31:** mail records are no longer N/A — Email
-  Sending put `cf-bounce` MX/SPF/DKIM and `_dmarc` (`p=reject`) in the zone. Review
-  the whole set together when adding CAA/DNSSEC so the mail path is not broken by
-  an over-tight record.
+  trimmed (A4), so the property can be set up now. The owner tried the new
+  GSC→Cloudflare **Authorize** flow and got **Unauthorized / Error 401**
+  (2026-12-31): that flow has Google's service write records into the Cloudflare
+  account via OAuth, and the 401 means that handshake failed (stale/expired
+  Google session, or the Cloudflare grant was refused) — nothing is wrong on
+  the Cloudflare side. It is also **unnecessary**: the TXT is already in the
+  zone, so the owner should **cancel** that dialog and use the plain TXT
+  method — GSC → domain property → **Verify** with "DNS TXT record" chosen;
+  Google reads the record already published and verifies. Then submit
+  `sitemap.xml` and switch on the malware/manual-action email alerts.
+- [ ] **D5 ·** DNS: CAA + DNSSEC — **Cloudflare side done, one owner step left**
+  (checked live 2026-12-31). CAA is in the zone and resolving publicly
+  (`issue`/`issuewild "pki.goog"` + `iodef` mailto) — the cert issuer is Google
+  Trust Services, and a DNS-only query to both Cloudflare nameservers confirms
+  it. DNSSEC is enabled at Cloudflare (zone signing live, `DNSKEY` serving) but
+  still **pending**: the DS record is not yet at the registrar, so resolvers do
+  not validate the zone — resolution is unaffected either way. **Owner:** at
+  Porkbun → Domain Management → `foxprinting.xyz` → Details → edit **Registry
+  DNSSEC** → add the DS record (Key tag `2371`, Algorithm `13` — ECDSA Curve
+  P-256 with SHA-256, Digest type `2`, Digest
+  `225A8D2BB486DA73FEBEB22321565E7B8CCF1A0D6697671383128E6825313681`), leaving
+  keyData empty. Cloudflare flips to **active** on its own within ~24h once the
+  parent publishes it. Mail path reviewed and unaffected: `cf-bounce` MX/SPF/
+  DKIM and `_dmarc` (`p=reject`) are DNS-only records, which CAA does not
+  govern, and DNSSEC signs (not hides) them.
 - [ ] **D6 ·** Registrar: transfer lock on; 2FA on the registrar and DNS-provider
   accounts (FIDO2/WebAuthn preferred over SMS).
 - [x] **D7 ·** Backups — **done 2026-12-31.** Owner's call was a local copy on

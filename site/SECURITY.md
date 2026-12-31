@@ -74,11 +74,11 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 ## Monitoring & Alerting
 
-- [ ] **Uptime monitoring with alerts** - [ ] hosting task: uptime checker on the domain + HTTP 200 check, alert to email/push.
+- [ ] **Uptime monitoring with alerts** - built 2026-12-31 (checklist D1): a cron on the site's own Worker checks the homepage every 10 minutes and mails the owner on transitions. Goes live with the next deploy; tick this line once that deploy is confirmed.
 - [ ] **Security alerts: file changes, new accounts, login spikes** - [ ] hosting task: file-integrity monitoring on the served folder; hosting auth logs if any panel exists.
 - [ ] **Log retention 90+ days, off-server** - [ ] hosting task: ship access/auth/error logs off the web server, keep 90 days.
 - [ ] **Periodic log review** - [ ] hosting task: monthly look for 404 spikes, brute-force bursts, odd geo traffic.
-- [ ] **Google Search Console** - [ ] hosting task: verify the domain once live; enable malware/manual-action alerts.
+- [ ] **Google Search Console** - [ ] hosting task: the verification TXT is live in the zone (checklist D4); owner verifies the domain property in GSC and enables malware/manual-action alerts.
 - [ ] **Malware / file-integrity scanning on a schedule** - [ ] hosting task.
 - [ ] **Dependency vulnerability alerts** - [N/A] no dependencies today; enable Dependabot/GitHub security alerts the moment one is added.
 
@@ -97,7 +97,8 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 - [x] The commissions form (`site/commissions.html`) carries a server-side **honeypot** (`company`, display:none): a filled value is answered as a success and never mailed.
 - [x] Upload restrictions: reference images capped at 4 files / 5 MB each with an image MIME + extension allowlist; one model file, 10 MB, CAD/mesh extension allowlist; 15 MB total - all enforced again in the Worker, not just the browser.
-- [ ] Not yet: Cloudflare Turnstile or reCAPTCHA, and rate limiting on the endpoint. Both are cheap on Cloudflare (Turnstile is free; rate limiting via a Workers KV counter or a WAF rule) and are the first hardening step if spam appears. Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
+- [x] **Rate limiting on the endpoint** - live 2026-12-31 (checklist B4): a Cloudflare rate-limit rule answers more than 100 POSTs per 10 minutes from one IP to `/api/commission` with a 429; the same rule keeps Cloudflare's leaked-credential check. Documented in `PUBLISHING.md` → "Rate limiting".
+- [ ] Not yet: Cloudflare Turnstile or reCAPTCHA (owner's call; an embedded widget would need a CSP `frame-src` exception — see the COEP/COEP line above). Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
 
 ## Third-Party & Script Management
 

@@ -130,6 +130,32 @@ assets-only. The from-address (`commissions@foxprinting.xyz`) needs no
 inbox of its own — replies flow to the owner's Gmail via `Reply-To`, and
 bounces to Cloudflare's `cf-bounce` return path.
 
+## Rate limiting — one rule on the abuse phases (checklist item B4)
+
+The commission endpoint is public, so the zone carries one rate-limit rule in
+the `http_ratelimit` phase entry point (ruleset `09838568`, rule ref
+`b4-abuse-post-throttle`, created 2026-12-31):
+
+- **What it does** — more than **100 POSTs per 10 minutes from one IP** to
+  `/api/commission`, or any POST Cloudflare's credential-check flags as
+  carrying leaked passwords, is answered with a plain-text **429**. The
+  matching expression is
+  `(cf.waf.credential_check.password_leaked or (http.request.method eq "POST"
+  and http.request.uri.path eq "/api/commission"))`.
+- **Why one rule** — the free plan caps this phase at **one rule**, a
+  **10-second period** and a **10-second mitigation timeout** (the API rejects
+  anything else with "not entitled"). The rule therefore replaces
+  Cloudflare's auto-generated "Leaked credential check" (5 per 10s) with a
+  superset: the credential check is kept, and the commission path gets the
+  throttle. A real visitor fills out the form far below 100 submissions per
+  10 minutes, so legitimate traffic never trips it.
+- **Where it lives** — Cloudflare dashboard → zone `foxprinting.xyz` →
+  **Security → WAF → Rate limiting rules**. It is zone config, not repo code:
+  pushing does not touch it, and `wrangler.jsonc` stays clean. To tune or
+  remove it, edit or delete the rule there (or via the Rulesets API).
+- **Verified 2026-12-31** — a legitimate labelled submission through the live
+  endpoint still returned `{"ok": true}` after the rule went in.
+
 ## What gets published — and what never does
 
 The build stages `site/` → `dist/` and **excludes** `.htaccess`,
