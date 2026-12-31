@@ -319,7 +319,10 @@ def transition(browser):
     page.goto(f"{BASE}/index.html", wait_until="load"); page.wait_for_timeout(1200)
     page.click('.ms-opt[data-mode="practical"]'); page.wait_for_timeout(500)
     t0 = time.time()
-    page.locator('.showcase--practical .card-link').first.click()
+    # the Practical placeholders are "Coming Soon" tiles whose link text is
+    # visually hidden, so the click targets the tile itself - the stretched
+    # .card-link overlay still makes the whole card the click target
+    page.locator('.showcase--practical .card').first.click()
     # probe mid-show: the exit is gridlines-only now (~1.1s total), so a later
     # probe would land on the next page instead
     page.wait_for_timeout(500)
