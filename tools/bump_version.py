@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Propagate the newest CHANGELOG.md entry to every footered page.
+"""Propagate the changelog to every footered page.
 
-CHANGELOG.md is the single source of truth for version + "what changed".
-After adding a new entry at the top of that file, run this tool and it
-rewrites, in site/index.html and every site/projects/*.html:
+CHANGELOG.md is the single source of truth for the version; the
+visitor-facing bullets come from CHANGELOG-SITE.md (same version list -
+the tool refuses to run if the two drift). After adding a new entry at
+the top of CHANGELOG.md, run this tool and it rewrites, on every page:
 
+  - the css/js asset URLs  ->  ?v=X.Y.Z cache-buster (all HTML, 404/500 too)
   - the footer version stamp  ->  <button class="version-toggle">vX.Y.Z</button>
-  - the popover fragment between the changelog-pop markers, built from the
-    newest entry's title, date, tag and bullet list
+    (footered pages only)
+  - the popover fragment between the changelog-pop markers - the whole
+    plain-language history, one section per version
+
+Entry headers may carry an optional date and tag: `## vX.Y.Z - date [tag]`
+or the owner's cleaner `## vX.Y.Z [Tag]`. Dates live in the git history.
 
 Idempotent: safe to re-run; old fragments are replaced, not duplicated.
-Pages without a footer (404/500) are untouched.
+Pages without a footer (404/500) keep the asset bump but no stamp.
 """
 import html
 import pathlib
@@ -31,8 +37,11 @@ STAMP_RE = re.compile(r'<p class="footer-version">.*?</p>', re.S)
 ASSET_RE = re.compile(
     r'(href="(?:\.\./|/)?css/style\.css|src="(?:\.\./)?js/(?:boot|main|commissions)\.js)(?:\?v=[^"]*)?"')
 ALL_HTML = sorted((ROOT / "site").rglob("*.html"))
+# The date is optional (owner's 2026-12-31 cleanup dropped it; the git
+# history keeps the dates); the tag is optional and its case is preserved.
 ENTRY_RE = re.compile(
-    r"^## (v\d+\.\d+\.\d+) - (.+?) \[([^\]]+)\]\n(.*?)(?=^## |\Z)", re.S | re.M)
+    r"^## (v\d+\.\d+\.\d+)(?: - (.+?))?(?: \[([^\]]+)\])?\n(.*?)(?=^## |\Z)",
+    re.S | re.M)
 # the site copy keeps the same version headers but may drop the [tag]; the
 # bump tool propagates this file's bullets (plain language) and never renders
 # tags. SYNC: its version list must equal CHANGELOG.md's, checked below.
@@ -49,8 +58,12 @@ def latest_entry():
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     m = ENTRY_RE.search(text)
     if not m:
-        sys.exit("bump_version: no '## vX.Y.Z - date [tag]' entry found in CHANGELOG.md")
-    ver, date, tag, body = m.group(1), m.group(2).strip(), m.group(3).strip(), m.group(4)
+        sys.exit("bump_version: no '## vX.Y.Z' entry found in CHANGELOG.md "
+                 "(optional ' - date [tag]' suffix accepted)")
+    ver = m.group(1)
+    date = (m.group(2) or "").strip()
+    tag = (m.group(3) or "").strip()
+    body = m.group(4)
     items, cur = [], None
     for line in body.splitlines():
         if line.startswith("- "):
