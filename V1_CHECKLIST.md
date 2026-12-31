@@ -18,8 +18,8 @@
    `CHANGELOG.md`): `X.Y.Z` where `X` = major overhauls, `Y` = **big** improvements,
    `Z` = **small** ones. `X` stays 0 until the owner declares 1.0.0. The digits are
    plain decimal counters, not positions: a small-only batch adds to `Z`
-   (0.10.1 -> 0.10.2), a batch with a big improvement adds to `Y` and resets `Z`
-   (0.10.4 -> 0.11.0), and a mixed batch adds each count in turn. A batch counts
+   (0.7.3 -> 0.7.4), a batch with a big improvement adds to `Y` and resets `Z`
+   (0.7.6 -> 0.8.0), and a mixed batch adds each count in turn. A batch counts
    once, as the size its headline change is; secondary changes ride along without
    bumping. No retroactive renumbering of earlier entries.
 4. **Side labels** are **Aesthetic** and **Practical** (the specs' "Colorful"/
@@ -59,8 +59,8 @@ Do not re-audit or rework any of this unless an item below changes it:
   subdomain reads DNS status **ready** (MX + SPF + DKIM + `_dmarc` `p=reject`,
   re-checked through the API on 2026-12-31), `business.foxprinting@gmail.com` is a
   verified destination, and a REST-relay test delivered on 2026-12-30. The
-  `send_email` binding attached with the v0.10.1 deploy; only a live end-to-end
-  send is untested (**B5**).
+  `send_email` binding attached with the v0.7.2 deploy (then numbered 0.10.1);
+  the live end-to-end send is proven (**B5**, passed 2026-12-31).
 - Security headers live and correct (HSTS, CSP, nosniff, X-Frame-Options,
   Referrer-Policy, Permissions-Policy, COOP/COEP); zero third-party requests; all
   published JPGs EXIF-stripped.
@@ -69,7 +69,7 @@ Do not re-audit or rework any of this unless an item below changes it:
   motion; page-transition theater (the commissions arrival cover boxes the title,
   the blurb and the form's content box as three blocks); carousel + lightbox;
   changelog popover; versioned asset URLs; `tools/bump_version.py` keeps the stamp
-  and popover in sync across all **12** footered pages.
+  and popover in sync across all **10** footered pages.
 - Hosting verifications closed on 2026-12-30: multi-size favicon (16/32/48),
   complete SSL chain (leaf → GTS Root R4, verify code 0, SAN covers apex + www),
   homepage `og:image` resolves (200, `image/png`, 1000×1000), Cloudflare's free WAF
@@ -84,9 +84,9 @@ Do not re-audit or rework any of this unless an item below changes it:
 ## A. Content — owner must supply (the long pole; nothing here may be invented)
 
 - [x] **A1 · External commissions URL.** Resolved by the owner's decision to
-  go on-site instead: `site/commissions.html` is a real page (v0.9.0) and
+  go on-site instead: `site/commissions.html` is a real page (v0.7.0) and
   every CTA points there; the external-URL placeholder is retired. The
-  homepage commissions band itself was later removed (v0.10.0) - the hero
+  homepage commissions band itself was later removed (v0.7.1) - the hero
   CTA and the top-bar button carry the path to the form.
 - [x] **A2 · Aesthetic 04 + 05.** **Closed by owner decision (2026-12-31): the
   Aesthetic side stays at three projects.** `aesthetic-04.html` and
@@ -117,11 +117,11 @@ Do not re-audit or rework any of this unless an item below changes it:
 
 - [x] **B1 ·** Favicon rebuilt as a true multi-size ICO (16/32/48) — 2026-12-30.
 - [x] **B2 ·** Homepage `og:image` verified resolving to a real 1000×1000 PNG.
-- [ ] **B3 · Project pages carry no social tags.** All ten `site/projects/*.html`
+- [ ] **B3 · Project pages carry no social tags.** All six `site/projects/*.html`
   have zero `og:`/`twitter:` tags (the homepage has five), so a shared project link
-  renders with no preview card. This waits on A2/A3 by design — a default card
-  would mean inventing imagery — but it must not be forgotten when the projects
-  land.
+  renders with no preview card. This waits on the Practical intake by design — a
+  default card would mean inventing imagery — but it must not be forgotten when
+  the projects land.
 - [x] **B4 · Abuse controls on the public endpoint — rate-limit rule live
   2026-12-31.** One rule in the zone's `http_ratelimit` entry point (ruleset
   `09838568`, ref `b4-abuse-post-throttle`): more than 30 POSTs per 10 seconds
@@ -147,16 +147,15 @@ Do not re-audit or rework any of this unless an item below changes it:
 ## C. Documentation hygiene
 
 - [x] **C1 ·** `site/README.md` stamp/tally — refreshed, then simplified on
-  2026-12-31: the stale `v0.8.0` Y/Z tally is gone (it duplicated `CHANGELOG.md`
-  and had drifted two versions behind) in favour of the nomenclature sentence and
+  2026-12-31: the stale Y/Z tally is gone (it duplicated `CHANGELOG.md`
+  and had drifted) in favour of the nomenclature sentence and
   a pointer to the changelog.
 - [x] **C2 ·** Root `README.md` audit count — 57, correct.
 - [x] **C3 ·** `Website Specs.txt` → "Content & placeholders" — contact email,
   social link and production domain moved out of the open list (filled since).
 - [x] **C4 ·** `PUBLISHING.md` — its Email Sending section still read "wired,
   pending deploy"; updated 2026-12-31 to record that the binding shipped with
-  v0.10.1 and that only the end-to-end test (B5) remains. Its test list now names
-  all four suites.
+  v0.7.2 (then numbered 0.10.1) and that the end-to-end test (B5) passed.
 - [x] **C5 ·** Keep `site/SECURITY.md`'s open `[ ] hosting task` lines in step with
   section D — they track the same work in two places, and both must be ticked
   together as items close. **Synced 2026-12-31:** SECURITY.md now carries the
@@ -169,18 +168,18 @@ Do not re-audit or rework any of this unless an item below changes it:
 Every item here is an open `[ ] hosting task` in `site/SECURITY.md`; tick them off
 there as they are done.
 
-- [ ] **D1 · Uptime monitoring + alerts** — *built 2026-12-31 on the owner's pick
-  (option A); goes live with the next deploy.* The site's Worker now carries a
-  `scheduled` handler on a `*/10 * * * *` cron: it fetches `UPTIME_URL` with a 15s
-  timeout, bypassing the edge cache, and treats a 200 missing the "Fox Printing"
-  marker as down. Alerts ride the Email Sending binding that already works — one
+- [x] **D1 · Uptime monitoring + alerts — live 2026-12-31.** The site's Worker
+  carries a `scheduled` handler on a `*/10 * * * *` cron: it fetches `UPTIME_URL`
+  with a 15s timeout, bypassing the edge cache, and treats a 200 missing the
+  "Fox Printing" marker as down. Alerts ride the Email Sending binding — one
   mail when it goes down, one when it recovers (naming the outage length), a nudge
-  only after six hours down, silence otherwise. State is one key in a new KV
+  only after six hours down, silence otherwise. State is one key in a KV
   namespace (`fox-printing-uptime`, bound as `UPTIME_KV`) so transitions are told
-  rather than every tick; without the binding it degrades to alerting on every
-  failure. Covered by 14 new unit checks (worker suite is now 44), documented in
-  `PUBLISHING.md` → "Uptime monitoring". Remaining: the push that attaches the
-  cron trigger, then one look at the Cron logs to confirm the first tick.
+  rather than every tick. Covered by 14 unit checks (worker suite is 44),
+  documented in `PUBLISHING.md` → "Uptime monitoring". Deployed and verified in
+  the live Worker script on 2026-12-31; the cron trigger is attached via
+  `wrangler.jsonc`. Optional remainder: one look at the Cron logs to confirm the
+  first tick.
 - [x] **D2 ·** SSL chain — verified complete 2026-12-30 (leaf + GTS intermediate,
   verify code 0). Optional remainder in `SECURITY.md`: an expiry alert; Cloudflare
   renews automatically.
@@ -257,8 +256,8 @@ there as they are done.
    plain-language entry to `CHANGELOG-SITE.md` (same version headers in both; the
    bump tool refuses to run if the two files' version lists drift).
 3. [ ] Run `python tools/bump_version.py` — propagates the footer stamp, the
-   changelog window and the `?v=` asset URLs to all 12 footered pages (index +
-   commissions + the ten project pages).
+   changelog window and the `?v=` asset URLs to all 8 footered pages (index +
+   commissions + the six project pages).
 4. [ ] Re-run all four suites and `python tools/build_dist.py` (stage + leak-check);
    every one must pass.
 5. [ ] Commit and push to `main` (the Workers build deploys production), verify live
