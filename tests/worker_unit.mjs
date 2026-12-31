@@ -99,7 +99,7 @@ async function run() {
     ["non-image reference", goodFields(), { references: new File(["x"], "notes.txt", { type: "text/plain" }) }],
     ["oversize image", goodFields(), { references: new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.png", { type: "image/png" }) }],
     ["wrong model extension", goodFields(), { model: new File(["x"], "part.blend", { type: "application/octet-stream" }) }],
-    ["oversize model", goodFields(), { model: new File([new Uint8Array(30 * 1024 * 1024 + 1)], "big.stl") }],
+    ["oversize model", goodFields(), { model: new File([new Uint8Array(18 * 1024 * 1024 + 1)], "big.stl") }],
   ];
   // five-images case needs five distinct file parts
   const fd5 = formData(goodFields());

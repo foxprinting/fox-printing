@@ -72,7 +72,7 @@ the standard library, so no package installs are needed.
   signature ban). `check_live.py` does this for you; real browsers and
   verified search crawlers are unaffected.
 
-## Commission endpoint & Email Sending — live since v0.10.1
+## Commission endpoint & Email Sending — live since v0.7.2
 
 Since the commissions page landed, a push deploys **script + assets**: the
 repo's only Worker script (`worker/index.js`) handles `POST /api/commission`
@@ -98,7 +98,8 @@ against the live account):
    recipient mode. A test message sent through the REST relay queued to the
    inbox without a bounce, so the pipeline itself is proven.
 
-**The deploy landed 2026-12-31** with v0.10.1 (commit `849731f`): that push
+**The deploy landed 2026-12-31** with v0.7.2 (commit `849731f`, then numbered
+0.10.1 before the changelog re-key): that push
 is what attached the `send_email` binding, and the endpoint answers live
 requests again (a validation-failing POST returns its 400 as designed).
 

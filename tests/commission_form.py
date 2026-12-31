@@ -305,7 +305,7 @@ def main():
               and page.eval_on_selector('input[name="company"]',
                                         "el => !!el.closest('[aria-hidden=\"true\"]')"))
 
-        # --- C18b: the arrival cover boxes the form page (v0.10.1 design) ---
+        # --- C18b: the arrival cover boxes the form page (v0.7.2 design) ---
         # The cover draws three blocks - title, blurb, and the form's content
         # box as one rectangle - so the check is: exactly three rectangles,
         # every form piece inside one of them, and one rectangle sitting on the

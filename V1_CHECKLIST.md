@@ -186,18 +186,18 @@ there as they are done.
   renews automatically.
 - [x] **D3 ·** WAF — Cloudflare's free Managed Ruleset deployed to the zone's
   `http_request_firewall_managed` entrypoint (ruleset `f1dab7ab`), 2026-12-30.
-- [ ] **D4 · Google Search Console** — *DNS side done 2026-12-31; owner's clicks
-  remain.* The verification TXT is live in the zone at the apex
-  (`google-site-verification=NvLL…`) and resolves publicly. The sitemap is
-  trimmed (A4), so the property can be set up now. The owner tried the new
-  GSC→Cloudflare **Authorize** flow and got **Unauthorized / Error 401**
-  (2026-12-31): that flow has Google's service write records into the Cloudflare
-  account via OAuth, and the 401 means that handshake failed (stale/expired
-  Google session, or the Cloudflare grant was refused) — nothing is wrong on
-  the Cloudflare side. It is also **unnecessary**: the TXT is already in the
-  zone, so the owner should **cancel** that dialog and use the plain TXT
-  method — GSC → domain property → **Verify** with "DNS TXT record" chosen;
-  Google reads the record already published and verifies. Then submit
+- [ ] **D4 · Google Search Console** — *DNS side done; verification retried,
+  final confirmation is in the GSC UI.* The verification TXT is live in the
+  zone at the apex (`google-site-verification=NvLL…`) and re-confirmed
+  resolvable from Google (8.8.8.8), Cloudflare (1.1.1.1) and Comcast resolvers
+  on 2026-12-31 08:40 UTC. The owner's first attempt used the GSC→Cloudflare
+  **Authorize** flow and got **Unauthorized / Error 401** (stale Google session
+  or refused Cloudflare grant — nothing wrong on the Cloudflare side, and the
+  flow is unnecessary since the TXT was already published). **Update:** owner
+  retried with the generic DNS-provider (manual TXT) option and saw no errors.
+  Everything Google needs is verifiably in place; what's left is owner-side:
+  confirm the property shows **Verified** in GSC (if it still says pending,
+  click Verify once more — Google reads the live TXT), then submit
   `sitemap.xml` and switch on the malware/manual-action email alerts.
 - [ ] **D5 ·** DNS: CAA + DNSSEC — **Cloudflare side done, one owner step left**
   (checked live 2026-12-31). CAA is in the zone and resolving publicly
@@ -211,8 +211,9 @@ there as they are done.
   behavior and deliberately invisible in the dashboard. Do not "clean them up."
   They are not zone records and cannot be removed from the zone anyway.
   DNSSEC is enabled at Cloudflare (zone signing live, `DNSKEY` serving) but
-  still **pending**: the DS record is not yet at the registrar, so resolvers do
-  not validate the zone — resolution is unaffected either way. **Owner:** at
+  still **pending at the registry**: the DS record is not yet published by the
+  .xyz registry, so resolvers do not validate the zone — resolution is
+  unaffected either way. **Owner:** at
   Porkbun → Domain Management → `foxprinting.xyz` → Details → edit **Registry
   DNSSEC** → add the DS record (Key tag `2371`, Algorithm `13` — ECDSA Curve
   P-256 with SHA-256, Digest type `2`, Digest
@@ -221,6 +222,19 @@ there as they are done.
   parent publishes it. Mail path reviewed and unaffected: `cf-bounce` MX/SPF/
   DKIM and `_dmarc` (`p=reject`) are DNS-only records, which CAA does not
   govern, and DNSSEC signs (not hides) them.
+  **Update 2026-12-31 08:40 UTC:** owner added the Registry DNSSEC data at
+  Porkbun. Checked the registry directly — all four .xyz authoritative
+  nameservers (generationxyz/x/y/z.nic.xyz, CentralNic) still answer with an
+  authoritative *no DS record* (SOA negative), so the DS has not propagated
+  there yet; registry sync can take a while, and after it lands, resolver
+  negative caching adds up to ~1h (SOA minimum 3600). Cloudflare's side is
+  independently re-verified: recomputing the DS from the served KSK (flags
+  257) with dnspython yields exactly keytag `2371` / digest `225A8D…3681`, so
+  the values above are correct as given. **Next:** re-check the registry in a
+  few hours (query DS for foxprinting.xyz at any .xyz NS); if still absent by
+  tomorrow, confirm in Porkbun that the DS is actually listed under Registry
+  DNSSEC and re-enter it exactly as above (digest with no spaces). Cloudflare
+  flips to **active** by itself once the parent publishes it.
 - [ ] **D6 ·** Registrar: transfer lock on; 2FA on the registrar and DNS-provider
   accounts (FIDO2/WebAuthn preferred over SMS).
 - [x] **D7 ·** Backups — **done 2026-12-31.** Owner's call was a local copy on

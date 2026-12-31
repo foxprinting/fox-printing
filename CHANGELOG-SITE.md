@@ -5,115 +5,79 @@ bump tool refuses to propagate if the two files' version lists drift), but
 every bullet worded for a first-time visitor - user-visible effects, no build
 jargon. CHANGELOG.md stays the technical record; this file is what the footer
 window shows. Entries newest first. Tags are optional here and never rendered.
+Version numbers follow the owner's milestone narrative (re-keyed 2026-12-31):
+v0.1.0 - v0.6.1 build the site out, v0.6.2 - v0.6.4 add and polish the
+changelog footer, v0.7.0 - v0.7.2 add and polish the commissions page, and
+v0.7.3 carries the checklist-driven polish and backend prep.
 
-## v0.10.1
+## v0.7.3
 
-- The homepage intro text now reads left-aligned like normal paragraphs
-  instead of centered
-- The colorful line along the top of the commission form now follows the
-  form's rounded corners instead of sticking out past them
-- The animation that plays while the commissions page opens now shows three
-  simple blocks - the title, the subtitle, and the form itself - lining up
-  exactly with where the real content lands
-
-## v0.10.0
-
-- The commission form is slimmer: no intro wall of text, one budget box
-  instead of two, and a "Model it for me" tick for people without a 3D
-  model ready - the form needs one or the other before it will send
-- The homepage introduces the work in the owner's own words, and the
-  project rows show three tiles per side while new work is added
-- The footer no longer lists a contact email - requests go through the
-  commissions page
-- The commissions page got more color depth: layered gradients behind the
-  form, a gradient edge on the form panel and tinted input boxes
-- The page transition onto the commissions form now outlines the form
-  fields themselves as it assembles
-
-## v0.9.0
-
-- New commissions page: you can now send a commission request from the site
-  itself - describe the project, set a budget, and attach reference images
-  or an existing 3D model
-- Requests are split by kind: Aesthetic and Practical each have their own
-  form, picked with the same switch at the bottom of the page
-- If you've started a request and switch kind - or leave the page - the
-  site asks before clearing what you've typed
-- Files too big for the form can go in a cloud folder, with the link pasted
-  into the notes instead
-
-## v0.8.0
-
-- The changelog window now shows the full history of the site, not just the
-  newest update
-- Every entry is worded in plain language
+- Added miscellaneous polish to the site
+- Added several backend features in preparation for a full v1.0 release
 
 ## v0.7.2
 
-- Fixed an issue where the changelog window wouldn't load in some visitors'
-  browsers
-- The site now always hands out its latest files, so updates show up
-  immediately instead of waiting on old copies
+- Fixed a graphical issue with the accent line at the top of the commission form
+- Further refined the transition to the commissions page
+- The text in the hero section now aligns left
 
 ## v0.7.1
 
-- The changelog window now resizes itself to fit your device - phone, tablet
-  or folding screen
-- It stays put and fully visible when you rotate the device or the window
-  changes size
+- Slimmed down the commission page to be more readable
+- Refined the visual design of the commissions page
+- Refined the transition to the commissions page
+- Added an option to either upload a 3D model or ask me to model a commission myself
 
 ## v0.7.0
 
-- The version number in the footer is now a button: click it to open a
-  frosted-glass window showing what changed
-- The window closes when you click away, scroll or press Escape, and stays
-  open when you switch between the Aesthetic and Practical sides
+- Added the commissions page, so commission requests can now be submitted directly through the site
+
+## v0.6.4
+
+- Made the changelog window show the entire version history of the site
+
+## v0.6.3
+
+- Fixed the changelog window's auto-sizing
+- Fixed an issue where the window would close if a mobile device was rotated
+
+## v0.6.2
+
+- Clicking the version number in the footer now opens a pop-up window that shows the details of the most recent change in the changelog
 
 ## v0.6.1
 
-- Full-size photos now download much faster (about 2 MB instead of about
-  20 MB in the background), with no visible change to zoom quality
-- Cleaned up the project files behind the scenes
+- Cleaned up files behind the scenes and trimmed the site repo from ~22 MB to ~4 MB
+- Compressed the project pictures so the pages load faster
 
 ## v0.6.0
 
-- Added two new projects, "The Not-Green Boat" and "Full-Color Lithophane",
-  with photos and print details
-- The "Start a commission" button now appears at the top of every page
-- The footer now shows the site's version number
+- Posted two more project pages: "The Not-Green Boat" and "Full Color Lithophane"
+- Added "Start a commission" buttons in preparation for a submission page
+- The site footer now shows the site's version number
 
 ## v0.5.0
 
-- The site now fits phones and folding screens properly: the header, banner
-  and photo rows adapt to smaller screens
-- The footer now includes a contact email and an Instagram link
-- Turned off a background analytics script, so the site really has no
-  trackers
-
-## v0.4.2
-
-- The site now lives at its own address: foxprinting.xyz
-
-## v0.4.1
-
-- The site moved to Cloudflare for hosting, making it faster and more
-  reliable
+- Added responsive scaling, so the site now fits mobile devices of different aspect ratios
+- The footer now includes a link to my Instagram
+- Turned off a background analytics script, so the site truly has no trackers
 
 ## v0.4.0
 
-- Page transitions are smoother: leaving and returning to a project now
-  mirrors the same animation
+- Moved to Cloudflare for hosting
+- Added the "foxprinting.xyz" custom domain
 
 ## v0.3.0
 
-- Gave the site its frosted-glass look and softer colors
+- Overhauled the animations between the Main Page and Project Pages
 
 ## v0.2.0
 
-- Polished the interactions: every button responds, the animations feel like
-  one family, and the homepage makes a dramatic entrance
+- Added transitions and reactive buttons
+- Added translucency and gradient effects, similar to Apple's "Liquid Glass"
+- Settled on and codified a visual identity
 
 ## v0.1.0
 
-- First version: a portfolio with two sides (Aesthetic and Practical),
-  project pages and photo galleries
+- First draft of the site, with the core functionalities and dual-tab structure
+- Posted the first Project Page: Majora's Mask

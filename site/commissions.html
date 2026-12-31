@@ -21,15 +21,15 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.10.1">
+<link rel="stylesheet" href="css/style.css?v=0.7.3">
 <!-- boot.js is synchronous and in <head>: it puts the remembered side on <html>
      before first paint, so returning visitors never flash the wrong theme. The
      static data-mode above is the no-JS default (the Aesthetic side). -->
-<script src="js/boot.js?v=0.10.1"></script>
-<script src="js/main.js?v=0.10.1" defer></script>
+<script src="js/boot.js?v=0.7.3"></script>
+<script src="js/main.js?v=0.7.3" defer></script>
 <!-- commissions.js runs after main.js: the dock belongs to main.js, this file
      only guards it (wipe confirmation) and drives the form itself -->
-<script src="js/commissions.js?v=0.10.1" defer></script>
+<script src="js/commissions.js?v=0.7.3" defer></script>
 </head>
 <body class="page-commissions">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -103,10 +103,10 @@
           </div>
         </div>
 
-        <div class="field field--files" data-kind="model" data-max="1" data-max-bytes="31457280">
+        <div class="field field--files" data-kind="model" data-max="1" data-max-bytes="18874368">
           <label class="field-label" for="c-a-model">3D model <span class="opt">(if you have one)</span></label>
           <input type="file" id="c-a-model" name="model" accept=".stl,.obj,.step,.stp,.3mf,.glb,.gltf,.f3d,.f3z,.fcstd" aria-describedby="c-a-model-hint">
-          <p class="hint" id="c-a-model-hint">STL, OBJ, STEP, 3MF, up to 20MB</p>
+          <p class="hint" id="c-a-model-hint">STL, OBJ, STEP, 3MF, up to 18MB</p>
           <ul class="file-list" hidden></ul>
           <p class="file-msg" role="alert" hidden></p>
         </div>
@@ -179,10 +179,10 @@
           </div>
         </div>
 
-        <div class="field field--files" data-kind="model" data-max="1" data-max-bytes="31457280">
+        <div class="field field--files" data-kind="model" data-max="1" data-max-bytes="18874368">
           <label class="field-label" for="c-p-model">3D model <span class="opt">(if you have one)</span></label>
           <input type="file" id="c-p-model" name="model" accept=".stl,.obj,.step,.stp,.3mf,.glb,.gltf,.f3d,.f3z,.fcstd" aria-describedby="c-p-model-hint">
-          <p class="hint" id="c-p-model-hint">STL, OBJ, STEP, 3MF, up to 30MB</p>
+          <p class="hint" id="c-p-model-hint">STL, OBJ, STEP, 3MF, up to 18MB</p>
           <ul class="file-list" hidden></ul>
           <p class="file-msg" role="alert" hidden></p>
         </div>
@@ -225,7 +225,7 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.10.1</button></p>
+    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.7.3</button></p>
     <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
     <p class="footer-social">
       <a href="https://www.instagram.com/fox_printing.3mf/" target="_blank" rel="noopener noreferrer" aria-label="Fox Printing on Instagram">
@@ -250,117 +250,103 @@
       <button type="button" class="changelog-pop-close" aria-label="Close changelog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
     <section class="changelog-entry">
-      <h3 class="changelog-ver">v0.10.1</h3>
+      <h3 class="changelog-ver">v0.7.3</h3>
       <ul class="changelog-pop-list">
-        <li>The homepage intro text now reads left-aligned like normal paragraphs instead of centered</li>
-        <li>The colorful line along the top of the commission form now follows the form's rounded corners instead of sticking out past them</li>
-        <li>The animation that plays while the commissions page opens now shows three simple blocks - the title, the subtitle, and the form itself - lining up exactly with where the real content lands</li>
-      </ul>
-    </section>
-    <section class="changelog-entry">
-      <h3 class="changelog-ver">v0.10.0</h3>
-      <ul class="changelog-pop-list">
-        <li>The commission form is slimmer: no intro wall of text, one budget box instead of two, and a "Model it for me" tick for people without a 3D model ready - the form needs one or the other before it will send</li>
-        <li>The homepage introduces the work in the owner's own words, and the project rows show three tiles per side while new work is added</li>
-        <li>The footer no longer lists a contact email - requests go through the commissions page</li>
-        <li>The commissions page got more color depth: layered gradients behind the form, a gradient edge on the form panel and tinted input boxes</li>
-        <li>The page transition onto the commissions form now outlines the form fields themselves as it assembles</li>
-      </ul>
-    </section>
-    <section class="changelog-entry">
-      <h3 class="changelog-ver">v0.9.0</h3>
-      <ul class="changelog-pop-list">
-        <li>New commissions page: you can now send a commission request from the site itself - describe the project, set a budget, and attach reference images or an existing 3D model</li>
-        <li>Requests are split by kind: Aesthetic and Practical each have their own form, picked with the same switch at the bottom of the page</li>
-        <li>If you've started a request and switch kind - or leave the page - the site asks before clearing what you've typed</li>
-        <li>Files too big for the form can go in a cloud folder, with the link pasted into the notes instead</li>
-      </ul>
-    </section>
-    <section class="changelog-entry">
-      <h3 class="changelog-ver">v0.8.0</h3>
-      <ul class="changelog-pop-list">
-        <li>The changelog window now shows the full history of the site, not just the newest update</li>
-        <li>Every entry is worded in plain language</li>
+        <li>Added miscellaneous polish to the site</li>
+        <li>Added several backend features in preparation for a full v1.0 release</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.7.2</h3>
       <ul class="changelog-pop-list">
-        <li>Fixed an issue where the changelog window wouldn't load in some visitors' browsers</li>
-        <li>The site now always hands out its latest files, so updates show up immediately instead of waiting on old copies</li>
+        <li>Fixed a graphical issue with the accent line at the top of the commission form</li>
+        <li>Further refined the transition to the commissions page</li>
+        <li>The text in the hero section now aligns left</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.7.1</h3>
       <ul class="changelog-pop-list">
-        <li>The changelog window now resizes itself to fit your device - phone, tablet or folding screen</li>
-        <li>It stays put and fully visible when you rotate the device or the window changes size</li>
+        <li>Slimmed down the commission page to be more readable</li>
+        <li>Refined the visual design of the commissions page</li>
+        <li>Refined the transition to the commissions page</li>
+        <li>Added an option to either upload a 3D model or ask me to model a commission myself</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.7.0</h3>
       <ul class="changelog-pop-list">
-        <li>The version number in the footer is now a button: click it to open a frosted-glass window showing what changed</li>
-        <li>The window closes when you click away, scroll or press Escape, and stays open when you switch between the Aesthetic and Practical sides</li>
+        <li>Added the commissions page, so commission requests can now be submitted directly through the site</li>
+      </ul>
+    </section>
+    <section class="changelog-entry">
+      <h3 class="changelog-ver">v0.6.4</h3>
+      <ul class="changelog-pop-list">
+        <li>Made the changelog window show the entire version history of the site</li>
+      </ul>
+    </section>
+    <section class="changelog-entry">
+      <h3 class="changelog-ver">v0.6.3</h3>
+      <ul class="changelog-pop-list">
+        <li>Fixed the changelog window's auto-sizing</li>
+        <li>Fixed an issue where the window would close if a mobile device was rotated</li>
+      </ul>
+    </section>
+    <section class="changelog-entry">
+      <h3 class="changelog-ver">v0.6.2</h3>
+      <ul class="changelog-pop-list">
+        <li>Clicking the version number in the footer now opens a pop-up window that shows the details of the most recent change in the changelog</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.6.1</h3>
       <ul class="changelog-pop-list">
-        <li>Full-size photos now download much faster (about 2 MB instead of about 20 MB in the background), with no visible change to zoom quality</li>
-        <li>Cleaned up the project files behind the scenes</li>
+        <li>Cleaned up files behind the scenes and trimmed the site repo from ~22 MB to ~4 MB</li>
+        <li>Compressed the project pictures so the pages load faster</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.6.0</h3>
       <ul class="changelog-pop-list">
-        <li>Added two new projects, "The Not-Green Boat" and "Full-Color Lithophane", with photos and print details</li>
-        <li>The "Start a commission" button now appears at the top of every page</li>
-        <li>The footer now shows the site's version number</li>
+        <li>Posted two more project pages: "The Not-Green Boat" and "Full Color Lithophane"</li>
+        <li>Added "Start a commission" buttons in preparation for a submission page</li>
+        <li>The site footer now shows the site's version number</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.5.0</h3>
       <ul class="changelog-pop-list">
-        <li>The site now fits phones and folding screens properly: the header, banner and photo rows adapt to smaller screens</li>
-        <li>The footer now includes a contact email and an Instagram link</li>
-        <li>Turned off a background analytics script, so the site really has no trackers</li>
-      </ul>
-    </section>
-    <section class="changelog-entry">
-      <h3 class="changelog-ver">v0.4.2</h3>
-      <ul class="changelog-pop-list">
-        <li>The site now lives at its own address: foxprinting.xyz</li>
-      </ul>
-    </section>
-    <section class="changelog-entry">
-      <h3 class="changelog-ver">v0.4.1</h3>
-      <ul class="changelog-pop-list">
-        <li>The site moved to Cloudflare for hosting, making it faster and more reliable</li>
+        <li>Added responsive scaling, so the site now fits mobile devices of different aspect ratios</li>
+        <li>The footer now includes a link to my Instagram</li>
+        <li>Turned off a background analytics script, so the site truly has no trackers</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.4.0</h3>
       <ul class="changelog-pop-list">
-        <li>Page transitions are smoother: leaving and returning to a project now mirrors the same animation</li>
+        <li>Moved to Cloudflare for hosting</li>
+        <li>Added the "foxprinting.xyz" custom domain</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.3.0</h3>
       <ul class="changelog-pop-list">
-        <li>Gave the site its frosted-glass look and softer colors</li>
+        <li>Overhauled the animations between the Main Page and Project Pages</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.2.0</h3>
       <ul class="changelog-pop-list">
-        <li>Polished the interactions: every button responds, the animations feel like one family, and the homepage makes a dramatic entrance</li>
+        <li>Added transitions and reactive buttons</li>
+        <li>Added translucency and gradient effects, similar to Apple's "Liquid Glass"</li>
+        <li>Settled on and codified a visual identity</li>
       </ul>
     </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.1.0</h3>
       <ul class="changelog-pop-list">
-        <li>First version: a portfolio with two sides (Aesthetic and Practical), project pages and photo galleries</li>
+        <li>First draft of the site, with the core functionalities and dual-tab structure</li>
+        <li>Posted the first Project Page: Majora's Mask</li>
       </ul>
     </section>
   </div>

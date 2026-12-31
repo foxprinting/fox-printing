@@ -14,12 +14,13 @@
 /* Caps mirrored in site/js/commissions.js - the client check is UX,
    this one is the real one. The platform limit is 25 MiB per message
    including attachments; base64 adds ~33%, hence the 18 MiB raw total
-   (the docs' own single-file guidance). The model box advertises 30 MB
-   per file (owner copy); anything past the 18 MiB total is caught here
-   with the cloud-link advice before it can burn an upload. */
+   (the docs' own single-file guidance). The model box advertises 18 MB
+   per file - matched to the raw total, so a model-only submission fits;
+   anything past the cap or the total is caught here with the cloud-link
+   advice before it can burn an upload. */
 var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 var MAX_IMAGES = 4;
-var MAX_MODEL_BYTES = 30 * 1024 * 1024;
+var MAX_MODEL_BYTES = 18 * 1024 * 1024;
 var MAX_TOTAL_BYTES = 18 * 1024 * 1024;
 var IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif",
                    "image/heic", "image/heif", "image/avif"];
@@ -155,7 +156,7 @@ function cleanSubmission(data) {
       return { error: model.name + " is not a 3D model format we accept (STL, OBJ, STEP, 3MF, GLB ...)." };
     }
     if (model.size > MAX_MODEL_BYTES) {
-      return { error: model.name + " is over the 30 MB model limit - a cloud link in the notes works too." };
+      return { error: model.name + " is over the 18 MB model limit - a cloud link in the notes works too." };
     }
     total += model.size;
   }
