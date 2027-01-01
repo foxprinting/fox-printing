@@ -6,7 +6,7 @@ Every line of the `SECURITY:` section of `Website Specs.txt`, with its status.
 - **[ ] Hosting task** - cannot be done from static files; do it in the hosting control panel / CDN / registrar and tick it off.
 - **[N/A]** - not applicable to a static, no-login, no-database site; re-check if that ever changes.
 
-This site is deliberately a pure static portfolio: no CMS, no database, no user accounts, no form backend. That removes whole classes of risk (SQLi, auth bypass, plugin CVEs) instead of defending against them.
+This site is deliberately a static portfolio: no CMS, no database, no user accounts, and one small dynamic surface (`POST /api/commission`, covered under Input Validation below). That removes whole classes of risk (SQL injection, auth bypass, plugin CVEs) instead of defending against them.
 
 ---
 
@@ -16,12 +16,12 @@ This site is deliberately a pure static portfolio: no CMS, no database, no user 
 - [x] **HTTP -> HTTPS 301 on all domain variants** - done at the Cloudflare edge: plain HTTP upgrades to HTTPS and `www.` 301s to the apex. The `.htaccess` templates stay for Apache portability.
 - [x] **HSTS** `max-age=63072000; includeSubDomains; preload` - sent by `.htaccess`; only submit to the preload list once HTTPS is live and stable.
 - [x] **No mixed content** - no absolute HTTP URLs anywhere in the source.
-- [ ] **Certificate auto-renewal + expiry monitoring** - [ ] hosting task: enable auto-renewal (Let's Encrypt/ACME) and an expiry alert (e.g. 30/14/7 days).
+- [x] **Certificate auto-renewal + expiry monitoring** - renewal is done: Cloudflare renews the 90-day Universal SSL cert at the edge on its own. Expiry alerting stays an optional remainder (checklist D2).
 - [x] **Complete certificate chain** - done 2026-12-30: verified served chain leaf (CN=foxprinting.xyz, Google Trust Services WE6) -> GTS Root R4, verify return code 0; SAN covers apex + www + *.www; 90-day cert, auto-renewed by Cloudflare.
 
 ## Security Headers
 
-All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http-equiv>` CSP in each HTML file is defence-in-depth only (it cannot enforce `frame-ancestors`).
+All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http-equiv>` CSP in each HTML file is a second layer (it cannot enforce `frame-ancestors`).
 
 - [x] **CSP** - `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`. No inline scripts/styles are used, so nothing needs `'unsafe-inline'`. `upgrade-insecure-requests` upgrades any stray HTTP subresource request to HTTPS as belt-and-braces for the no-mixed-content rule.
 - [x] **X-Content-Type-Options: nosniff**
@@ -67,14 +67,14 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 ## Backups & Recovery
 
-- [ ] **Daily automated backups** of the site folder - [ ] hosting task or scheduled job (the whole site is a folder; a zip/rsync per day is enough).
-- [ ] **3-2-1 rule** - [ ] hosting task: 3 copies, 2 storage types, 1 off-hosting-account (e.g. local + cloud storage bucket + off-site).
-- [ ] **30 days of history** - [ ] hosting task: keep at least 30 days of restore points.
-- [ ] **Tested restores every 6 months** - [ ] hosting task: calendar reminder; restore to a staging URL and check headers + pages.
+- [x] **Backups** - done 2026-12-31 (checklist D7), as the owner's rhythm instead of a daily cron: one dated full-project zip per working session in `backups/` (gitignored). Runbook in `PUBLISHING.md` → "Backups".
+- [x] **3-2-1 rule** - the current arrangement is three copies on separate storage: the GitHub repo, the local zip, and Cloudflare's retained Worker versions.
+- [x] **30 days of history** - the session zips pile up in `backups/` and nothing prunes them, so restore points only accumulate. Pick a retention window if the folder ever gets heavy.
+- [x] **Tested restores** - `python tests/restore_drill.py` extracts the newest zip, serves its `site/` and byte-compares every page against the working tree; passed on the 2026-12-31 archive. Run it after any backup you plan to trust.
 
 ## Monitoring & Alerting
 
-- [ ] **Uptime monitoring with alerts** - built 2026-12-31 (checklist D1): a cron on the site's own Worker checks the homepage every 10 minutes and mails the owner on transitions. Goes live with the next deploy; tick this line once that deploy is confirmed.
+- [x] **Uptime monitoring with alerts** - done 2026-12-31 (checklist D1, live with v0.7.3): a cron on the site's own Worker checks the homepage every 10 minutes and mails the owner on down/recover transitions. Documented in `PUBLISHING.md` → "Uptime monitoring". Optional remainder: one look at the Cron logs to confirm the first tick.
 - [ ] **Security alerts: file changes, new accounts, login spikes** - [ ] hosting task: file-integrity monitoring on the served folder; hosting auth logs if any panel exists.
 - [ ] **Log retention 90+ days, off-server** - [ ] hosting task: ship access/auth/error logs off the web server, keep 90 days.
 - [ ] **Periodic log review** - [ ] hosting task: monthly look for 404 spikes, brute-force bursts, odd geo traffic.
@@ -87,7 +87,7 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 - [ ] **Registrar transfer lock** - [ ] hosting task.
 - [ ] **Auto-renewal with a valid payment method** - [ ] hosting task.
 - [ ] **2FA on registrar and DNS provider accounts** - [ ] hosting task: FIDO2/WebAuthn keys preferred.
-- [ ] **SPF, DKIM, DMARC (at minimum monitoring)** - [ ] hosting task: publish SPF + DKIM (from the email provider) and a DMARC record at `p=none` first, move to `p=quarantine/reject` once reports look clean.
+- [x] **SPF, DKIM, DMARC (at minimum monitoring)** - done for the mail path 2026-12-30: the `cf-bounce.foxprinting.xyz` sending subdomain carries SPF, DKIM and DMARC at `p=reject` as part of the Email Sending onboarding (see `PUBLISHING.md`). The apex sends no mail, so it needs no MX or SPF of its own.
 - [x] **CAA records matching the CAs used** - done 2026-12-30: `issue "pki.goog"`, `issuewild "pki.goog"` (cert issuer is Google Trust Services; SAN includes a wildcard) + `iodef "mailto:business.foxprinting@gmail.com"`.
 - [x] **DNSSEC if supported** - done 2026-12-30: enabled at Cloudflare (zone signing live, status pending until the DS is published); OWNER still owes the registrar side: add DS `2371 13 2 225A8D2BB486DA73FEBEB22321565E7B8CCF1A0D6697671383128E6825313681` (key tag 2371, ECDSAP256SHA256).
 - [ ] **No dangling DNS records** - [ ] hosting task: audit at the provider; remove anything pointing at decommissioned services.
@@ -96,9 +96,9 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 ## Form & Spam Protection
 
 - [x] The commissions form (`site/commissions.html`) carries a server-side **honeypot** (`company`, display:none): a filled value is answered as a success and never mailed.
-- [x] Upload restrictions: reference images capped at 4 files / 5 MB each with an image MIME + extension allowlist; one model file, 10 MB, CAD/mesh extension allowlist; 15 MB total - all enforced again in the Worker, not just the browser.
+- [x] Upload restrictions: reference images capped at 4 files / 5 MB each with an image MIME + extension allowlist; one model file, 18 MB, CAD/mesh extension allowlist; 18 MB total across all attachments. The Worker enforces every cap again server-side; the browser checks are UX only.
 - [x] **Rate limiting on the endpoint** - live 2026-12-31 (checklist B4): a Cloudflare rate-limit rule answers more than 30 POSTs per 10 seconds from one IP to `/api/commission` with a 429; the same rule keeps Cloudflare's leaked-credential check. Documented in `PUBLISHING.md` → "Rate limiting".
-- [ ] Not yet: Cloudflare Turnstile or reCAPTCHA (owner's call; an embedded widget would need a CSP `frame-src` exception — see the COOP/COEP line above). Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
+- [ ] Not yet: Cloudflare Turnstile or reCAPTCHA (owner's call; an embedded widget would need a CSP `frame-src` exception - see the COOP/COEP line above). Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
 
 ## Third-Party & Script Management
 

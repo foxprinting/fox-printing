@@ -1,15 +1,15 @@
-# Publishing runbook — Cloudflare Pages
+# Publishing runbook - Cloudflare Workers
 
 How the Fox Printing site gets from this repo to the internet. Written so
-anyone (human or model) can publish, verify, and roll back without guesswork.
+anyone (human or model) can publish, verify and roll back without guesswork.
 
 **Host:** Cloudflare Workers (static assets, Workers Builds) · **Repo:**
 `github.com/foxprinting/fox-printing` · **Production branch:** `main` ·
-**Staging:** branch preview URLs (the workers.dev subdomain is retired —
+**Staging:** branch preview URLs (the workers.dev subdomain is retired -
 `workers_dev: false` in wrangler.jsonc) ·
 **Preview URLs:** `*-fox-printing.business-foxprinting.workers.dev` (behind
 Zero Trust Access) · **Canonical domain:** `https://foxprinting.xyz`
-(connected at publish time — see "Custom domain" below).
+(connected at publish time - see "Custom domain" below).
 
 GitHub Pages was the previous host and is retired (Actions workflow removed,
 site unpublished, Dec 2026). Cloudflare Pages was the first Cloudflare plan;
@@ -29,24 +29,24 @@ anymore except this document's subject.
   `*-fox-printing.business-foxprinting.workers.dev`, protected by Zero Trust
   Access. Use these to review changes before merging.
 - Every Worker version is kept. **Rollback** is one click: Worker →
-  **Deployments** →  next to a known-good version → **Rollback to this
-  version**. It is instant and does not rewrite git history — follow up by
+  **Deployments** → next to a known-good version → **Rollback to this
+  version**. It is instant and does not rewrite git history - follow up by
   reverting the bad commit in git so the next deploy doesn't reintroduce it.
 - No secrets or tokens live in this repo; Workers Builds authenticates with
   a Cloudflare-managed build token.
 
-## How the deploy is wired (configured Dec 2026 — do not re-create)
+## How the deploy is wired (configured Dec 2026 - do not re-create)
 
 The Worker lives in **Workers & Pages → `fox-printing`**: a Worker whose
 entire job is serving static assets from `dist/`.
 
 - **Settings → Build** (the Workers Builds CI config):
   - Build command: `python3 tools/build_dist.py`
-  - Deploy command: `npx wrangler deploy` (the default — keep it flag-free)
+  - Deploy command: `npx wrangler deploy` (the default - keep it flag-free)
   - Preview command: default (`npx wrangler preview`)
   - Root directory: `/`
 - **`wrangler.jsonc` in the repo root** is the source of truth for the
-  Worker's *runtime* config: `name` (`fox-printing` — never change it; it
+  Worker's *runtime* config: `name` (`fox-printing` - never change it; it
   identifies the Worker), `assets.directory = ./dist`,
   `assets.not_found_handling = "404-page"` (Workers does not auto-detect the
   custom 404 the way Pages did), `html_handling`, `workers_dev = false`
@@ -61,7 +61,7 @@ the standard library, so no package installs are needed.
 **Verify any deploy:**
 - The apex URL (`https://foxprinting.xyz`) serves the site.
 - Response headers include `Content-Security-Policy` and `X-Frame-Options`
-  (proof that `_headers` is being applied — check via browser DevTools →
+  (proof that `_headers` is being applied - check via browser DevTools →
   Network → any response → Response Headers).
 - A bogus URL (e.g. `/nope`) serves the custom 404 page **with HTTP 404**.
 - Internal files are not served: `/README.md`, `/SECURITY.md`,
@@ -72,18 +72,18 @@ the standard library, so no package installs are needed.
   signature ban). `check_live.py` does this for you; real browsers and
   verified search crawlers are unaffected.
 
-## Commission endpoint & Email Sending — live since v0.7.2
+## Commission endpoint & Email Sending - live since v0.7.2
 
 Since the commissions page landed, a push deploys **script + assets**: the
 repo's only Worker script (`worker/index.js`) handles `POST /api/commission`
-and nothing else — `wrangler.jsonc` sets `assets.run_worker_first` to that
+and nothing else - `wrangler.jsonc` sets `assets.run_worker_first` to that
 one path, so every other request is still served from `dist/` without
 invoking the script (no latency, no per-request billing for the site).
 The script itself is deployed as the Worker's code, not published as an
 asset; only `dist/` contents are ever served.
 
 The endpoint emails each request to the owner through **Cloudflare Email
-Sending** (`send_email` binding, no third party, no keys in the repo — the
+Sending** (`send_email` binding, no third party, no keys in the repo - the
 addresses are `COMMISSION_TO` / `COMMISSION_FROM` vars in `wrangler.jsonc`).
 Both account-level prerequisites were **completed 2026-12-30** (verified
 against the live account):
@@ -109,7 +109,7 @@ set to a plus-tag of the owner's own address so the Reply-To check stayed
 inside one mailbox) went through the live endpoint: the Worker answered
 `{"ok": true}` and the owner confirmed the mail in the inbox with both
 attachments intact and `Reply-To` pointing at the requester. The commission
-pipeline is proven end to end — DNS, verified destination, binding, render and
+pipeline is proven end to end - DNS, verified destination, binding, render and
 delivery.
 
 If the binding is ever missing or misnamed, the endpoint answers with the
@@ -128,22 +128,22 @@ dig TXT _dmarc.foxprinting.xyz +short
 Rollback is symmetric: delete the sending subdomain (and its records) to
 undo step 1, and drop `main` from `wrangler.jsonc` to return the Worker to
 assets-only. The from-address (`commissions@foxprinting.xyz`) needs no
-inbox of its own — replies flow to the owner's Gmail via `Reply-To`, and
+inbox of its own - replies flow to the owner's Gmail via `Reply-To`, and
 bounces to Cloudflare's `cf-bounce` return path.
 
-## Rate limiting — one rule on the abuse phases (checklist item B4)
+## Rate limiting - one rule on the abuse phases (checklist item B4)
 
 The commission endpoint is public, so the zone carries one rate-limit rule in
 the `http_ratelimit` phase entry point (ruleset `09838568`, rule ref
 `b4-abuse-post-throttle`, created 2026-12-31):
 
-- **What it does** — more than **30 POSTs per 10 seconds from one IP** to
+- **What it does** - more than **30 POSTs per 10 seconds from one IP** to
   `/api/commission`, or any POST Cloudflare's credential-check flags as
   carrying leaked passwords, is answered with a plain-text **429** for the
   next 10 seconds. The matching expression is
   `(cf.waf.credential_check.password_leaked or (http.request.method eq "POST"
   and http.request.uri.path eq "/api/commission"))`.
-- **Why one rule** — the free plan caps this phase at **one rule**, and the API
+- **Why one rule** - the free plan caps this phase at **one rule**, and the API
   only entitles **period 10** and **mitigation timeout 10** (it rejects 60s or
   600s with "not entitled"). The rule therefore replaces Cloudflare's
   auto-generated "Leaked credential check" (5 per 10s) with a superset: the
@@ -151,14 +151,14 @@ the `http_ratelimit` phase entry point (ruleset `09838568`, rule ref
   visitor submits at most a handful of times in ten seconds, so legitimate
   traffic never trips it; the 30/10s ceiling exists to stop spray bots, not
   to meter real users.
-- **Where it lives** — Cloudflare dashboard → zone `foxprinting.xyz` →
+- **Where it lives** - Cloudflare dashboard → zone `foxprinting.xyz` →
   **Security → WAF → Rate limiting rules**. It is zone config, not repo code:
   pushing does not touch it, and `wrangler.jsonc` stays clean. To tune or
   remove it, edit or delete the rule there (or via the Rulesets API).
-- **Verified 2026-12-31** — a legitimate labelled submission through the live
+- **Verified 2026-12-31** - a legitimate labelled submission through the live
   endpoint still returned `{"ok": true}` after the rule went in.
 
-## What gets published — and what never does
+## What gets published - and what never does
 
 The build stages `site/` → `dist/` and **excludes** `.htaccess`,
 `README.md`, `SECURITY.md` (internal files). `tools/build_dist.py` has a
@@ -172,17 +172,17 @@ edge. The `_headers` file itself is never served as a downloadable asset.
 `.htaccess` is Apache-only hardening. It stays in the repo for portability,
 is excluded from the deploy, and is inert on Cloudflare.
 
-**Staging noindex — closed (Dec 2026).** The `_headers` rules that scoped
+**Staging noindex - closed (Dec 2026).** The `_headers` rules that scoped
 `X-Robots-Tag: noindex` to `:project.pages.dev` never matched on this host
 (the `_headers` format matches paths only, never hostnames) and were removed
 as dead code. The unauthenticated workers.dev duplicate is gone instead:
 `wrangler.jsonc` sets `workers_dev = false`, so no staging hostname is left
 free to be indexed. Branch preview URLs (Zero Trust Access) remain the review
 channel, and canonical tags on every page point at `foxprinting.xyz`. Do not
-re-enable `workers_dev` without solving host-scoped noindex some other way —
+re-enable `workers_dev` without solving host-scoped noindex some other way -
 `_headers` cannot do it.
 
-## Analytics — deliberately OFF (decision Dec 30, 2026 — do not re-enable casually)
+## Analytics - deliberately OFF (decision Dec 30, 2026 - do not re-enable casually)
 
 The zone's **RUM / Web Analytics** auto-injection was ON by default (the site was
 registered Dec 28 when the domain went live; `site_tag 37d21d55cb064c8898827d248acce382`).
@@ -243,20 +243,20 @@ To preview before production: push a branch instead of `main`, open the
 preview URL Cloudflare assigns (shown on the branch's PR / in Deployments),
 review, then merge to `main`.
 
-## Backups — the local copy (checklist item D7)
+## Backups - the local copy (checklist item D7)
 
 `backups/` is a gitignored subfolder of the project and holds the off-host
 copy: one dated zip of the whole project per working session,
 `fox-printing-local-backup-YYYY-MM-DD.zip`. It carries everything the repo and
-`Projects/` hold — site source, Worker, tools, tests, docs, the logo original
-and the raw project photos — and excludes generated/scratch trees (`dist/`,
+`Projects/` hold - site source, Worker, tools, tests, docs, the logo original
+and the raw project photos - and excludes generated/scratch trees (`dist/`,
 `node_modules/`, `sandbox_probe/`, `pwtest/`, `__pycache__/`, screenshot
 output, `_private_backup/`, older backups).
 
 The GitHub repo is the second copy and Cloudflare keeps every Worker version,
 so the 3-2-1 rhythm is: **repo + local zip + Cloudflare's retained versions**.
 
-Prove the copy before trusting it — the drill extracts the newest zip to a
+Prove the copy before trusting it - the drill extracts the newest zip to a
 temp directory, serves its `site/`, and byte-compares every page against the
 working tree, then checks the essentials are present, the newest CSS fixes
 survived, and retired pages are gone:
@@ -270,32 +270,32 @@ A drill that passes means the archive is restorable *and* current; one that
 fails on "backup predates it" means the zip is older than the fix it is meant
 to guard, so re-zip before relying on it.
 
-## Uptime monitoring — a cron on the site's own Worker (checklist item D1)
+## Uptime monitoring - a cron on the site's own Worker (checklist item D1)
 
 No third-party checker and no extra account: the site's Worker carries a
 `scheduled` handler that runs on a cron trigger and checks the homepage.
 
-- **What it checks** — `UPTIME_URL` (default `https://foxprinting.xyz/`) with a
+- **What it checks** - `UPTIME_URL` (default `https://foxprinting.xyz/`) with a
   15s timeout, bypassing the edge cache. A 200 that is missing the "Fox
   Printing" marker counts as down: serving the wrong body is still an outage.
-- **What you get** — one mail when the site goes down, one when it comes back
+- **What you get** - one mail when the site goes down, one when it comes back
   (naming how long the outage ran), and a nudge only if it stays down for six
   hours. A healthy tick is silent and costs no KV write.
-- **Where state lives** — one key in the `fox-printing-uptime` KV namespace
+- **Where state lives** - one key in the `fox-printing-uptime` KV namespace
   (`UPTIME_KV`), written only on transitions. If the binding is ever missing
   the monitor degrades to alerting on every failure: noisy, never silent.
-- **Cadence** — every 10 minutes, set in `wrangler.jsonc` under
+- **Cadence** - every 10 minutes, set in `wrangler.jsonc` under
   `triggers.crons`. Change the expression and redeploy to tune it; Cloudflare
   allows up to 15 minutes for a trigger change to propagate.
-- **Delivery** — the same Email Sending binding the commission form uses,
+- **Delivery** - the same Email Sending binding the commission form uses,
   addressed to `ALERT_TO` (falls back to `COMMISSION_TO`).
 
-To silence it temporarily, set `crons` to `[]` in `wrangler.jsonc` and push —
+To silence it temporarily, set `crons` to `[]` in `wrangler.jsonc` and push -
 that removes every trigger. To see it run, watch **Workers & Pages →
 fox-printing → Logs → Begin execution** with the trigger filtered to *Cron*,
 or force a run from the dashboard's *Trigger event* button.
 
-## Custom domain — `foxprinting.xyz` (completed Dec 30, 2026 — kept for reference)
+## Custom domain - `foxprinting.xyz` (completed Dec 30, 2026 - kept for reference)
 
 **State (Dec 30, 2026): domain fully attached and verified.** Nameservers
 are Cloudflare's (`keenan`/`nataly.ns.cloudflare.com`). The zone holds a
@@ -321,7 +321,7 @@ DNS records and issues the certificate itself.
    → **Save**.
 3. Wait for the Cloudflare zone to show **Active** (usually minutes to an
    hour; check NS propagation at whatsmydns.net).
-4. **Cloudflare zone → DNS**: delete the stale GitHub-era records — the four
+4. **Cloudflare zone → DNS**: delete the stale GitHub-era records - the four
    A records, the `www` CNAME, and the `_github-pages-challenge` TXT. They
    point at a retired host and would conflict with the Pages setup.
 5. **Worker `fox-printing` → Settings → Domains and Routes → Add custom
@@ -346,7 +346,7 @@ DNS records and issues the certificate itself.
    `Strict-Transport-Security` with `preload`. Once HTTPS has been stable
    for a while and you are certain you want it, submit `foxprinting.xyz`
    at <https://hstspreload.org>. Preload applies the policy to **every**
-   subdomain and takes months to reverse — do not rush it.
+   subdomain and takes months to reverse - do not rush it.
 
 ## Free-tier fit
 
@@ -360,7 +360,7 @@ files; builds are seconds), and version rollback is free. No card required.
 
 1. **Build failed** → Worker → Deployments (builds) → view the build log.
    The usual suspect is the leak check in `build_dist.py` (an internal file
-   got staged) — fix and re-push; a failed build never replaces the live
+   got staged) - fix and re-push; a failed build never replaces the live
    version.
 2. **Bad content deployed** → Rollback to the last good version (instant),
    then `git revert` the offending commit.

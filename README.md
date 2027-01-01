@@ -1,29 +1,29 @@
-# Fox Printing — 3D Printing Portfolio
+# Fox Printing - 3D Printing Portfolio
 
 A static portfolio site for Fox Printing (3D printing services). Plain
-HTML/CSS/JS — no framework, no build step, no third-party scripts, fonts,
-or embeds. Works fully with JavaScript disabled.
+HTML/CSS/JS, no framework, no build step, nothing loads from a third party.
+The site works fully with JavaScript off.
 
-**Live site:** <https://foxprinting.xyz> — served by Cloudflare Workers
-static assets; publishing, previews and rollback live in
-[PUBLISHING.md](PUBLISHING.md)
+**Live site:** <https://foxprinting.xyz>, on Cloudflare Workers static
+assets. How publishing works, previews included: [PUBLISHING.md](PUBLISHING.md)
 
-## The site in one paragraph
+## The site
 
-Two sides — **Aesthetic** (cosplay, multicolour prints) and **Practical**
-(car parts, drone frames) — toggled by a switch fixed at the bottom of the
-page; the choice is remembered between visits. Project tiles link to
-per-project detail pages with photo carousels and lightboxes. The same
-switch on the **commissions page** picks the category of a commission
-request, which posts to one Worker endpoint and reaches the owner by email;
-switching sides there warns before wiping a started request. Every asset is
-local, the page never scrolls horizontally, and the layout degrades
-gracefully without JS.
+Two sides: **Aesthetic** (cosplay, multicolour prints) and **Practical**
+(car parts, drone frames). A switch fixed at the bottom of the page flips
+between them and remembers the pick for next visit. Project tiles link to
+detail pages with photo carousels and lightboxes.
+
+The commissions page carries the same switch, and it sets which side a
+request goes to. The form posts to one Worker endpoint and the request
+reaches the owner by email. Switch sides mid-request and the page warns
+before wiping what was typed. All assets are local, nothing scrolls
+sideways, and the layout holds up without JS.
 
 ## Repository layout
 
 ```
-site/                          the website source — this is what gets published
+site/                          the website itself; this is what gets published
   index.html                   single-page portfolio (hero, Aesthetic, Practical, Commissions)
   commissions.html             the commission request forms (Aesthetic + Practical sides)
   projects/                    one detail page per project tile
@@ -44,8 +44,8 @@ CHANGELOG.md                    version history in the owner's X.Y.Z nomenclatur
 package.json                    marks the repo's JavaScript as ES modules (test runner only)
 ```
 
-Originals (raw photos, specs, internal notes) are kept in a separate
-**private** repository — this public repo contains only what the site needs.
+Originals (raw photos, specs, internal notes) live in a separate **private**
+repository. This public repo only holds what the site needs.
 
 ## Run it locally
 
@@ -53,16 +53,17 @@ Originals (raw photos, specs, internal notes) are kept in a separate
 python -m http.server 8000 --directory site
 ```
 
-then open <http://localhost:8000>. Opening `site/index.html` directly also
-works. (Some editor preview panes inject their own inline script, which the
-site's Content-Security-Policy blocks — that is the CSP doing its job.)
+then open <http://localhost:8000>. Opening `site/index.html` directly works
+too. One heads-up: some editor preview panes inject their own inline script,
+which the site's Content-Security-Policy blocks. That is the CSP doing its
+job, not a bug.
 
 ## Tests
 
 The suites use [Playwright for Python](https://playwright.dev/python/)
 (+ Pillow) and drive a headless browser against a local server. They were
-written against Microsoft Edge; if you don't have Edge, switch the browser
-channel in the test files to `chromium` (after `python -m playwright install chromium`).
+written against Microsoft Edge; no Edge? Switch the browser channel in the
+test files to `chromium` (after `python -m playwright install chromium`).
 
 ```
 python tests/smoke_test.py
@@ -73,44 +74,45 @@ node tests/worker_unit.mjs          # Node 22+, no dependencies, no network
 
 The commission form talks to `POST /api/commission`, which only exists in a
 Worker runtime. The form suite serves `site/` behind a mock of that endpoint
-and records what the page sends; the worker suite imports `worker/index.js`
-with a mocked email binding. For the real thing end to end, run
-`npx wrangler dev` from the repo root (it emulates the email binding too).
+and records what the page sends. The worker suite imports `worker/index.js`
+with a mocked email binding. To run the real thing end to end, use
+`npx wrangler dev` from the repo root; it emulates the email binding too.
 
 ## Deployment
 
 The site publishes from this repo to **Cloudflare Workers static assets**
 (Workers Builds): every push to `main` runs `python3 tools/build_dist.py`
-(Python 3.13 build image) and deploys the staged `dist/` as production;
-pushes to other branches get throwaway previews behind Zero Trust. The
+(Python 3.13 build image) and deploys the staged `dist/` as production.
+Pushes to other branches get throwaway previews behind Zero Trust. The
 Worker's runtime config (name, assets directory, 404 handling) lives in
 `wrangler.jsonc`.
 
-One-time project setup, the day-to-day flow, rollback, and the custom-domain
-(`foxprinting.xyz`) runbook live in **[PUBLISHING.md](PUBLISHING.md)**.
+One-time setup, the day-to-day flow, rollback and the `foxprinting.xyz`
+domain runbook: **[PUBLISHING.md](PUBLISHING.md)**.
 
-Only the staged output is published: internal files (`README.md`,
+Only the staged output goes out. Internal files (`README.md`,
 `SECURITY.md`, `.htaccess`) never reach the live site. `_headers` **is**
-published — the host reads it to apply edge security headers and cache rules.
+published; the host reads it to apply the edge security headers and cache rules.
 
-## Security posture
+## Security
 
-- Strict Content-Security-Policy as a `<meta>` tag on **every** page; the
-  site uses no inline scripts or styles, so nothing needs `'unsafe-inline'`.
+- Strict Content-Security-Policy as a `<meta>` tag on every page. The site
+  uses no inline scripts or styles, so nothing needs `'unsafe-inline'`.
 - Zero third-party requests: no analytics, no fonts, no embeds, no cookies.
-- All published images are EXIF/GPS-stripped (verified).
-- One dynamic surface: `POST /api/commission`, and only on that path — every
-  other request is served from static assets without invoking the script.
-  It validates every field and file server-side (counts, sizes, types, the
-  model-or-tick rule), keeps a honeypot trap, stores nothing (the email *is*
-  the record), and holds no secrets: the addresses are plain wrangler vars.
+- Every published image has its EXIF/GPS data stripped (verified).
+- One dynamic surface: `POST /api/commission`, and only on that path.
+  Every other request is served from static assets and never invokes the
+  script. The endpoint validates every field and file server-side (counts,
+  sizes, types, the model-or-tick rule), keeps a honeypot trap, stores
+  nothing (the email *is* the record) and holds no secrets; the addresses
+  are plain wrangler vars.
 - `site/SECURITY.md` carries the full hardening checklist. The host applies
-  `site/_headers` at the edge, so the server-level items (HSTS,
-  `X-Frame-Options`, caching, CSP) are actually enforced; the per-page meta
-  CSP remains as defense in depth.
+  `site/_headers` at the edge, so HSTS, `X-Frame-Options`, caching and the
+  CSP are actually enforced there. The per-page meta CSP is the backup if
+  that ever stops applying.
 
 ## License
 
-The site carries no copyright stamp — per the owner, its content is not
-claimed as copyrighted work. Repository code has no selected license yet;
-contact the owner about reuse terms.
+The site carries no copyright stamp; per the owner, its content is not
+claimed as copyrighted work. The repository code has no license selected
+yet. Contact the owner about reuse terms.
