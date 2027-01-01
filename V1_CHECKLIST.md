@@ -225,8 +225,11 @@ there as they are done.
   NXDOMAIN.) Mail path reviewed and unaffected: `cf-bounce` MX/SPF/
   DKIM and `_dmarc` (`p=reject`) are DNS-only records, which CAA does not
   govern, and DNSSEC signs (not hides) them.
-- [ ] **D6.** Registrar: transfer lock on; 2FA on the registrar and DNS-provider
-  accounts (FIDO2/WebAuthn preferred over SMS).
+- [x] **D6.** Registrar: transfer lock on; 2FA on the registrar and DNS-provider
+  accounts - **done 2027-01-01, owner confirmed:** transfer lock on at
+  Porkbun and 2FA enabled on both the registrar and Cloudflare accounts.
+  Reminder: the backup codes from both setups belong in the password
+  manager; without them a lost phone or key means a support-ticket recovery.
 - [x] **D7.** Backups - **done 2026-12-31.** Owner's call was a local copy on
   this machine: `backups/fox-printing-local-backup-2026-12-31.zip` (68 entries,
   29.7 MB - site source, Worker, tools, tests, docs, logo original and the raw
