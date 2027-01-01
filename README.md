@@ -124,7 +124,7 @@ Code only: the Fox Printing name, the logo and the project images are
 separate copyrights of Fox Printing, and this license grants no right to
 them.
 
-## AI DISCLAIMER
+## AI Disclaimer
 
 Elements of this site were created using a Local AI Model. No Cloud models
 were used in the creation of this site, and any generated content has been
