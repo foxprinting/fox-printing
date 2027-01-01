@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 /* Fox Printing - the commission endpoint.
    This is the site's only Worker script. wrangler.jsonc routes just
    /api/commission through it (assets.run_worker_first); every other

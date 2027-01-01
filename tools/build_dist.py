@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
 """Stage the clean public deploy folder: site/ -> dist/.
 
 Used by the Cloudflare Pages build (build command: python3 tools/build_dist.py,

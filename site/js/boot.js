@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 /* Fox Printing - boot: no dependencies, no third-party code.
    Runs synchronously in <head>, before the stylesheet is applied, so the
    remembered side is already on <html> at first paint - no theme flash.

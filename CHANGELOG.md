@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.4 [License]
+
+- Repo goes GPLv3, code only: LICENSE added with the FSF GPL-3.0 text and
+  copyright (C) 2026 Fox Printing, plus an SPDX identifier header on every
+  source file (HTML, CSS, JS, Python)
+- README license section rewritten to match: code under GPLv3, and the Fox
+  Printing name, logo and project images called out as separate copyrights
+  that the license does not grant
+
 ## v0.7.3 [Polish + Backend]
 
 - Miscellaneous polish, mostly visitor-invisible: the model-upload limit

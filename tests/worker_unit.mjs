@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 /* Fox Printing - worker endpoint unit tests (node tests/worker_unit.mjs).
    Imports worker/index.js directly and drives it with mocked Requests and
    a mocked EMAIL binding: no network, no Cloudflare account, no server.

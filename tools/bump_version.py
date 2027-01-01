@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
 """Propagate the changelog to every footered page.
 
 CHANGELOG.md is the single source of truth for the version; the

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
 """Fox Printing full audit - every page, every feature, real browser.
 
 Usage: python tests/audit_full.py

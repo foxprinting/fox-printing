@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """D7 restore drill: unzip the newest local backup, serve its site/, and
 prove the round-trip is exact.
 

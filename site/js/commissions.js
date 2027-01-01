@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 /* Fox Printing - commissions page: the request forms and the guard around
    them. Loaded only on commissions.html, after main.js - the dock itself
    belongs to main.js (it owns the theme swap, persistence and the live

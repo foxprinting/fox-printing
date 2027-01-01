@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
 """Capture the page-to-page transition frame-by-frame as a contact sheet.
 
 Usage: python tests/capture_transition.py [out_prefix]

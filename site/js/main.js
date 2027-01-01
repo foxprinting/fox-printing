@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 /* Fox Printing - no dependencies, no third-party code.
    Interactive half of the mode switch (boot.js picks the side as early as
    possible; this file keeps aria-pressed, the tab title, persistence and the

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Fox Printing smoke test - runs the real site in headless Edge.
 
 Usage:  python tests/smoke_test.py

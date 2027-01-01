@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* Fox Printing - portfolio stylesheet
    Palette taken from Fox Printing Logo V3.png:
    fox orange #FF8404, peach #FFD6AC, black background. */
@@ -581,8 +582,9 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .footer-inner p { margin: 0; }
 .footer-note { color: var(--muted); }
-/* Version stamp (replaces the old copyright line - the site is not claimed
-   as copyrighted work). Mono, quiet, left of the note. */
+/* Version stamp (opens the changelog window). Mono, quiet, left of the
+   note. No copyright line on the page: the code license lives in the
+   repo's LICENSE, not in the footer. */
 .footer-version {
   font-family: var(--mono);
   font-size: .82rem;

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Live-deployment verification for the Cloudflare Workers host.
 Tracked because PUBLISHING.md's verify step calls it; not part of the
 repo test suites (those serve site/ locally, host-agnostic).

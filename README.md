@@ -23,6 +23,7 @@ sideways, and the layout holds up without JS.
 ## Repository layout
 
 ```
+LICENSE                        GNU General Public License v3 (code only)
 site/                          the website itself; this is what gets published
   index.html                   single-page portfolio (hero, Aesthetic, Practical, Commissions)
   commissions.html             the commission request forms (Aesthetic + Practical sides)
@@ -113,6 +114,12 @@ published; the host reads it to apply the edge security headers and cache rules.
 
 ## License
 
-The site carries no copyright stamp; per the owner, its content is not
-claimed as copyrighted work. The repository code has no license selected
-yet. Contact the owner about reuse terms.
+The code in this repository - the site markup, styles, scripts, the Worker
+endpoint, the tools and the tests - is free software: you can redistribute
+it and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation, version 3 of the License. Full
+text in [LICENSE](LICENSE). Copyright (C) 2026 Fox Printing.
+
+Code only: the Fox Printing name, the logo and the project images are
+separate copyrights of Fox Printing, and this license grants no right to
+them.

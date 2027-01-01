@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Fox Printing commission-form test - runs the real page in headless Edge.
 
 Usage:  python tests/commission_form.py

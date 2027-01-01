@@ -10,6 +10,10 @@ v0.1.0 - v0.6.1 build the site out, v0.6.2 - v0.6.4 add and polish the
 changelog footer, v0.7.0 - v0.7.2 add and polish the commissions page, and
 v0.7.3 carries the checklist-driven polish and backend prep.
 
+## v0.7.4
+
+- Added a GPLv3 license for the site's code
+
 ## v0.7.3
 
 - Added miscellaneous polish to the site

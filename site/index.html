@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+
 <html lang="en" data-mode="aesthetic">
 <head>
 <meta charset="utf-8">
@@ -21,13 +23,13 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.7.3">
+<link rel="stylesheet" href="css/style.css?v=0.7.4">
 <!-- boot.js is synchronous and in <head>: it puts the remembered side on <html>
      before first paint, so returning visitors never flash the wrong theme. The
      static data-mode above is the no-JS default (the Aesthetic side). -->
-<script src="js/boot.js?v=0.7.3"></script>
+<script src="js/boot.js?v=0.7.4"></script>
 <link rel="preload" as="image" href="assets/img/logo-500.png">
-<script src="js/main.js?v=0.7.3" defer></script>
+<script src="js/main.js?v=0.7.4" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -151,7 +153,7 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.7.3</button></p>
+    <p class="footer-version"><button type="button" class="version-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="changelog-pop">v0.7.4</button></p>
     <p class="footer-note">Static site - no trackers, no third-party scripts.</p>
     <p class="footer-social">
       <a href="https://www.instagram.com/fox_printing.3mf/" target="_blank" rel="noopener noreferrer" aria-label="Fox Printing on Instagram">
@@ -178,6 +180,12 @@
       <h2 id="changelog-pop-title">Changelog</h2>
       <button type="button" class="changelog-pop-close" aria-label="Close changelog"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
+    <section class="changelog-entry">
+      <h3 class="changelog-ver">v0.7.4</h3>
+      <ul class="changelog-pop-list">
+        <li>Added a GPLv3 license for the site's code</li>
+      </ul>
+    </section>
     <section class="changelog-entry">
       <h3 class="changelog-ver">v0.7.3</h3>
       <ul class="changelog-pop-list">
