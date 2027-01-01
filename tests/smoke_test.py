@@ -1,4 +1,4 @@
-"""Fox Printing smoke test — runs the real site in headless Edge.
+"""Fox Printing smoke test - runs the real site in headless Edge.
 
 Usage:  python tests/smoke_test.py
 

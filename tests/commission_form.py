@@ -1,4 +1,4 @@
-"""Fox Printing commission-form test — runs the real page in headless Edge.
+"""Fox Printing commission-form test - runs the real page in headless Edge.
 
 Usage:  python tests/commission_form.py
 
