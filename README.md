@@ -123,3 +123,32 @@ text in [LICENSE](LICENSE). Copyright (C) 2026 Fox Printing.
 Code only: the Fox Printing name, the logo and the project images are
 separate copyrights of Fox Printing, and this license grants no right to
 them.
+
+## AI DISCLAIMER
+
+Elements of this site were created using a Local AI Model. No Cloud models
+were used in the creation of this site, and any generated content has been
+thoroughly audited by humans.
+
+**WHAT IS HUMAN MADE:**
+
+- The site specifications (design guidelines, security requirements and
+  content rules, etc)
+- The architecture and design logic (page structure, Aesthetic/Practical
+  switch, single-endpoint rule for the only dynamic surface, no-JS fallback,
+  etc)
+- Every non-obvious structural change (changelog window, cache policy,
+  rate-limit rule, backup and restore drill, uptime monitor, etc)
+- The keep-or-cut curation across every version, v0.1.0 through v0.7.4
+  (latest)
+- All facts on the site (project names, descriptions, materials, prices and
+  specs, the hero bio, etc)
+- The project photographs, project details, and the Fox Printing logo
+- The review, audit and acceptance of every change before it gets committed
+  or pushed
+
+**WHAT IS AI GENERATED:**
+
+- The HTML, CSS, Python, and JavaScript of every page
+- The Cloudflare Worker endpoint
+- The build, version-bump and test tooling

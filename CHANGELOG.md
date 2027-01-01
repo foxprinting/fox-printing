@@ -8,6 +8,8 @@
 - README license section rewritten to match: code under GPLv3, and the Fox
   Printing name, logo and project images called out as separate copyrights
   that the license does not grant
+- README carries an AI disclaimer section in the owner's own words: what the
+  owner authored by hand versus what the local model generated
 
 ## v0.7.3 [Polish + Backend]
 
