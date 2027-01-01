@@ -67,14 +67,14 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 ## Backups & Recovery
 
-- [x] **Backups** - done 2026-12-31 (checklist D7), as the owner's rhythm instead of a daily cron: one dated full-project zip per working session in `backups/` (gitignored). Runbook in `PUBLISHING.md` → "Backups".
+- [x] **Backups** - done 2026-12-31 (checklist D7), as the owner's rhythm instead of a daily cron: one dated full-project zip per working session in `backups/` (gitignored). Runbook in `PUBLISHING.md` -> "Backups".
 - [x] **3-2-1 rule** - the current arrangement is three copies on separate storage: the GitHub repo, the local zip, and Cloudflare's retained Worker versions.
 - [x] **30 days of history** - the session zips pile up in `backups/` and nothing prunes them, so restore points only accumulate. Pick a retention window if the folder ever gets heavy.
 - [x] **Tested restores** - `python tests/restore_drill.py` extracts the newest zip, serves its `site/` and byte-compares every page against the working tree; passed on the 2026-12-31 archive. Run it after any backup you plan to trust.
 
 ## Monitoring & Alerting
 
-- [x] **Uptime monitoring with alerts** - done 2026-12-31 (checklist D1, live with v0.7.3): a cron on the site's own Worker checks the homepage every 10 minutes and mails the owner on down/recover transitions. Documented in `PUBLISHING.md` → "Uptime monitoring". Optional remainder: one look at the Cron logs to confirm the first tick.
+- [x] **Uptime monitoring with alerts** - done 2026-12-31 (checklist D1, live with v0.7.3): a cron on the site's own Worker checks the homepage every 10 minutes and mails the owner on down/recover transitions. Documented in `PUBLISHING.md` -> "Uptime monitoring". Optional remainder: one look at the Cron logs to confirm the first tick.
 - [ ] **Security alerts: file changes, new accounts, login spikes** - [ ] hosting task: file-integrity monitoring on the served folder; hosting auth logs if any panel exists.
 - [ ] **Log retention 90+ days, off-server** - [ ] hosting task: ship access/auth/error logs off the web server, keep 90 days.
 - [ ] **Periodic log review** - [ ] hosting task: monthly look for 404 spikes, brute-force bursts, odd geo traffic.
@@ -97,7 +97,7 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 - [x] The commissions form (`site/commissions.html`) carries a server-side **honeypot** (`company`, display:none): a filled value is answered as a success and never mailed.
 - [x] Upload restrictions: reference images capped at 4 files / 5 MB each with an image MIME + extension allowlist; one model file, 18 MB, CAD/mesh extension allowlist; 18 MB total across all attachments. The Worker enforces every cap again server-side; the browser checks are UX only.
-- [x] **Rate limiting on the endpoint** - live 2026-12-31 (checklist B4): a Cloudflare rate-limit rule answers more than 30 POSTs per 10 seconds from one IP to `/api/commission` with a 429; the same rule keeps Cloudflare's leaked-credential check. Documented in `PUBLISHING.md` → "Rate limiting".
+- [x] **Rate limiting on the endpoint** - live 2026-12-31 (checklist B4): a Cloudflare rate-limit rule answers more than 30 POSTs per 10 seconds from one IP to `/api/commission` with a 429; the same rule keeps Cloudflare's leaked-credential check. Documented in `PUBLISHING.md` -> "Rate limiting".
 - [ ] Not yet: Cloudflare Turnstile or reCAPTCHA (owner's call; an embedded widget would need a CSP `frame-src` exception - see the COOP/COEP line above). Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
 
 ## Third-Party & Script Management

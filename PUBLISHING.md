@@ -3,33 +3,33 @@
 How the Fox Printing site gets from this repo to the internet. Written so
 anyone (human or model) can publish, verify and roll back without guesswork.
 
-**Host:** Cloudflare Workers (static assets, Workers Builds) · **Repo:**
-`github.com/foxprinting/fox-printing` · **Production branch:** `main` ·
+**Host:** Cloudflare Workers (static assets, Workers Builds) | **Repo:**
+`github.com/foxprinting/fox-printing` | **Production branch:** `main` |
 **Staging:** branch preview URLs (the workers.dev subdomain is retired -
-`workers_dev: false` in wrangler.jsonc) ·
+`workers_dev: false` in wrangler.jsonc) |
 **Preview URLs:** `*-fox-printing.business-foxprinting.workers.dev` (behind
-Zero Trust Access) · **Canonical domain:** `https://foxprinting.xyz`
+Zero Trust Access) | **Canonical domain:** `https://foxprinting.xyz`
 (connected at publish time - see "Custom domain" below).
 
 GitHub Pages was the previous host and is retired (Actions workflow removed,
 site unpublished, Dec 2026). Cloudflare Pages was the first Cloudflare plan;
 the account was instead set up on **Workers static assets**, which is
 Cloudflare's current recommended path for static sites (they publish a
-Pages→Workers migration guide). Nothing in this repo publishes to GitHub
+Pages->Workers migration guide). Nothing in this repo publishes to GitHub
 anymore except this document's subject.
 
 ---
 
 ## How publishing works
 
-- Push to `main` → Workers Builds runs the build command, then
+- Push to `main` -> Workers Builds runs the build command, then
   `npx wrangler deploy`, and the **production** Worker updates automatically.
-- Push to any other branch → a **preview build** runs instead
+- Push to any other branch -> a **preview build** runs instead
   (`npx wrangler preview`) with its own URL of the form
   `*-fox-printing.business-foxprinting.workers.dev`, protected by Zero Trust
   Access. Use these to review changes before merging.
-- Every Worker version is kept. **Rollback** is one click: Worker →
-  **Deployments** → next to a known-good version → **Rollback to this
+- Every Worker version is kept. **Rollback** is one click: Worker ->
+  **Deployments** -> next to a known-good version -> **Rollback to this
   version**. It is instant and does not rewrite git history - follow up by
   reverting the bad commit in git so the next deploy doesn't reintroduce it.
 - No secrets or tokens live in this repo; Workers Builds authenticates with
@@ -37,10 +37,10 @@ anymore except this document's subject.
 
 ## How the deploy is wired (configured Dec 2026 - do not re-create)
 
-The Worker lives in **Workers & Pages → `fox-printing`**: a Worker whose
+The Worker lives in **Workers & Pages -> `fox-printing`**: a Worker whose
 entire job is serving static assets from `dist/`.
 
-- **Settings → Build** (the Workers Builds CI config):
+- **Settings -> Build** (the Workers Builds CI config):
   - Build command: `python3 tools/build_dist.py`
   - Deploy command: `npx wrangler deploy` (the default - keep it flag-free)
   - Preview command: default (`npx wrangler preview`)
@@ -61,8 +61,8 @@ the standard library, so no package installs are needed.
 **Verify any deploy:**
 - The apex URL (`https://foxprinting.xyz`) serves the site.
 - Response headers include `Content-Security-Policy` and `X-Frame-Options`
-  (proof that `_headers` is being applied - check via browser DevTools →
-  Network → any response → Response Headers).
+  (proof that `_headers` is being applied - check via browser DevTools ->
+  Network -> any response -> Response Headers).
 - A bogus URL (e.g. `/nope`) serves the custom 404 page **with HTTP 404**.
 - Internal files are not served: `/README.md`, `/SECURITY.md`,
   `/.htaccess`, `/tools/build_dist.py`, `/site/index.html`, `/_headers`
@@ -151,8 +151,8 @@ the `http_ratelimit` phase entry point (ruleset `09838568`, rule ref
   visitor submits at most a handful of times in ten seconds, so legitimate
   traffic never trips it; the 30/10s ceiling exists to stop spray bots, not
   to meter real users.
-- **Where it lives** - Cloudflare dashboard → zone `foxprinting.xyz` →
-  **Security → WAF → Rate limiting rules**. It is zone config, not repo code:
+- **Where it lives** - Cloudflare dashboard -> zone `foxprinting.xyz` ->
+  **Security -> WAF -> Rate limiting rules**. It is zone config, not repo code:
   pushing does not touch it, and `wrangler.jsonc` stays clean. To tune or
   remove it, edit or delete the rule there (or via the Rulesets API).
 - **Verified 2026-12-31** - a legitimate labelled submission through the live
@@ -160,7 +160,7 @@ the `http_ratelimit` phase entry point (ruleset `09838568`, rule ref
 
 ## What gets published - and what never does
 
-The build stages `site/` → `dist/` and **excludes** `.htaccess`,
+The build stages `site/` -> `dist/` and **excludes** `.htaccess`,
 `README.md`, `SECURITY.md` (internal files). `tools/build_dist.py` has a
 leak check: if an excluded file ever sneaks into `dist/`, the build fails
 loudly and nothing deploys.
@@ -233,7 +233,7 @@ node tests/worker_unit.mjs        # 44 checks: endpoint + uptime monitor, no net
 # 3. Push
 git add -A && git commit -m "..." && git push
 
-# 4. Watch the deploy: Workers & Pages → project → Deployments
+# 4. Watch the deploy: Workers & Pages -> project -> Deployments
 
 # 5. Verify the live site (ad-hoc checker; takes the base URL as an arg)
 python check_live.py https://foxprinting.xyz
@@ -291,8 +291,8 @@ No third-party checker and no extra account: the site's Worker carries a
   addressed to `ALERT_TO` (falls back to `COMMISSION_TO`).
 
 To silence it temporarily, set `crons` to `[]` in `wrangler.jsonc` and push -
-that removes every trigger. To see it run, watch **Workers & Pages →
-fox-printing → Logs → Begin execution** with the trigger filtered to *Cron*,
+that removes every trigger. To see it run, watch **Workers & Pages ->
+fox-printing -> Logs -> Begin execution** with the trigger filtered to *Cron*,
 or force a run from the dashboard's *Trigger event* button.
 
 ## Custom domain - `foxprinting.xyz` (completed Dec 30, 2026 - kept for reference)
@@ -302,10 +302,10 @@ are Cloudflare's (`keenan`/`nataly.ns.cloudflare.com`). The zone holds a
 single `@` record created by the Worker custom-domain flow. Both
 `foxprinting.xyz` and `www.foxprinting.xyz` are attached as Worker custom
 domains (certificates via Cloudflare's Universal SSL), **Always Use HTTPS**
-is on, and redirect rule `www-to-apex-canonical` 301s `www` → apex
+is on, and redirect rule `www-to-apex-canonical` 301s `www` -> apex
 preserving path and query string. All GitHub-era records are deleted (four
-A records, `www` CNAME → github.io, `_github-pages-challenge` TXT) plus a
-stray manually-created `www` CNAME → workers.dev that served error 522 and
+A records, `www` CNAME -> github.io, `_github-pages-challenge` TXT) plus a
+stray manually-created `www` CNAME -> workers.dev that served error 522 and
 blocked the managed custom-domain flow. The numbered steps below are kept
 as the reference procedure for any future zone work.
 
@@ -314,24 +314,24 @@ nameservers**, so the first step is moving the NS delegation to Cloudflare.
 Unlike the GitHub Pages saga, the rest is automated: Cloudflare creates the
 DNS records and issues the certificate itself.
 
-1. **Cloudflare dashboard → `foxprinting.xyz` zone → Overview**: note the
+1. **Cloudflare dashboard -> `foxprinting.xyz` zone -> Overview**: note the
    two nameservers Cloudflare assigns (they look like `xxxx.ns.cloudflare.com`).
-2. **Porkbun → Domain Management → `foxprinting.xyz` → Details →
+2. **Porkbun -> Domain Management -> `foxprinting.xyz` -> Details ->
    Nameservers (edit)**: replace the Porkbun defaults with Cloudflare's two
-   → **Save**.
+   -> **Save**.
 3. Wait for the Cloudflare zone to show **Active** (usually minutes to an
    hour; check NS propagation at whatsmydns.net).
-4. **Cloudflare zone → DNS**: delete the stale GitHub-era records - the four
+4. **Cloudflare zone -> DNS**: delete the stale GitHub-era records - the four
    A records, the `www` CNAME, and the `_github-pages-challenge` TXT. They
    point at a retired host and would conflict with the Pages setup.
-5. **Worker `fox-printing` → Settings → Domains and Routes → Add custom
+5. **Worker `fox-printing` -> Settings -> Domains and Routes -> Add custom
    domain**: `foxprinting.xyz`, then repeat for `www.foxprinting.xyz`.
    Cloudflare creates the needed records and requests the TLS certificate
    automatically (minutes to a few hours).
-6. **Zone → SSL/TLS → Edge Certificates**: enable **Always Use HTTPS**.
+6. **Zone -> SSL/TLS -> Edge Certificates**: enable **Always Use HTTPS**.
 7. **Canonical host (spec: every variant 301s to the apex)**:
-   **Rules → Redirect Rules** → create a rule: when incoming requests match
-   *Hostname equals `www.foxprinting.xyz`* → **301** →
+   **Rules -> Redirect Rules** -> create a rule: when incoming requests match
+   *Hostname equals `www.foxprinting.xyz`* -> **301** ->
    `https://foxprinting.xyz/` + preserve path & query (dynamic placeholder).
    The site's canonical tags and sitemap already point at the apex; this
    rule makes the redirect airtight.
@@ -339,8 +339,8 @@ DNS records and issues the certificate itself.
    ```bash
    python check_live.py https://foxprinting.xyz
    ```
-   plus manual checks: valid certificate on both hosts, `http://` →
-   `https://` 301, `www` → apex 301, security headers present, sitemap and
+   plus manual checks: valid certificate on both hosts, `http://` ->
+   `https://` 301, `www` -> apex 301, security headers present, sitemap and
    robots.txt served.
 9. **HSTS preload (optional, one-way door):** `_headers` already sends
    `Strict-Transport-Security` with `preload`. Once HTTPS has been stable
@@ -358,16 +358,16 @@ files; builds are seconds), and version rollback is free. No card required.
 
 ## If a deploy goes wrong
 
-1. **Build failed** → Worker → Deployments (builds) → view the build log.
+1. **Build failed** -> Worker -> Deployments (builds) -> view the build log.
    The usual suspect is the leak check in `build_dist.py` (an internal file
    got staged) - fix and re-push; a failed build never replaces the live
    version.
-2. **Bad content deployed** → Rollback to the last good version (instant),
+2. **Bad content deployed** -> Rollback to the last good version (instant),
    then `git revert` the offending commit.
-3. **Headers missing after a change** → confirm `_headers` is still in
+3. **Headers missing after a change** -> confirm `_headers` is still in
    `site/` (the build copies it automatically) and that its syntax matches
    the Cloudflare `_headers` format (indented `Name: value` lines under a
    path rule).
 4. **Something GitHub-Pages-shaped** (old `github.io` URLs, stale redirects)
-   → those die on their own; the site was unpublished and the workflow
+   -> those die on their own; the site was unpublished and the workflow
    removed. Nothing in this repo can redeploy them.
