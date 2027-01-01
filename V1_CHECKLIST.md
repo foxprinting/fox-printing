@@ -185,19 +185,23 @@ there as they are done.
   renews automatically.
 - [x] **D3.** WAF - Cloudflare's free Managed Ruleset deployed to the zone's
   `http_request_firewall_managed` entrypoint (ruleset `f1dab7ab`), 2026-12-30.
-- [ ] **D4. Google Search Console** - *DNS side done; verification retried,
-  final confirmation is in the GSC UI.* The verification TXT is live in the
-  zone at the apex (`google-site-verification=NvLL...`) and re-confirmed
-  resolvable from Google (8.8.8.8), Cloudflare (1.1.1.1) and Comcast resolvers
-  on 2026-12-31 08:40 UTC. The owner's first attempt used the GSC->Cloudflare
-  **Authorize** flow and got **Unauthorized / Error 401** (stale Google session
-  or refused Cloudflare grant - nothing wrong on the Cloudflare side, and the
-  flow is unnecessary since the TXT was already published). **Update:** owner
-  retried with the generic DNS-provider (manual TXT) option and saw no errors.
-  Everything Google needs is verifiably in place; what's left is owner-side:
-  confirm the property shows **Verified** in GSC (if it still says pending,
-  click Verify once more - Google reads the live TXT), then submit
-  `sitemap.xml` and switch on the malware/manual-action email alerts.
+- [x] **D4. Google Search Console** - **done 2027-01-01, one Google-side
+  watch item.** The `foxprinting.xyz` domain property is verified - the owner
+  reached the full GSC dashboard, which only loads for a verified property -
+  via the manual TXT route (the verification TXT `google-site-verification=NvLL...`
+  was live in the zone and resolvable; the earlier 401 came from the GSC
+  Cloudflare Authorize integration, which this site doesn't need). The sitemap
+  was submitted as `https://foxprinting.xyz/sitemap.xml` and sits in the
+  Submitted sitemaps table; the first fetch read "Couldn't fetch" with 0
+  discovered pages, a Google-side retry situation rather than a site problem:
+  the file answers 200 `application/xml` with all 8 URLs to a Googlebot-
+  signature request, robots.txt allows everything and declares the sitemap,
+  security level is medium, and the rate-limit rule only touches POSTs to
+  `/api/commission`. Watch: if the status is still red in ~3 days, remove the
+  row and resubmit; the next lever if Google stays blocked is Bot Fight Mode
+  (zone Security -> Bots), which is ON and known to challenge crawlers
+  intermittently. Malware/manual-action alerts: GSC has no toggle; Google
+  emails the verified property owner automatically.
 - [x] **D5.** DNS: CAA + DNSSEC - **done, verified live 2027-01-01.** CAA is in the zone and resolving publicly
   (`issue`/`issuewild "pki.goog"` + `iodef` mailto) - the cert issuer is Google
   Trust Services (live leaf verified GTS WE6, valid to 2027-03-30), and a
