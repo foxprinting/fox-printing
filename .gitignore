@@ -24,6 +24,14 @@ dist/
 /backups/
 /Website Specs.txt
 /Fox Printing Logo V3.png
+# Internal v1 planning doc: stays local (and inside the backup zips),
+# out of the public repo
+/V1_CHECKLIST.md
+
+# --- Secret exports (backup codes etc): never commit; move to a password
+#     manager and delete from the folder
+/Porkbun Backup Codes.txt
+/cloudflare-*.txt
 
 # --- Local-only scratch (never committed, never published) ---
 # Ad-hoc diagnostics/watches (the flow they monitored lives in PUBLISHING.md)

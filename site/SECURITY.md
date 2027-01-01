@@ -16,7 +16,7 @@ This site is deliberately a static portfolio: no CMS, no database, no user accou
 - [x] **HTTP -> HTTPS 301 on all domain variants** - done at the Cloudflare edge: plain HTTP upgrades to HTTPS and `www.` 301s to the apex. The `.htaccess` templates stay for Apache portability.
 - [x] **HSTS** `max-age=63072000; includeSubDomains; preload` - sent by `.htaccess`; only submit to the preload list once HTTPS is live and stable.
 - [x] **No mixed content** - no absolute HTTP URLs anywhere in the source.
-- [x] **Certificate auto-renewal + expiry monitoring** - renewal is done: Cloudflare renews the 90-day Universal SSL cert at the edge on its own. Expiry alerting stays an optional remainder (checklist D2).
+- [x] **Certificate auto-renewal + expiry monitoring** - renewal is done: Cloudflare renews the 90-day Universal SSL cert at the edge on its own. Expiry alerting stays an optional remainder.
 - [x] **Complete certificate chain** - done 2026-12-30: verified served chain leaf (CN=foxprinting.xyz, Google Trust Services WE6) -> GTS Root R4, verify return code 0; SAN covers apex + www + *.www; 90-day cert, auto-renewed by Cloudflare.
 
 ## Security Headers
@@ -67,26 +67,26 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 ## Backups & Recovery
 
-- [x] **Backups** - done 2026-12-31 (checklist D7), as the owner's rhythm instead of a daily cron: one dated full-project zip per working session in `backups/` (gitignored). Runbook in `PUBLISHING.md` -> "Backups".
+- [x] **Backups** - done 2026-12-31, as the owner's rhythm instead of a daily cron: one dated full-project zip per working session in `backups/` (gitignored). Runbook in `PUBLISHING.md` -> "Backups".
 - [x] **3-2-1 rule** - the current arrangement is three copies on separate storage: the GitHub repo, the local zip, and Cloudflare's retained Worker versions.
 - [x] **30 days of history** - the session zips pile up in `backups/` and nothing prunes them, so restore points only accumulate. Pick a retention window if the folder ever gets heavy.
 - [x] **Tested restores** - `python tests/restore_drill.py` extracts the newest zip, serves its `site/` and byte-compares every page against the working tree; passed on the 2026-12-31 archive. Run it after any backup you plan to trust.
 
 ## Monitoring & Alerting
 
-- [x] **Uptime monitoring with alerts** - done 2026-12-31 (checklist D1, live with v0.7.3): a cron on the site's own Worker checks the homepage every 10 minutes and mails the owner on down/recover transitions. Documented in `PUBLISHING.md` -> "Uptime monitoring". Optional remainder: one look at the Cron logs to confirm the first tick.
+- [x] **Uptime monitoring with alerts** - done 2026-12-31, live with v0.7.3: a cron on the site's own Worker checks the homepage every 10 minutes and mails the owner on down/recover transitions. Documented in `PUBLISHING.md` -> "Uptime monitoring". Optional remainder: one look at the Cron logs to confirm the first tick.
 - [ ] **Security alerts: file changes, new accounts, login spikes** - [ ] hosting task: file-integrity monitoring on the served folder; hosting auth logs if any panel exists.
 - [ ] **Log retention 90+ days, off-server** - [ ] hosting task: ship access/auth/error logs off the web server, keep 90 days.
 - [ ] **Periodic log review** - [ ] hosting task: monthly look for 404 spikes, brute-force bursts, odd geo traffic.
-- [ ] **Google Search Console** - [ ] hosting task: the verification TXT is live in the zone (checklist D4); owner verifies the domain property in GSC and enables malware/manual-action alerts.
+- [x] **Google Search Console** - done 2027-01-01: the `foxprinting.xyz` domain property is verified and `sitemap.xml` is submitted. The first fetch read "Couldn't fetch"; Google retries on its own (watch: remove and resubmit if the status is still red in ~3 days). No alert toggle exists in GSC; Google emails the verified property owner automatically.
 - [ ] **Malware / file-integrity scanning on a schedule** - [ ] hosting task.
 - [ ] **Dependency vulnerability alerts** - [N/A] no dependencies today; enable Dependabot/GitHub security alerts the moment one is added.
 
 ## Domain & DNS
 
-- [x] **Registrar transfer lock** - done 2027-01-01 (checklist D6): lock on at Porkbun.
+- [x] **Registrar transfer lock** - done 2027-01-01: lock on at Porkbun.
 - [ ] **Auto-renewal with a valid payment method** - [ ] hosting task.
-- [x] **2FA on registrar and DNS provider accounts** - done 2027-01-01 (checklist D6): enabled on the Porkbun and Cloudflare accounts.
+- [x] **2FA on registrar and DNS provider accounts** - done 2027-01-01: enabled on the Porkbun and Cloudflare accounts.
 - [x] **SPF, DKIM, DMARC (at minimum monitoring)** - done for the mail path 2026-12-30: the `cf-bounce.foxprinting.xyz` sending subdomain carries SPF, DKIM and DMARC at `p=reject` as part of the Email Sending onboarding (see `PUBLISHING.md`). The apex sends no mail, so it needs no MX or SPF of its own.
 - [x] **CAA records matching the CAs used** - done 2026-12-30: `issue "pki.goog"`, `issuewild "pki.goog"` (cert issuer is Google Trust Services; SAN includes a wildcard) + `iodef "mailto:business.foxprinting@gmail.com"`.
 - [x] **DNSSEC if supported** - done: enabled at Cloudflare 2026-12-30, DS added at the registrar 2026-12-31, and the registry now serves it with Cloudflare reporting the zone active (verified 2027-01-01 against generationxyz.nic.xyz and 1.1.1.1). DS: `2371 13 2 225A8D2BB486DA73FEBEB22321565E7B8CCF1A0D6697671383128E6825313681` (key tag 2371, ECDSAP256SHA256).
@@ -97,7 +97,7 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 
 - [x] The commissions form (`site/commissions.html`) carries a server-side **honeypot** (`company`, display:none): a filled value is answered as a success and never mailed.
 - [x] Upload restrictions: reference images capped at 4 files / 5 MB each with an image MIME + extension allowlist; one model file, 18 MB, CAD/mesh extension allowlist; 18 MB total across all attachments. The Worker enforces every cap again server-side; the browser checks are UX only.
-- [x] **Rate limiting on the endpoint** - live 2026-12-31 (checklist B4): a Cloudflare rate-limit rule answers more than 30 POSTs per 10 seconds from one IP to `/api/commission` with a 429; the same rule keeps Cloudflare's leaked-credential check. Documented in `PUBLISHING.md` -> "Rate limiting".
+- [x] **Rate limiting on the endpoint** - live 2026-12-31: a Cloudflare rate-limit rule answers more than 30 POSTs per 10 seconds from one IP to `/api/commission` with a 429; the same rule keeps Cloudflare's leaked-credential check. Documented in `PUBLISHING.md` -> "Rate limiting".
 - [ ] Not yet: Cloudflare Turnstile or reCAPTCHA (owner's call; an embedded widget would need a CSP `frame-src` exception - see the COOP/COEP line above). Data minimisation holds: name, email, project description, budget numbers and attachments - nothing else.
 
 ## Third-Party & Script Management

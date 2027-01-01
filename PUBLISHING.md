@@ -131,7 +131,7 @@ assets-only. The from-address (`commissions@foxprinting.xyz`) needs no
 inbox of its own - replies flow to the owner's Gmail via `Reply-To`, and
 bounces to Cloudflare's `cf-bounce` return path.
 
-## Rate limiting - one rule on the abuse phases (checklist item B4)
+## Rate limiting - one rule on the abuse phases
 
 The commission endpoint is public, so the zone carries one rate-limit rule in
 the `http_ratelimit` phase entry point (ruleset `09838568`, rule ref
@@ -243,7 +243,7 @@ To preview before production: push a branch instead of `main`, open the
 preview URL Cloudflare assigns (shown on the branch's PR / in Deployments),
 review, then merge to `main`.
 
-## Backups - the local copy (checklist item D7)
+## Backups - the local copy
 
 `backups/` is a gitignored subfolder of the project and holds the off-host
 copy: one dated zip of the whole project per working session,
@@ -270,7 +270,7 @@ A drill that passes means the archive is restorable *and* current; one that
 fails on "backup predates it" means the zip is older than the fix it is meant
 to guard, so re-zip before relying on it.
 
-## Uptime monitoring - a cron on the site's own Worker (checklist item D1)
+## Uptime monitoring - a cron on the site's own Worker
 
 No third-party checker and no extra account: the site's Worker carries a
 `scheduled` handler that runs on a cron trigger and checks the homepage.
