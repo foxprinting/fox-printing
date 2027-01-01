@@ -2,7 +2,7 @@
 
 > **For AI assistants reading this in a fresh session:** this file is self-contained.
 > It is the whole context you need - no prior conversation required. It records what
-> stands between the current site (**v0.7.3, live**) and the v1.0.0 release,
+> stands between the current site (**v0.7.4, live**) and the v1.0.0 release,
 > verified against the repo and the live site on **2026-12-31**. Work from this
 > checklist; do not re-derive it from scratch, and do not redo items in the
 > "verified-complete baseline" section.
@@ -117,11 +117,11 @@ Do not re-audit or rework any of this unless an item below changes it:
 
 - [x] **B1.** Favicon rebuilt as a true multi-size ICO (16/32/48) - 2026-12-30.
 - [x] **B2.** Homepage `og:image` verified resolving to a real 1000x1000 PNG.
-- [ ] **B3. Project pages carry no social tags.** All six `site/projects/*.html`
-  have zero `og:`/`twitter:` tags (the homepage has five), so a shared project link
-  renders with no preview card. This waits on the Practical intake by design - a
-  default card would mean inventing imagery - but it must not be forgotten when
-  the projects land.
+- [x] **B3. Project pages carry no social tags.** **Closed by owner decision
+  (2027-01-01): not implementing.** The owner's call: a social preview card is a
+  detail too small to build unless project pages become integral to the site, so
+  the six `site/projects/*.html` stay without `og:`/`twitter:` tags and a shared
+  project link renders without a preview card by design. Not a release blocker.
 - [x] **B4. Abuse controls on the public endpoint - rate-limit rule live
   2026-12-31.** One rule in the zone's `http_ratelimit` entry point (ruleset
   `09838568`, ref `b4-abuse-post-throttle`): more than 30 POSTs per 10 seconds
@@ -198,8 +198,7 @@ there as they are done.
   confirm the property shows **Verified** in GSC (if it still says pending,
   click Verify once more - Google reads the live TXT), then submit
   `sitemap.xml` and switch on the malware/manual-action email alerts.
-- [ ] **D5.** DNS: CAA + DNSSEC - **Cloudflare side done, one owner step left**
-  (checked live 2026-12-31). CAA is in the zone and resolving publicly
+- [x] **D5.** DNS: CAA + DNSSEC - **done, verified live 2027-01-01.** CAA is in the zone and resolving publicly
   (`issue`/`issuewild "pki.goog"` + `iodef` mailto) - the cert issuer is Google
   Trust Services (live leaf verified GTS WE6, valid to 2027-03-30), and a
   DNS-only query to both Cloudflare nameservers confirms it. Note: `dig CAA`
@@ -209,31 +208,19 @@ there as they are done.
   Universal SSL so a CA change can never block renewal; they are documented
   behavior and deliberately invisible in the dashboard. Do not "clean them up."
   They are not zone records and cannot be removed from the zone anyway.
-  DNSSEC is enabled at Cloudflare (zone signing live, `DNSKEY` serving) but
-  still **pending at the registry**: the DS record is not yet published by the
-  .xyz registry, so resolvers do not validate the zone - resolution is
-  unaffected either way. **Owner:** at
-  Porkbun -> Domain Management -> `foxprinting.xyz` -> Details -> edit **Registry
-  DNSSEC** -> add the DS record (Key tag `2371`, Algorithm `13` - ECDSA Curve
-  P-256 with SHA-256, Digest type `2`, Digest
-  `225A8D2BB486DA73FEBEB22321565E7B8CCF1A0D6697671383128E6825313681`), leaving
-  keyData empty. Cloudflare flips to **active** on its own within ~24h once the
-  parent publishes it. Mail path reviewed and unaffected: `cf-bounce` MX/SPF/
+  DNSSEC: enabled at Cloudflare 2026-12-30 (zone signing live, `DNSKEY`
+  serving); the owner added the DS at the registrar 2026-12-31. **Closed
+  2027-01-01:** the .xyz registry now serves the DS - queried
+  generationxyz.nic.xyz directly and through 1.1.1.1, both answer
+  `2371 13 2 225A8D...3681`, an exact match for Cloudflare's expected DS
+  (keytag 2371, ECDSAP256SHA256, digest type 2) - and Cloudflare's API
+  reports the zone's DNSSEC status **active**. The zone is signed and
+  validated end to end; resolution was unaffected throughout. (Record
+  correction: the earlier note listed four .xyz nameservers; only
+  generationxyz.nic.xyz actually resolves, the x/y/z variants answer
+  NXDOMAIN.) Mail path reviewed and unaffected: `cf-bounce` MX/SPF/
   DKIM and `_dmarc` (`p=reject`) are DNS-only records, which CAA does not
   govern, and DNSSEC signs (not hides) them.
-  **Update 2026-12-31 08:40 UTC:** owner added the Registry DNSSEC data at
-  Porkbun. Checked the registry directly - all four .xyz authoritative
-  nameservers (generationxyz/x/y/z.nic.xyz, CentralNic) still answer with an
-  authoritative *no DS record* (SOA negative), so the DS has not propagated
-  there yet; registry sync can take a while, and after it lands, resolver
-  negative caching adds up to ~1h (SOA minimum 3600). Cloudflare's side is
-  independently re-verified: recomputing the DS from the served KSK (flags
-  257) with dnspython yields exactly keytag `2371` / digest `225A8D...3681`, so
-  the values above are correct as given. **Next:** re-check the registry in a
-  few hours (query DS for foxprinting.xyz at any .xyz NS); if still absent by
-  tomorrow, confirm in Porkbun that the DS is actually listed under Registry
-  DNSSEC and re-enter it exactly as above (digest with no spaces). Cloudflare
-  flips to **active** by itself once the parent publishes it.
 - [ ] **D6.** Registrar: transfer lock on; 2FA on the registrar and DNS-provider
   accounts (FIDO2/WebAuthn preferred over SMS).
 - [x] **D7.** Backups - **done 2026-12-31.** Owner's call was a local copy on

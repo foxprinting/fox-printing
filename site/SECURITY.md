@@ -89,7 +89,7 @@ All sent by `.htaccess` (Apache) and documented below for nginx; the `<meta http
 - [ ] **2FA on registrar and DNS provider accounts** - [ ] hosting task: FIDO2/WebAuthn keys preferred.
 - [x] **SPF, DKIM, DMARC (at minimum monitoring)** - done for the mail path 2026-12-30: the `cf-bounce.foxprinting.xyz` sending subdomain carries SPF, DKIM and DMARC at `p=reject` as part of the Email Sending onboarding (see `PUBLISHING.md`). The apex sends no mail, so it needs no MX or SPF of its own.
 - [x] **CAA records matching the CAs used** - done 2026-12-30: `issue "pki.goog"`, `issuewild "pki.goog"` (cert issuer is Google Trust Services; SAN includes a wildcard) + `iodef "mailto:business.foxprinting@gmail.com"`.
-- [x] **DNSSEC if supported** - done 2026-12-30: enabled at Cloudflare (zone signing live, status pending until the DS is published); OWNER still owes the registrar side: add DS `2371 13 2 225A8D2BB486DA73FEBEB22321565E7B8CCF1A0D6697671383128E6825313681` (key tag 2371, ECDSAP256SHA256).
+- [x] **DNSSEC if supported** - done: enabled at Cloudflare 2026-12-30, DS added at the registrar 2026-12-31, and the registry now serves it with Cloudflare reporting the zone active (verified 2027-01-01 against generationxyz.nic.xyz and 1.1.1.1). DS: `2371 13 2 225A8D2BB486DA73FEBEB22321565E7B8CCF1A0D6697671383128E6825313681` (key tag 2371, ECDSAP256SHA256).
 - [ ] **No dangling DNS records** - [ ] hosting task: audit at the provider; remove anything pointing at decommissioned services.
 - [ ] **Domain registered to you, not an agency/shared account** - [ ] hosting task.
 
